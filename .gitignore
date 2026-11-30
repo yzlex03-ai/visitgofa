@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+public/media/*
+!public/media/.gitkeep
+*.log
+.DS_Store

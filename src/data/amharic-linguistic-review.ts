@@ -1,0 +1,228 @@
+/**
+ * Master Prompt Section 10B compliance:
+ * "Clearly flag culturally sensitive translations that need specialist human linguistic review."
+ *
+ * This registry documents cultural, historical, toponymic, ethnonymic, practical etiquette, and AI grounding terms
+ * rendered in Amharic (Ge'ez script) and English across VisitGofa.com that should be reviewed by
+ * Gofa Zone Culture & Tourism Bureau and Oyda linguistic specialists before final public launch.
+ */
+
+export interface LinguisticReviewEntry {
+  id: string
+  category:
+    | 'royal_title_and_history'
+    | 'cultural_festival'
+    | 'textile_and_craft'
+    | 'toponym_and_woreda'
+    | 'language_and_ethnonym'
+    | 'culinary_and_agriculture'
+    | 'seasonal_and_itinerary_terminology'
+    | 'ai_assistant_and_rag_grounding'
+    | 'practical_etiquette_and_safety'
+    | 'guide_booking_and_bureau_protocol'
+  englishTerm: string
+  currentAmharicRendering: string
+  sourceFiles: string[]
+  reviewPriority: 'high' | 'medium'
+  rationaleForHumanReview: string
+}
+
+export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
+  {
+    id: 'LR-01-KAWO',
+    category: 'royal_title_and_history',
+    englishTerm: 'Kawo (Traditional Gofa Royal Title)',
+    currentAmharicRendering: 'ካዎ (የጎፋ ባህላዊ የንጉሥ ማዕረግ)',
+    sourceFiles: [
+      'src/data/gofa-destinations.ts',
+      'src/data/gofa-stories-events.ts',
+      'src/data/gofa-itineraries.ts',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Confirm the preferred Ge’ez orthography and honorific phrasing for the historical Kawo royal lineage of Demba Gofa and Gezei Gofa with local historians and elders.',
+  },
+  {
+    id: 'LR-02-GAZZE-MASKALA',
+    category: 'cultural_festival',
+    englishTerm: 'Gazze / Gazze Maskala New Year & Seasonal Festival',
+    currentAmharicRendering: 'ጋዜ / የጋዜ መስቀል በዓል',
+    sourceFiles: [
+      'messages/am.json',
+      'src/data/gofa-stories-events.ts',
+      'src/data/gofa-itineraries.ts',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Verify whether Gofa Zone official publications prefer "ጋዜ" or "ጋዜ መስቀላ" in Amharic headers and seasonal festival calendars.',
+  },
+  {
+    id: 'LR-03-DUNGUZE',
+    category: 'textile_and_craft',
+    englishTerm: 'Dunguze Handwoven Textile Pattern',
+    currentAmharicRendering: 'ዱንጉዜ (የጎፋ ባህላዊ የሸማ ጥበብ)',
+    sourceFiles: [
+      'messages/am.json',
+      'src/data/gofa-businesses.ts',
+      'src/data/gofa-stories-events.ts',
+      'src/data/gofa-itineraries.ts',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Confirm standardized Amharic spelling ("ዱንጉዜ" vs. "ድንጉዜ") and weaving terminology with Gofa weaver cooperatives.',
+  },
+  {
+    id: 'LR-04-GOFATHO-OYDA',
+    category: 'language_and_ethnonym',
+    englishTerm: 'Gofatho & Oyda language names',
+    currentAmharicRendering: 'ጎፋቶ / ጎፋኛ እና ኦይዳ / ኦይዳኛ',
+    sourceFiles: [
+      'src/collections/Businesses.ts',
+      'src/data/gofa-businesses.ts',
+      'src/components/BusinessDirectoryExplorer.tsx',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Confirm whether directory language badges should display endonym "ጎፋቶ" (Gofatho) or Amharic exonym "ጎፋኛ" alongside "ኦይዳኛ".',
+  },
+  {
+    id: 'LR-05-BULKI-GEZEI-GOFA',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Bulki / Gezei Gofa & Melo Koza / Laha toponyms',
+    currentAmharicRendering: 'ቡልቂ / ቡልኪ (ገዜ ጎፋ ወረዳ) እና መሎ ኮዛ / ሜሎ ኮዛ (ላሃ)',
+    sourceFiles: [
+      'messages/am.json',
+      'src/data/gofa-destinations.ts',
+      'src/data/gofa-businesses.ts',
+      'src/data/gofa-itineraries.ts',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Harmonize Ge’ez spelling between "ቡልቂ" and "ቡልኪ" and between "መሎ ኮዛ" and "ሜሎ ኮዛ" across all administrative woreda labels.',
+  },
+  {
+    id: 'LR-06-KORARIMA-WHITE-HONEY',
+    category: 'culinary_and_agriculture',
+    englishTerm: 'Highland White Honey & Forest Korarima (Ethiopian Cardamom)',
+    currentAmharicRendering: 'የደጋ ነጭ ማር እና የደን ኮረሪማ',
+    sourceFiles: [
+      'messages/am.json',
+      'src/data/gofa-stories-events.ts',
+      'src/data/gofa-itineraries.ts',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Verify local Gofa agricultural cooperative terminology for highland flora honey varieties and wild forest korarima.',
+  },
+  {
+    id: 'LR-07-SEASONAL-CALENDAR',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Ethiopian Highland Seasonal Windows (Bega, Belg, Kiremt) in Gofa Zone',
+    currentAmharicRendering: 'የበጋ ደጋማ ወቅት (ጥቅምት–የካቲት)፣ የበልግ አረንጓዴ ወቅት (መጋቢት–ግንቦት)፣ የክረምት ዝናብ ወቅት (ሰኔ–መስከረም)',
+    sourceFiles: [
+      'src/data/gofa-itineraries.ts',
+      'messages/am.json',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Confirm that local Gofa agro-ecological zone terminology (Dega / Wurch / Woina Dega / Kola) and seasonal rainfall advisories align with South Ethiopia Regional State meteorological usage.',
+  },
+  {
+    id: 'LR-08-OVERLAND-CORRIDOR-TERMS',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Provenance & Non-Binding Planning Estimate Disclaimers',
+    currentAmharicRendering: 'የተረጋገጠ የመስመር ልኬት (Verified Corridor Measurement) vs. ለእቅድ ግምት ብቻ (Planning Estimate Only)',
+    sourceFiles: [
+      'src/data/gofa-itineraries.ts',
+      'src/components/GofaItineraryBuilder.tsx',
+      'messages/am.json',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Verify that the Amharic legal/consumer disclaimer phrasing clearly communicates that ETB and USD figures are illustrative planning estimates rather than binding supplier quotations.',
+  },
+  {
+    id: 'LR-09-AI-ASSISTANT-GROUNDING-TERMS',
+    category: 'ai_assistant_and_rag_grounding',
+    englishTerm: 'Grounded Bilingual RAG & Source-Verification Phrasing',
+    currentAmharicRendering: 'በምንጭ የተረጋገጠ የሁለት ቋንቋ RAG · የምንጭ ማረጋገጫ እና ትክክለኛ መረጃ ዋስትና',
+    sourceFiles: [
+      'messages/am.json',
+      'src/lib/rag.ts',
+      'src/components/GofaAiAssistant.tsx',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Confirm with Amharic technical editors that the conversational AI assistant header and source-grounding guarantee read naturally for Ethiopian domestic travelers.',
+  },
+  {
+    id: 'LR-10-SEARCH-PROVENANCE-LABELS',
+    category: 'ai_assistant_and_rag_grounding',
+    englishTerm: 'AI Citation Provenance Badges & Anti-Fabrication Refusal Notice',
+    currentAmharicRendering: 'የተረጋገጠ የመድረኩ ምንጭ / ለእቅድ ግምት ብቻ / የሙከራ መዝገብ',
+    sourceFiles: [
+      'src/lib/rag.ts',
+      'src/app/api/chat/route.ts',
+      'messages/am.json',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Verify that the Amharic prompt-injection refusal notice and citation provenance badges clearly distinguish bureau-verified editorial content from sample directory records.',
+  },
+  {
+    id: 'LR-11-PHOTOGRAPHY-CONSENT-ETIQUETTE',
+    category: 'practical_etiquette_and_safety',
+    englishTerm: 'Explicit Photography Consent, Sacred Kawo Groves & Customary Elders’ Stewardship',
+    currentAmharicRendering: 'በግልጽ ፈቃድ መጠየቅ · የተቀደሱ የነገሥታት ስፍራዎች ክብር እና የሀገር ሽማግሌዎች መመሪያ',
+    sourceFiles: [
+      'src/data/gofa-practical.ts',
+      'src/components/PracticalLogisticsExplorer.tsx',
+      'messages/am.json',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Confirm with Gofa Zone Culture & Tourism Bureau and community elders in Demba Gofa, Gezei Gofa, and Oyda that the Amharic phrasing for visitor photography consent and sacred grove stewardship reflects local customary protocols.',
+  },
+  {
+    id: 'LR-12-ALTITUDE-WILDLIFE-SCOUT-SAFETY',
+    category: 'practical_etiquette_and_safety',
+    englishTerm: 'Highland Acclimatization, Armed Wildlife Scout Registration & Non-Fabrication Verification Notice',
+    currentAmharicRendering: 'የከፍታ ልዩነት ልምምድ · የታጠቀ የፓርክ ስካውት ምዝገባ እና የመረጃ ትክክለኛነት መርህ',
+    sourceFiles: [
+      'src/data/gofa-practical.ts',
+      'src/app/[locale]/practical/page.tsx',
+      'messages/am.json',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Verify with Maze National Park wardens and Gofa Zone Tourism Bureau officials that the Amharic safety terminology for Swayne’s Hartebeest 50m observation distance, scout registration, and unverified contact non-fabrication disclaimers is authoritative.',
+  },
+  {
+    id: 'LR-13-UNCONFIRMED-GUIDE-BOOKING-DISCLAIMER',
+    category: 'guide_booking_and_bureau_protocol',
+    englishTerm: 'Unconfirmed Guide / Wildlife Scout Booking-Request Status Disclaimer',
+    currentAmharicRendering: 'ያልተረጋገጠ የአስጎብኚ ጥያቄ (Unconfirmed Request) · በሳውላ የቱሪዝም መምሪያ የሚረጋገጥ',
+    sourceFiles: [
+      'src/collections/GuideBookingRequests.ts',
+      'src/app/api/guides/book/route.ts',
+      'src/components/GuideBookingRequestForm.tsx',
+      'messages/am.json',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Confirm with Gofa Zone Culture & Tourism Bureau legal/visitor-services staff that the Amharic notice clearly explains that online submissions are unconfirmed booking requests pending in-person or bureau-desk guide matching.',
+  },
+  {
+    id: 'LR-14-FOUR-LANGUAGE-INTERPRETATION-LABELS',
+    category: 'guide_booking_and_bureau_protocol',
+    englishTerm: 'Quad-Language Guide Interpretation Selector (Gofatho, Oyda, Amharic, English)',
+    currentAmharicRendering: 'የሚፈለጉ የትርጉም ቋንቋዎች፦ ጎፋቶ (Gofatho)፣ ኦይዳኛ (Oyda)፣ አማርኛ (Amharic)፣ እንግሊዝኛ (English)',
+    sourceFiles: [
+      'src/collections/GuideBookingRequests.ts',
+      'src/components/GuideBookingRequestForm.tsx',
+    ],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Confirm consistent endonym/exonym display across guide accreditation badges and booking-request language selectors.',
+  },
+]

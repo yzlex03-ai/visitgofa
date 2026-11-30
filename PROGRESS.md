@@ -1,0 +1,35 @@
+# VisitGofa.com — Master Autonomous Engineering Progress Tracker (PROGRESS.md)
+
+## 1. Execution Lock & Sprint Status
+- **Active Execution Lock**: `IDLE`
+- **Last Completed Run ID**: `vg-2026-11-30-sprint-0000-m10-ready`
+- **Last Completed Sprint**: `Sprint A (00:00 EAT) — Architecture, CMS, Backend, Data Engineering & Final Release Sync`
+- **Last Completed Timestamp**: `2026-11-30T00:30:00+03:00`
+- **Active Roadmap Version**: `v6.2 (Milestones 1–10 Complete — READY FOR OWNER DEPLOYMENT)`
+- **Current Milestone**: `Milestones 1–10 Complete — READY FOR OWNER DEPLOYMENT`
+- **Latest Verified Archive**: `visitgofa-2026-11-30-sprint-0000-m10-ready.zip` (90 files, verified via `unzip -t` and 6 automated quality gates in `scripts/verify-visitgofa-qa.mjs`)
+
+## 2. Milestone Completion Matrix
+- [x] **Milestone 1**: Repository Bootstrap, Next.js 15 App Router, TypeScript Strict Config, Tailwind CSS & PostGIS Database Schema (`docker/init-db.sql`).
+- [x] **Milestone 2**: Payload CMS 3.0 Core Collections (`Users`, `Media`, `Categories`, `Destinations`, `Stories`, `Events`), RBAC (`src/access/roles.ts`), and Seed Data (`src/seed/seed-gofa.ts`).
+- [x] **Milestone 3**: Bilingual Routing (`next-intl` EN/AM), Navigation Header/Footer, Homepage Hero, Interactive Woreda & Destination Explorer, Destination Directory & Detail Pages, Cultural Heritage Stories & Events Pages.
+- [x] **Milestone 4**: Interactive MapLibre GL Explorer (`GofaMapExplorer.tsx`), Trekking & Eco-Trails (`gofa-trails.ts`, `/api/trails`, GPX Export `/api/trails?slug=...&format=gpx`), Schema.org JSON-LD (`src/lib/schema-org.ts`), and Canonical SEO Helpers.
+- [x] **Milestone 5**: Local Business Directory & Service Ecosystem (`Businesses.ts`, `BusinessInquiries.ts`, `/directory`, `/directory/[slug]`, `/api/businesses`, `BusinessInquiryForm.tsx`) — *Closed 2026-11-25 18:00 EAT (`visitgofa-2026-11-25-sprint-1800-m5qa.zip`, ID `1ogrp24WzpgqZNEg3a69IZlddWrlWZhBw`)*.
+- [x] **Milestone 6**: Interactive Itinerary Builder, Trip Planner & Cost Estimator (`Itineraries.ts`, `/plan`, `/plan/[slug]`, `GofaItineraryBuilder.tsx`, `/api/itineraries`, transparent ETB/USD estimator `1 USD = 125.00 ETB`) — *Closed 2026-11-26 18:00 EAT (`visitgofa-2026-11-26-sprint-1800-m6qa.zip`, ID `1QonhxHkhU1MVg6B3goJ_16lBLeVcez7i`)*.
+- [x] **Milestone 7**: Grounded Bilingual RAG & AI Travel Assistant (`docker/init-db.sql` `pgvector` + `pg_trgm`, `src/lib/rag.ts`, `/api/chat`, `/api/search`, `GofaAiAssistant.tsx`, `/assistant`, `src/data/ai-eval-dataset.ts`) — *Closed 2026-11-27 18:00 EAT (`visitgofa-2026-11-27-sprint-1800-m7qa.zip`, ID `1kaIMIhgQHZ1tyfUmviZovXzx5hQEfG1R`)*.
+- [x] **Milestone 8**: Editorial Governance, Immutable Audit Logging & Practical Traveler Logistics Hub (`AuditLogs.ts`, `PracticalGuides.ts`, `src/data/gofa-practical.ts`, `/api/practical`, `/practical`, `PracticalLogisticsExplorer.tsx`, `FAQPage` JSON-LD, 12-entry Amharic linguistic review & 12-case AI benchmark) — *Closed 2026-11-28 18:00 EAT (`visitgofa-2026-11-28-sprint-1800-m8qa.zip`, ID `1RAS5OybPQRlO8GRDAHbAtuV-UMwuXoJ7`)*.
+- [x] **Milestone 9 & Bonus Milestone 10**: Production Hardening, Coolify/Docker Deployment Config, Healthchecks, Privacy-Respecting Analytics, Unconfirmed Accredited Guide & Scout Booking Flow (`GuideBookingRequests.ts`, `/api/guides/book`, `/api/health`, `GuideBookingRequestForm.tsx`, `UmamiAnalytics.tsx`, `DEPLOYMENT_AND_OPERATIONS.md`, `public/preview-showcase.html`, PostGIS spatial POI cache + sample unconfirmed booking seed in `seed-gofa.ts`, 14-entry Amharic review, 14-case AI eval suite) — *Closed 2026-11-30 00:30 EAT (`visitgofa-2026-11-30-sprint-0000-m10-ready.zip`, status: `READY FOR OWNER DEPLOYMENT`)*.
+
+## 3. Recent Sprint Execution Log
+- **2026-11-29 00:00 EAT — Sprint A (`vg-2026-11-29-sprint-0000-m9ab`)**:
+  - Completed `M9-A & M9-B`: Created `src/collections/GuideBookingRequests.ts` (strictly enforcing `bookingStatus: 'unconfirmed_request'` and `isConfirmedBooking: false` on public submissions), `src/app/api/guides/book/route.ts` (`GET/POST /api/guides/book`), `src/app/api/health/route.ts` (`GET /api/health`), `Dockerfile`, `docker-compose.production.yml`, and updated `src/collections/AuditLogs.ts` and `src/payload.config.ts` (12 collections).
+  - Archive: `visitgofa-2026-11-29-sprint-0000-m9ab.zip` (Drive ID: `14Cs8rnnPX_A0q-FFCTv5GNqzJOqG8KMj`, 86 files, 209,204 bytes, SHA-256 `2d986aa2f2f00f519d89a960aa8868bbabec8cfec83072bb9c9ace0ebc38c49c`).
+- **2026-11-29 06:00 EAT — Sprint B (`vg-2026-11-29-sprint-0600-m9c`)**:
+  - Completed `M9-C`: Created `src/components/GuideBookingRequestForm.tsx` (embedded in `src/app/[locale]/practical/page.tsx` at `#guide-booking-section` and cross-linked from `src/app/[locale]/directory/page.tsx`) and `src/components/UmamiAnalytics.tsx` (wired into `src/app/[locale]/layout.tsx`), and expanded `messages/en.json` and `messages/am.json` symmetrically to **341/341** translation keys (**432** verified TS/TSX translation call sites).
+  - Archive: `visitgofa-2026-11-29-sprint-0600-m9c.zip` (88 files, 216,000 bytes, SHA-256 `7cdb7aaf04fd0d1c7756be42083bf9ab4886c9ba0488a56b07da8b4019e15c8d`).
+- **2026-11-29 12:00 EAT — Sprint C (`vg-2026-11-29-sprint-1200-m9d`)**:
+  - Completed `M9-D`: Updated `next.config.mjs` with production HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`) and low-bandwidth Ethiopian 3G/4G caching headers (`Cache-Control` on `/api/trails/:slug/gpx`); expanded `src/lib/rag.ts` guide/scout booking keywords & synonyms; expanded `src/data/amharic-linguistic-review.ts` to **14 entries** (`LR-13-UNCONFIRMED-GUIDE-BOOKING-DISCLAIMER`, `LR-14-FOUR-LANGUAGE-INTERPRETATION-LABELS`); and expanded `src/data/ai-eval-dataset.ts` to **14 benchmark cases** (`eval-13-accredited-guide-booking-unconfirmed-en`, `eval-14-maze-wildlife-scout-registration-am`).
+- **2026-11-29 18:00 EAT — Sprint D (`vg-2026-11-29-sprint-1800-m9m10-ready`)**:
+  - Completed `M9-E & M10-Final`: Created `DEPLOYMENT_AND_OPERATIONS.md` and `public/preview-showcase.html`, upgraded `scripts/verify-visitgofa-qa.mjs`, and verified 100% pass across all 6 quality gates across 90 files.
+- **2026-11-30 00:00 EAT — Sprint A (`vg-2026-11-30-sprint-0000-m10-ready`)**:
+  - Completed final backend & database seeding alignment for Milestone 10 (`M10-Seed & PostGIS Cache`): Added `uq_gofa_knowledge_chunks_slug_locale` unique constraint and `gofa_spatial_poi_cache` (`GEOMETRY(Point, 4326)` + GiST index `idx_gofa_spatial_poi_cache_geom_gist`) to `docker/init-db.sql`; expanded `src/seed/seed-gofa.ts` (Steps 8 & 9) to seed a clearly labeled sample unconfirmed guide/scout booking request (`VG-GUIDE-SAMPLE-001`, `bookingStatus: 'unconfirmed_request'`, `isConfirmedBooking: false`) with an immutable `guide_booking_submitted` audit log entry and verify the 86-chunk bilingual RAG corpus during seed execution; re-verified all 6 QA gates across 90 files and packaged `visitgofa-2026-11-30-sprint-0000-m10-ready.zip` (`READY FOR OWNER DEPLOYMENT`).

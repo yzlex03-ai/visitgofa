@@ -1,0 +1,390 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
+import {
+  GOFA_DESTINATIONS,
+  getCategoryBySlug,
+  getDestinationBySlug,
+  tField,
+} from '@/data/gofa-destinations'
+import {
+  BUSINESS_CATEGORIES,
+  GOFA_BUSINESSES,
+} from '@/data/gofa-businesses'
+import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
+import { DestinationCard } from '@/components/DestinationCard'
+import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalAlternates,
+  buildDestinationJsonLd,
+} from '@/lib/schema-org'
+import type { AppLocale } from '@/i18n/routing'
+
+export function generateStaticParams() {
+  return GOFA_DESTINATIONS.map((d) => ({ slug: d.slug }))
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}): Promise<Metadata> {
+  const { locale, slug } = await params
+  const typedLocale = locale as AppLocale
+  const destination = getDestinationBySlug(slug)
+  if (!destination) {
+    return { title: 'VisitGofa.com' }
+  }
+  return {
+    title: `${tField(destination.title, typedLocale)} | VisitGofa.com`,
+    description: tField(destination.summary, typedLocale),
+    alternates: buildCanonicalAlternates(
+      typedLocale,
+      `/destinations/${destination.slug}`,
+    ),
+  }
+}
+
+export default async function DestinationDetailPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}) {
+  const { locale, slug } = await params
+  const typedLocale = locale as AppLocale
+  const destination = getDestinationBySlug(slug)
+
+  if (!destination) {
+    notFound()
+  }
+
+  const category = getCategoryBySlug(destination.category)
+  const tBrand = await getTranslations('Brand')
+  const tCat = await getTranslations('Categories')
+  const tDest = await getTranslations('Destination')
+  const tDir = await getTranslations('Directory')
+  const tPlan = await getTranslations('Plan')
+  const jsonLd = buildDestinationJsonLd(destination, typedLocale)
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
+    { name: tBrand('name'), path: '' },
+    { name: tCat('allDestinations'), path: '/destinations' },
+    {
+      name: tField(destination.title, typedLocale),
+      path: `/destinations/${destination.slug}`,
+    },
+  ])
+  const related = GOFA_DESTINATIONS.filter((d) => d.slug !== destination.slug).slice(0, 3)
+  const relatedBusinesses = GOFA_BUSINESSES.filter((b) =>
+    b.relatedDestinationSlugs.includes(destination.slug),
+  )
+  const matchingItineraries = GOFA_CURATED_ITINERARIES.filter((it) =>
+    it.destinationSlugs.includes(destination.slug),
+  )
+
+  return (
+    <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
+        }}
+      />
+      {/* Hero Banner */}
+      <section
+        className="border-b border-gofa-hair text-white"
+        style={{ background: destination.heroGradient }}
+      >
+        <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
+          <Link
+            href={`/${typedLocale}/destinations`}
+            className="inline-block text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
+          >
+            ← {tDest('backToExplore')}
+          </Link>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium">
+            {category && (
+              <Link
+                href={`/${typedLocale}/categories/${category.slug}`}
+                className="bg-black/40 px-3 py-1 backdrop-blur-sm hover:bg-black/60"
+              >
+                {tField(category.title, typedLocale)}
+              </Link>
+            )}
+            <span className="bg-black/40 px-3 py-1 backdrop-blur-sm">
+              {tField(destination.woreda, typedLocale)}
+            </span>
+          </div>
+
+          <h1 className="mt-4 max-w-4xl font-display text-4xl font-normal leading-tight sm:text-6xl">
+            {tField(destination.title, typedLocale)}
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-white/90">
+            {tField(destination.tagline, typedLocale)}
+          </p>
+        </div>
+      </section>
+
+      {/* Telemetry & Quick Facts Strip */}
+      <section className="border-b border-gofa-hair bg-gofa-mist">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('elevation')}</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
+              {destination.elevationMeters} m
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('distanceFromSawla')}</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
+              {destination.distanceFromSawlaKm === 0
+                ? tDest('atSawla')
+                : `${destination.distanceFromSawlaKm} km`}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('bestSeason')}</p>
+            <p className="mt-1 text-sm font-semibold text-gofa-ink">
+              {tField(destination.bestSeason, typedLocale)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('travelTime')}</p>
+            <p className="mt-1 text-sm font-semibold text-gofa-ink">
+              {tField(destination.travelTime, typedLocale)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('difficulty')}</p>
+            <p className="mt-1 text-sm font-semibold text-gofa-ink">
+              {tField(destination.difficulty, typedLocale)}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gofa-slate">{tDest('coordinates')}</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
+              {destination.coordinates.lat.toFixed(4)}°N,{' '}
+              {destination.coordinates.lng.toFixed(4)}°E
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content Body */}
+      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+            {tDest('story')}
+          </h2>
+          <p className="mt-4 text-lg font-medium leading-relaxed text-gofa-ink">
+            {tField(destination.summary, typedLocale)}
+          </p>
+          <div className="mt-6 space-y-4 text-base leading-relaxed text-gofa-slate">
+            {destination.story.map((paragraph, idx) => (
+              <p key={idx}>{tField(paragraph, typedLocale)}</p>
+            ))}
+          </div>
+
+          <div className="mt-12 border-t border-gofa-hair pt-8">
+            <h3 className="font-display text-2xl font-normal text-gofa-ink">
+              {tDest('highlights')}
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {destination.highlights.map((item, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-start gap-3 text-base text-gofa-slate"
+                >
+                  <span className="mt-1.5 h-2 w-2 shrink-0 bg-gofa-emerald" />
+                  <span>{tField(item, typedLocale)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Sidebar: Activities & Practical Tips */}
+        <aside className="space-y-8 lg:col-span-5">
+          <div className="border border-gofa-hair bg-gofa-mist/60 p-6">
+            <h3 className="font-display text-xl font-normal text-gofa-forest">
+              {tDest('activities')}
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-gofa-ink">
+              {destination.activities.map((act, idx) => (
+                <li
+                  key={idx}
+                  className="border-b border-gofa-hair/70 pb-2.5 last:border-b-0 last:pb-0"
+                >
+                  {tField(act, typedLocale)}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border border-gofa-hair bg-gofa-paper p-6">
+            <h3 className="font-display text-xl font-normal text-gofa-ochre">
+              {tDest('practicalTips')}
+            </h3>
+            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-gofa-slate">
+              {destination.practicalTips.map((tip, idx) => (
+                <li key={idx}>• {tField(tip, typedLocale)}</li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+      {/* Recommended Curated Itineraries Including This Destination */}
+      {matchingItineraries.length > 0 && (
+        <section className="border-t border-gofa-hair bg-gofa-mist/40 py-16">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+                  {tDest('recommendedItinerariesHeading')}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-gofa-slate">
+                  {tDest('recommendedItinerariesSub')}
+                </p>
+              </div>
+              <Link
+                href={`/${typedLocale}/plan`}
+                className="bg-gofa-forest px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-gofa-emerald"
+              >
+                {tDest('openTripPlanner')} →
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {matchingItineraries.map((it) => (
+                <article
+                  key={it.slug}
+                  className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="bg-gofa-forest px-2.5 py-0.5 font-mono font-semibold text-white">
+                        {it.durationDays} {tPlan('durationDaysLabel')} ·{' '}
+                        {it.totalEstimatedDistanceKm} km
+                      </span>
+                      <span className="bg-amber-900/15 px-2 py-0.5 font-medium text-amber-950">
+                        {tPlan('estimateOnlyBadge')}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 font-display text-xl font-normal text-gofa-ink">
+                      {tField(it.title, typedLocale)}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-gofa-slate">
+                      {tField(it.tagline, typedLocale)}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-gofa-hair/70 pt-3 text-xs">
+                    <span className="font-mono text-gofa-ink">
+                      ≈ ETB{' '}
+                      {it.illustrativeDefaultBudget.estimatedPerPersonEtb.toLocaleString()}{' '}
+                      (${it.illustrativeDefaultBudget.estimatedPerPersonUsd})
+                    </span>
+                    <Link
+                      href={`/${typedLocale}/plan/${it.slug}`}
+                      className="font-semibold text-gofa-forest hover:underline"
+                    >
+                      {tPlan('viewFullItineraryPage')} →
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Connected Local Businesses & Services */}
+      {relatedBusinesses.length > 0 && (
+        <section className="border-t border-gofa-hair bg-gofa-paper py-16">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+                  {tDest('relatedServicesHeading')}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-gofa-slate">
+                  {tDest('relatedServicesSub')}
+                </p>
+              </div>
+              <Link
+                href={`/${typedLocale}/directory`}
+                className="border border-gofa-forest px-4 py-2 text-xs font-semibold text-gofa-forest transition-colors hover:bg-gofa-forest hover:text-white"
+              >
+                {tDest('browseAllServices')} →
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {relatedBusinesses.map((biz) => {
+                const catMeta = BUSINESS_CATEGORIES.find(
+                  (c) => c.slug === biz.businessType,
+                )
+                return (
+                  <div
+                    key={biz.slug}
+                    className="flex flex-col justify-between border border-gofa-hair bg-gofa-mist/40 p-5"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-gofa-forest">
+                          {catMeta
+                            ? tField(catMeta.label, typedLocale)
+                            : biz.businessType}
+                        </span>
+                        <span className="bg-amber-900/15 px-2 py-0.5 text-xs font-medium text-amber-950">
+                          {tDir('badgeSample')}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-display text-xl font-normal text-gofa-ink">
+                        {tField(biz.name, typedLocale)}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-gofa-slate">
+                        {tField(biz.tagline, typedLocale)}
+                      </p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-gofa-hair/70 flex items-center justify-between text-xs">
+                      <span className="text-gofa-slate">
+                        {tField(biz.town, typedLocale)}
+                      </span>
+                      <Link
+                        href={`/${typedLocale}/directory/${biz.slug}`}
+                        className="font-semibold text-gofa-forest hover:underline"
+                      >
+                        {tDir('viewDetails')} →
+                      </Link>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Related Destinations */}
+      <section className="border-t border-gofa-hair bg-gofa-mist/50 py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+            {tDest('nearbyHeading')}
+          </h2>
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+            {related.map((dest) => (
+              <DestinationCard
+                key={dest.slug}
+                destination={dest}
+                locale={typedLocale}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}

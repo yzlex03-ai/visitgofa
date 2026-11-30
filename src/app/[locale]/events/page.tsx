@@ -1,0 +1,102 @@
+import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
+import { GOFA_EVENTS } from '@/data/gofa-stories-events'
+import { tField } from '@/data/gofa-destinations'
+import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalAlternates,
+  buildEventJsonLd,
+} from '@/lib/schema-org'
+import type { AppLocale } from '@/i18n/routing'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const typedLocale = locale as AppLocale
+  const tEvents = await getTranslations({ locale, namespace: 'Events' })
+  return {
+    title: `${tEvents('heading')} | VisitGofa.com`,
+    description: tEvents('subheading'),
+    alternates: buildCanonicalAlternates(typedLocale, '/events'),
+  }
+}
+
+export default async function EventsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const typedLocale = locale as AppLocale
+  const tBrand = await getTranslations('Brand')
+  const tNav = await getTranslations('Nav')
+  const tEvents = await getTranslations('Events')
+
+  const jsonLdList = GOFA_EVENTS.map((ev) => buildEventJsonLd(ev, typedLocale))
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
+    { name: tBrand('name'), path: '' },
+    { name: tNav('events'), path: '/events' },
+  ])
+
+  return (
+    <main className="mx-auto max-w-7xl px-6 py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([...jsonLdList, breadcrumbJsonLd]),
+        }}
+      />
+      <div className="border-b border-gofa-hair pb-10">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gofa-terracotta">
+          {tEvents('kicker')}
+        </p>
+        <h1 className="mt-2 font-display text-4xl font-normal text-gofa-ink sm:text-5xl">
+          {tEvents('heading')}
+        </h1>
+        <p className="mt-4 max-w-2xl text-base text-gofa-slate">
+          {tEvents('subheading')}
+        </p>
+      </div>
+
+      <div className="mt-12 space-y-8">
+        {GOFA_EVENTS.map((ev) => (
+          <article
+            key={ev.slug}
+            className="grid gap-6 border border-gofa-hair bg-gofa-paper p-8 md:grid-cols-12"
+          >
+            <div className="border-b border-gofa-hair pb-4 md:col-span-4 md:border-b-0 md:border-r md:pb-0 md:pr-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
+                {tField(ev.seasonWindow, typedLocale)}
+              </p>
+              <p className="mt-2 font-mono text-sm text-gofa-ink">
+                {ev.startDate} {ev.endDate !== ev.startDate ? `→ ${ev.endDate}` : ''}
+              </p>
+              <p className="mt-3 text-sm font-medium text-gofa-forest">
+                {tField(ev.woreda, typedLocale)}
+              </p>
+              <p className="mt-1 text-xs text-gofa-slate">
+                {tField(ev.venueName, typedLocale)}
+              </p>
+            </div>
+
+            <div className="md:col-span-8">
+              <h2 className="font-display text-2xl font-normal text-gofa-ink">
+                {tField(ev.title, typedLocale)}
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-gofa-slate">
+                {tField(ev.summary, typedLocale)}
+              </p>
+              <p className="mt-4 border-l-2 border-gofa-emerald pl-4 text-sm text-gofa-ink">
+                <strong>{tEvents('visitorTip')}:</strong>{' '}
+                {tField(ev.visitorGuidance, typedLocale)}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </main>
+  )
+}

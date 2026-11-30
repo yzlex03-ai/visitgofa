@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --gofa-paper: #ffffff;
+    --gofa-ink: #0f172a;
+    --gofa-emerald: #1b5e3f;
+    --gofa-forest: #11422b;
+    --gofa-terracotta: #b45309;
+    --gofa-hair: #cbd5e1;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--gofa-paper);
+    color: var(--gofa-ink);
+  }
+
+  body {
+    @apply font-sans antialiased text-gofa-ink bg-gofa-paper;
+  }
+
+  [lang="am"] body {
+    line-height: 1.75;
+  }
+}
+
+/* Printable / PDF-friendly Trip Plan Layout (Master Prompt Section 6E) */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: #0f172a !important;
+  }
+}

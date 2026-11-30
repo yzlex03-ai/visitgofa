@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisitGofa.com — Bilingual Interactive Architecture & Product Showcase (Milestones 1–10)</title>
+  <style>
+    :root {
+      --gofa-forest: #0f3d2e;
+      --gofa-emerald: #1b6b50;
+      --gofa-terracotta: #b45309;
+      --gofa-paper: #faf7f2;
+      --gofa-mist: #f0ebe1;
+      --gofa-ink: #1a2421;
+      --gofa-slate: #4a5a54;
+      --gofa-hair: #d8cfc0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Noto Sans Ethiopic", sans-serif;
+      background: var(--gofa-paper);
+      color: var(--gofa-ink);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--gofa-forest);
+      color: #fff;
+      padding: 2.5rem 1.5rem;
+      border-bottom: 4px solid var(--gofa-terracotta);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+    .kicker { color: #fcd34d; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; }
+    h1 { font-size: 2.25rem; margin-top: 0.5rem; font-weight: 500; }
+    .sub { color: rgba(255,255,255,0.86); max-width: 780px; margin-top: 0.75rem; font-size: 0.95rem; }
+    .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); margin-top: 1.5rem; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--gofa-hair);
+      padding: 1.35rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      background: var(--gofa-mist);
+      color: var(--gofa-forest);
+      border: 1px solid var(--gofa-hair);
+    }
+    h2 { font-size: 1.35rem; margin-top: 2.25rem; color: var(--gofa-forest); border-bottom: 1px solid var(--gofa-hair); padding-bottom: 0.5rem; }
+    h3 { font-size: 1.05rem; margin-top: 0.65rem; color: var(--gofa-ink); }
+    p { font-size: 0.88rem; color: var(--gofa-slate); margin-top: 0.45rem; }
+    footer { margin-top: 3rem; padding: 2rem 1.25rem; background: var(--gofa-mist); border-top: 1px solid var(--gofa-hair); font-size: 0.82rem; color: var(--gofa-slate); text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <p class="kicker">Official Tourism & Destination Discovery Platform · Gofa Zone, Ethiopia (Capital: Sawla)</p>
+      <h1>VisitGofa.com — Bilingual English & Amharic (ጎፋን ይጎብኙ) Showcase</h1>
+      <p class="sub">Complete Milestone 1–10 Verification Snapshot: 14 Bilingual Public Route Templates · 12 Payload CMS v3 Collections · 10 Public API Routes · 43-Entity / 86-Chunk Grounded RAG Knowledge Corpus · 341/341 Symmetric EN/AM Translation Keys · 36-Pair Bilingual XML Sitemap.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. Core Platform Capabilities (Milestones 1–10)</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="badge">Milestones 1–4 · Discovery & PostGIS Map</span>
+        <h3>6 Landmarks & 4 GPX 1.1 Corridors</h3>
+        <p>Sawla (1,520m), Bulki / Gezei Gofa (2,540m), Maze National Park Swayne’s Hartebeest Savanna (950m), Melo Koza Omo Gorge (2,480m), Oyda Terraces (2,320m), and Demba Gofa Kawo Royal Hilltop (2,410m) with MapLibre GL JS & downloadable GPX tracks.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Milestone 5 · Local Business Directory</span>
+        <h3>8 Provenance-Tagged Listings & Anti-Spam Inquiries</h3>
+        <p>Searchable bilingual directory across hotels, guesthouses, guides, 4x4 transport, and Dunguze cooperatives. Sample records are transparently labeled (`sample_test_record`) with rate-limited `POST /api/businesses/inquire` protection.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Milestone 6 · Trip Planner & Cost Estimator</span>
+        <h3>2-Day, 4-Day & 7-Day Circuits + ETB/USD Estimator</h3>
+        <p>13 provenance-tagged daily stages, seasonal Bega/Belg/Kiremt matrix, Arba Minch (AMH) / Sodo / Jinka (BCO) gateway corridors, and non-binding budget estimates disclosing `1 USD = 125.00 ETB` (configured 2026-11-26).</p>
+      </div>
+      <div class="card">
+        <span class="badge">Milestone 7 · Grounded Bilingual RAG Assistant</span>
+        <h3>43 Entities / 86 EN & AM Chunks + 14-Case Eval Suite</h3>
+        <p>Hybrid `pgvector` + `pg_trgm` RRF retrieval (`GET /api/search`, `GET/POST /api/chat`) with clickable canonical citations, prompt-injection guardrails, and 14/14 passing anti-hallucination benchmark cases.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Milestone 8 · Practical Logistics & AuditLogs</span>
+        <h3>Practical Visitor Hub & Dual-Zone Packing Checklist</h3>
+        <p>6 practical visitor guides (`/en/practical` & `/am/practical`), `localStorage`-persisted Dual-Zone Packing Checklist (900m Savanna vs. 2,850m Cloud Forest), Schema.org `FAQPage` JSON-LD, and immutable `AuditLogs`.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Milestones 9–10 · Guide Booking & Coolify Ops</span>
+        <h3>Unconfirmed Guide Booking Workflow & `/api/health`</h3>
+        <p>Accredited Gofatho/Oyda/Amharic/English guide & Maze wildlife scout booking-request workflow (`POST /api/guides/book`, `isConfirmedBooking: false`), privacy-first Umami Analytics, and Coolify/Docker production configs.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    VisitGofa.com — Ready for Owner Deployment · Verified by scripts/verify-visitgofa-qa.mjs
+  </footer>
+</body>
+</html>
