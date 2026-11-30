@@ -497,7 +497,7 @@ async function runSeed() {
     await payload.create({
       collection: 'audit-logs',
       data: buildEditorialAuditEntry({
-        actionType: 'guide_booking_submitted',
+        actionType: 'seed_sync',
         targetCollection: 'guide-booking-requests',
         targetDocumentSlug: sampleBookingRef,
         actorRole: 'system_seed',
