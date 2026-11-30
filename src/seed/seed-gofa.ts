@@ -6,7 +6,7 @@ import { GOFA_BUSINESSES } from '../data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '../data/gofa-itineraries'
 import { GOFA_PRACTICAL_GUIDES } from '../data/gofa-practical'
 import { buildEditorialAuditEntry } from '../collections/AuditLogs'
-import { buildRagKnowledgeBase } from '../lib/rag'
+import { buildGofaKnowledgeCorpus } from '../lib/rag'
 
 async function runSeed() {
   console.log('🌱 Starting VisitGofa.com bilingual database seed (English + Amharic)...')
@@ -516,7 +516,7 @@ async function runSeed() {
   }
 
   // 9. Verify 86-Chunk Bilingual Grounded RAG Knowledge Corpus & Log Seed Audit Summary
-  const ragChunks = buildRagKnowledgeBase()
+  const ragChunks = buildGofaKnowledgeCorpus()
   console.log(
     `  ✓ Verified grounded RAG corpus: ${ragChunks.length} localized chunks across ${ragChunks.length / 2} Gofa Zone entities`,
   )
