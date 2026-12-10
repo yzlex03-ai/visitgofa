@@ -1,7 +1,10 @@
 # Keep the existing PostgreSQL major and PostGIS base; add a pinned pgvector build.
 FROM postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5 AS pgvector-build
 
-RUN apt-get update \
+# PGDG moved Bullseye to its signed archive; keep the image's existing trust key.
+RUN grep -rl 'apt\.postgresql\.org/pub/repos/apt' /etc/apt/sources.list.d \
+    | xargs -r sed -i -E 's@https?://apt\.postgresql\.org/pub/repos/apt@https://apt-archive.postgresql.org/pub/repos/apt@g' \
+    && apt-get update \
     && apt-get install -y --no-install-recommends build-essential ca-certificates curl postgresql-server-dev-16 \
     && rm -rf /var/lib/apt/lists/*
 
