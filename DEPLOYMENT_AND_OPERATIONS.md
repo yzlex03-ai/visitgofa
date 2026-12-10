@@ -54,7 +54,7 @@
 ## 5. Self-Hostable Coolify & Docker Production Deployment
 1. In Coolify (or any Docker VPS), select **Docker Compose** deployment pointing to `docker-compose.production.yml`.
 2. Configure `POSTGRES_PASSWORD`, `DATABASE_URI`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SERVER_URL` in Coolify's environment secrets panel.
-3. Coolify automatically monitors container health via `GET /api/health` (`http://127.0.0.1:3000/api/health`), which verifies all 86 bilingual RAG chunks, all 14 AI anti-hallucination benchmark cases, and all 12 Payload collections.
+3. Coolify checks `GET /api/health` (`http://127.0.0.1:3000/api/health`). A 200 verifies the in-memory corpus and benchmark checks, **not** a database connection, CMS availability, or a live assistant run. Test those separately in staging.
 4. **Rollback Procedure**: In Coolify, select the previous verified image tag or extract the previous verified Google Drive sprint archive (`visitgofa-YYYY-MM-DD-sprint-HH00-*.zip`) and redeploy.
 
 ## 6. CMS Administration, Editorial Governance & RBAC Guide
@@ -71,5 +71,7 @@
 ## 7. Pre-Launch & Owner Deployment Verification Checklist
 - [x] `node scripts/verify-visitgofa-qa.mjs` passes all 6 offline quality gates (190 local imports, 341/341 EN/AM keys, 14/14 public page JSON-LD templates, 36-pair bilingual sitemap, 14 AI eval cases, 0 secrets).
 - [ ] Run `pnpm install && pnpm typecheck && pnpm build` on a network-connected build host.
+- [ ] Start the built image against a disposable staging database. Before seeding, confirm the database can enable `postgis`, `pg_trgm`, and `vector`; never point this check at production.
+- [ ] In the running staging container, confirm `/en`, `/am`, and `/preview-showcase.html` return their expected content. Check that a directory or guide request works end to end only with a staging database and external handoffs disabled.
 - [ ] Review the 14 flagged Amharic terms in `src/data/amharic-linguistic-review.ts` (`LR-01` through `LR-14`) with Gofa Zone Culture & Tourism Bureau and Oyda linguistic specialists.
 - [ ] Verify live `GET /api/health` and `GET /api/chat?eval=true` after deploying to Coolify / production domain `https://visitgofa.com`.
