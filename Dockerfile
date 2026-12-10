@@ -6,8 +6,8 @@ RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
 # Stage 1: Install dependencies
 FROM base AS deps
 WORKDIR /app
-COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile || pnpm install
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
 
 # Stage 2: Build Next.js 15 + Payload CMS 3.0 application
 FROM base AS builder

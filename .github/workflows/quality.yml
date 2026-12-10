@@ -39,18 +39,6 @@ jobs:
           node-version: '20'
       - name: Set up the same pnpm release as the Docker build
         run: npm install --global pnpm@9.12.0 --ignore-scripts
-      - name: Resolve a baseline lockfile if missing
-        run: |
-          if [ ! -f pnpm-lock.yaml ]; then
-            echo "::warning::Resolving the first lockfile for review. This run alone does not make installation reproducible."
-            pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
-          fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: visitgofa-pnpm-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 7
       - name: Install the resolved dependency graph
         run: pnpm install --frozen-lockfile
       - name: Typecheck
@@ -71,10 +59,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          image="$(sed -n 's/^    image: \(postgis\/postgis:[^ ]*\)$/\1/p' docker-compose.production.yml)"
-          test -n "$image"
-          docker pull "$image"
-          docker image inspect --format '{{join .RepoDigests ", "}}' "$image"
+          image="visitgofa-postgres:16-postgis-vector"
+          POSTGRES_PASSWORD=ci-only \
+            DATABASE_URI=postgresql://postgres:ci-only@postgres:5432/visitgofa_ci \
+            PAYLOAD_SECRET=visitgofa-throwaway-ci-build-secret \
+            docker compose -f docker-compose.production.yml build postgres
+          docker image inspect --format '{{.Id}}' "$image"
           # Check availability before running our init SQL, so a missing package is identifiable.
           docker run --rm --entrypoint sh "$image" -ec '
             for extension in postgis pg_trgm vector; do
