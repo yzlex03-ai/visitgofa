@@ -1,0 +1,177 @@
+name: VisitGofa quality checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-qa:
+    name: Static and bilingual quality gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run repository checks without secrets or dependencies
+        run: node scripts/verify-visitgofa-qa.mjs
+
+  production-build:
+    name: Production build and typecheck
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      DATABASE_URI: postgresql://postgres:ci-only@127.0.0.1:5432/visitgofa_ci
+      PAYLOAD_SECRET: visitgofa-throwaway-ci-build-secret
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      - name: Set up the same pnpm release as the Docker build
+        run: npm install --global pnpm@9.12.0 --ignore-scripts
+      - name: Install the resolved dependency graph
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Build using only throwaway configuration
+        run: pnpm build
+
+  disposable-database:
+    name: Fresh Postgres bootstrap and Payload migration
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      - name: Install locked migration and CMS test dependencies
+        run: |
+          npm install --global pnpm@9.12.0 --ignore-scripts
+          pnpm install --frozen-lockfile
+      - name: Verify bootstrap and apply the checked-in initial migration
+        env:
+          NODE_ENV: production
+          PAYLOAD_CONFIG_PATH: src/payload.config.ts
+          PAYLOAD_SECRET: visitgofa-throwaway-ci-migration-secret
+          NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="visitgofa-postgres:16-postgis-vector"
+          POSTGRES_PASSWORD=ci-only \
+            DATABASE_URI=postgresql://postgres:ci-only@postgres:5432/visitgofa_ci \
+            PAYLOAD_SECRET=visitgofa-throwaway-ci-build-secret \
+            docker compose -f docker-compose.production.yml build postgres
+          docker image inspect --format '{{.Id}}' "$image"
+          # Check availability before running our init SQL, so a missing package is identifiable.
+          docker run --rm --entrypoint sh "$image" -ec '
+            for extension in postgis pg_trgm vector; do
+              if test -r "$(pg_config --sharedir)/extension/$extension.control"; then
+                echo "$extension available"
+              else
+                echo "$extension missing"
+              fi
+            done
+          '
+          name="visitgofa-ci-db"
+          cleanup() { docker logs "$name" || true; docker rm -f -v "$name" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run -d --name "$name" \
+            --publish 127.0.0.1::5432 \
+            -e POSTGRES_PASSWORD=ci-only -e POSTGRES_DB=visitgofa_ci \
+            -v "$PWD/docker/init-db.sql:/docker-entrypoint-initdb.d/99-visitgofa.sql:ro" "$image"
+          ready=0
+          for attempt in $(seq 1 40); do
+            if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres -d visitgofa_ci >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' "$name")" != true ]; then break; fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          SELECT name, default_version, installed_version
+          FROM pg_available_extensions WHERE name IN ('postgis', 'pg_trgm', 'vector') ORDER BY name;
+          DO $check$
+          BEGIN
+            IF to_regclass('public.payload_migrations') IS NOT NULL
+              OR to_regclass('public.categories') IS NOT NULL THEN
+              RAISE EXCEPTION 'CMS schema is not empty before migration';
+            END IF;
+            IF (SELECT count(*) FROM pg_extension WHERE extname IN ('postgis','pg_trgm','vector')) <> 3
+              OR to_regclass('public.gofa_knowledge_chunks') IS NULL
+              OR to_regclass('public.gofa_spatial_poi_cache') IS NULL THEN
+              RAISE EXCEPTION 'Required extensions or VisitGofa bootstrap tables are missing';
+            END IF;
+          END
+          $check$;
+          SQL
+          binding="$(docker port "$name" 5432/tcp)"
+          if [[ ! "$binding" =~ ^127\.0\.0\.1:([0-9]+)$ ]]; then
+            echo "::error::Disposable PostgreSQL is not bound to one loopback port"
+            exit 1
+          fi
+          export DATABASE_URI="postgresql://postgres:ci-only@$binding/visitgofa_ci"
+          unset S3_BUCKET S3_ENDPOINT S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+
+          # Keep the same isolated ESM loader context that generated the migration.
+          manifest_backup="$(mktemp "$RUNNER_TEMP/visitgofa-package-XXXXXX")"
+          cp package.json "$manifest_backup"
+          finish() {
+            local status=$?
+            cp "$manifest_backup" package.json && rm -f "$manifest_backup" || status=1
+            cleanup
+            exit "$status"
+          }
+          trap finish EXIT
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.type = "module";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+          pnpm payload migrate:status
+          pnpm db:migrate
+          pnpm payload migrate:status
+          pnpm db:migrate
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          DO $check$
+          BEGIN
+            IF (SELECT count(*) FROM public.payload_migrations) <> 1
+              OR NOT EXISTS (
+                SELECT 1 FROM public.payload_migrations
+                WHERE name = '20261212_100647_initial' AND batch = 1
+              ) THEN
+              RAISE EXCEPTION 'Expected one migration record in batch 1 after two applies';
+            END IF;
+            IF (SELECT count(*) FROM pg_extension WHERE extname IN ('postgis','pg_trgm','vector')) <> 3
+              OR to_regclass('public.gofa_knowledge_chunks') IS NULL
+              OR to_regclass('public.gofa_spatial_poi_cache') IS NULL
+              OR to_regclass('public.idx_gofa_knowledge_chunks_embedding_hnsw') IS NULL
+              OR to_regclass('public.idx_gofa_spatial_poi_cache_geom_gist') IS NULL THEN
+              RAISE EXCEPTION 'VisitGofa bootstrap objects changed after migration';
+            END IF;
+          END
+          $check$;
+          SQL
+          pnpm exec tsx scripts/verify-payload-cms.ts
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          ALTER TABLE public.business_inquiries ADD CONSTRAINT ci_reject_one_test_inquiry
+            CHECK (visitor_email <> 'rejected@example.invalid');
+          SQL
+          pnpm exec tsx scripts/verify-business-inquiries.ts

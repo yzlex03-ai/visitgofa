@@ -191,40 +191,49 @@ export async function POST(request: NextRequest) {
 
   const referenceCode = generateInquiryReferenceCode()
 
-  // 7. Persist inquiry in Payload CMS when DATABASE_URI is configured
-  let storedInCms = false
+  // A receipt is issued only after the inquiry has been written.
   try {
-    if (process.env.DATABASE_URI) {
-      const { getPayload } = await import('payload')
-      const configPromise = (await import('@payload-config')).default
-      const payload = await getPayload({ config: configPromise })
-
-      await payload.create({
-        collection: 'business-inquiries',
-        overrideAccess: true,
-        data: {
-          referenceCode,
-          businessSlug: business.slug,
-          businessRecordType: business.recordType,
-          visitorName: input.visitorName,
-          visitorEmail: input.visitorEmail,
-          visitorPhone: input.visitorPhone || undefined,
-          preferredChannel: input.preferredChannel,
-          preferredLocale: input.preferredLocale,
-          travelDateWindow: input.travelDateWindow,
-          partySize: input.partySize,
-          message: input.message,
-          status: 'received',
-          securityMeta: {
-            clientIpHash,
-            channelVerifiedAtSubmission: channels.isVerifiedBusiness,
-          },
-        },
-      })
-      storedInCms = true
+    if (!process.env.DATABASE_URI) {
+      throw new Error('Inquiry storage is not configured')
     }
+    const { getPayload } = await import('payload')
+    const configPromise = (await import('@payload-config')).default
+    const payload = await getPayload({ config: configPromise })
+
+    await payload.create({
+      collection: 'business-inquiries',
+      overrideAccess: true,
+      data: {
+        referenceCode,
+        businessSlug: business.slug,
+        businessRecordType: business.recordType,
+        visitorName: input.visitorName,
+        visitorEmail: input.visitorEmail,
+        visitorPhone: input.visitorPhone || undefined,
+        preferredChannel: input.preferredChannel,
+        preferredLocale: input.preferredLocale,
+        travelDateWindow: input.travelDateWindow,
+        partySize: input.partySize,
+        message: input.message,
+        status: 'received',
+        securityMeta: {
+          clientIpHash,
+          channelVerifiedAtSubmission: channels.isVerifiedBusiness,
+        },
+      },
+    })
   } catch {
-    storedInCms = false
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'STORAGE_UNAVAILABLE',
+        error: {
+          en: 'We couldn’t save your inquiry right now. Please try again later.',
+          am: 'ጥያቄዎን አሁን ማስቀመጥ አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።',
+        },
+      },
+      { status: 503 },
+    )
   }
 
   // 8. Return privacy-safe confirmation (no visitor email, phone, or raw IP echoed back)
@@ -232,7 +241,7 @@ export async function POST(request: NextRequest) {
     {
       ok: true,
       referenceCode,
-      storedInCms,
+      storedInCms: true,
       business: {
         slug: business.slug,
         name: business.name,
