@@ -171,6 +171,8 @@ export const Itineraries: CollectionConfig = {
       fields: [
         {
           name: 'linkedTrailCorridorSlugs',
+          // Keep the versioned PostgreSQL table name within the identifier limit.
+          dbName: 'itinerary_trail_corridors',
           type: 'array',
           admin: {
             description:
@@ -306,6 +308,12 @@ export const Itineraries: CollectionConfig = {
       fields: [
         {
           name: 'recommendedSeasons',
+          dbName: 'itinerary_seasons',
+          // Payload suffixes the versions table alias, but not the enum alias.
+          enumName: ({ tableName }) =>
+            tableName?.startsWith('_itineraries_v_')
+              ? 'enum_itinerary_season_v'
+              : 'enum_itinerary_season',
           type: 'select',
           hasMany: true,
           required: true,
