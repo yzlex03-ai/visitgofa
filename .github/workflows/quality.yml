@@ -45,72 +45,29 @@ jobs:
         run: pnpm typecheck
       - name: Build using only throwaway configuration
         run: pnpm build
-      - name: Generate the initial Payload migration for review
-        id: payload-candidate
-        shell: bash
-        env:
-          NODE_ENV: production
-          PAYLOAD_CONFIG_PATH: src/payload.config.ts
-        run: |
-          set -euo pipefail
-          # Once the migration is checked in, the separate runtime gate will apply it.
-          for dir in src/migrations migrations; do
-            if test -f "$dir/index.ts"; then exit 0; fi
-            if test -e "$dir"; then
-              echo "::error::Unexpected existing migration directory: $dir"
-              exit 1
-            fi
-          done
-          # migrate:create uses the locked Payload config without connecting to a database.
-          # Match Payload's ESM loader without changing the application package
-          # mode. The CommonJS tsx path hit Undici CacheStorage in CI #6.
-          manifest_backup="$(mktemp "$RUNNER_TEMP/visitgofa-package-XXXXXX")"
-          cp package.json "$manifest_backup"
-          restore_manifest() {
-            cp "$manifest_backup" package.json && rm -f "$manifest_backup"
-          }
-          trap restore_manifest EXIT
-          node --input-type=commonjs -e '
-            const fs = require("node:fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.type = "module";
-            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
-          '
-          node --version
-          pnpm db:migrate:create initial --skip-empty
-          restore_manifest
-          trap - EXIT
-          shopt -s nullglob
-          migrations=(src/migrations/*_initial.ts migrations/*_initial.ts)
-          test "${#migrations[@]}" -eq 1
-          migration="${migrations[0]}"
-          dir="$(dirname "$migration")"
-          test -s "$dir/index.ts"
-          test -s "${migration%.ts}.json"
-          grep -q 'CREATE TABLE' "$migration"
-          staging="$(mktemp -d "$RUNNER_TEMP/visitgofa-payload-XXXXXX")"
-          mkdir -p "$staging/$dir"
-          cp "$dir/index.ts" "$migration" "${migration%.ts}.json" "$staging/$dir/"
-          printf 'artifact_path=%s\n' "$staging" >> "$GITHUB_OUTPUT"
-      - name: Keep the schema-only migration candidate for review
-        if: steps.payload-candidate.outputs.artifact_path != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: visitgofa-payload-initial-candidate
-          path: ${{ steps.payload-candidate.outputs.artifact_path }}
-          if-no-files-found: error
-          retention-days: 3
 
   disposable-database:
-    name: Fresh Postgres image and bootstrap
+    name: Fresh Postgres bootstrap and Payload migration
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Verify Compose image and fresh SQL initialization
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      - name: Install locked migration and CMS test dependencies
+        run: |
+          npm install --global pnpm@9.12.0 --ignore-scripts
+          pnpm install --frozen-lockfile
+      - name: Verify bootstrap and apply the checked-in initial migration
+        env:
+          NODE_ENV: production
+          PAYLOAD_CONFIG_PATH: src/payload.config.ts
+          PAYLOAD_SECRET: visitgofa-throwaway-ci-migration-secret
+          NEXT_PUBLIC_SERVER_URL: http://localhost:3000
         shell: bash
         run: |
           set -euo pipefail
@@ -134,6 +91,7 @@ jobs:
           cleanup() { docker logs "$name" || true; docker rm -f -v "$name" >/dev/null 2>&1 || true; }
           trap cleanup EXIT
           docker run -d --name "$name" \
+            --publish 127.0.0.1::5432 \
             -e POSTGRES_PASSWORD=ci-only -e POSTGRES_DB=visitgofa_ci \
             -v "$PWD/docker/init-db.sql:/docker-entrypoint-initdb.d/99-visitgofa.sql:ro" "$image"
           ready=0
@@ -151,6 +109,10 @@ jobs:
           FROM pg_available_extensions WHERE name IN ('postgis', 'pg_trgm', 'vector') ORDER BY name;
           DO $check$
           BEGIN
+            IF to_regclass('public.payload_migrations') IS NOT NULL
+              OR to_regclass('public.categories') IS NOT NULL THEN
+              RAISE EXCEPTION 'CMS schema is not empty before migration';
+            END IF;
             IF (SELECT count(*) FROM pg_extension WHERE extname IN ('postgis','pg_trgm','vector')) <> 3
               OR to_regclass('public.gofa_knowledge_chunks') IS NULL
               OR to_regclass('public.gofa_spatial_poi_cache') IS NULL THEN
@@ -159,3 +121,52 @@ jobs:
           END
           $check$;
           SQL
+          binding="$(docker port "$name" 5432/tcp)"
+          if [[ ! "$binding" =~ ^127\.0\.0\.1:([0-9]+)$ ]]; then
+            echo "::error::Disposable PostgreSQL is not bound to one loopback port"
+            exit 1
+          fi
+          export DATABASE_URI="postgresql://postgres:ci-only@$binding/visitgofa_ci"
+          unset S3_BUCKET S3_ENDPOINT S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+
+          # Keep the same isolated ESM loader context that generated the migration.
+          manifest_backup="$(mktemp "$RUNNER_TEMP/visitgofa-package-XXXXXX")"
+          cp package.json "$manifest_backup"
+          finish() {
+            local status=$?
+            cp "$manifest_backup" package.json && rm -f "$manifest_backup" || status=1
+            cleanup
+            exit "$status"
+          }
+          trap finish EXIT
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.type = "module";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+          pnpm payload migrate:status
+          pnpm db:migrate
+          pnpm payload migrate:status
+          pnpm db:migrate
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          DO $check$
+          BEGIN
+            IF (SELECT count(*) FROM public.payload_migrations) <> 1
+              OR NOT EXISTS (
+                SELECT 1 FROM public.payload_migrations
+                WHERE name = '20261212_100647_initial' AND batch = 1
+              ) THEN
+              RAISE EXCEPTION 'Expected one migration record in batch 1 after two applies';
+            END IF;
+            IF (SELECT count(*) FROM pg_extension WHERE extname IN ('postgis','pg_trgm','vector')) <> 3
+              OR to_regclass('public.gofa_knowledge_chunks') IS NULL
+              OR to_regclass('public.gofa_spatial_poi_cache') IS NULL
+              OR to_regclass('public.idx_gofa_knowledge_chunks_embedding_hnsw') IS NULL
+              OR to_regclass('public.idx_gofa_spatial_poi_cache_geom_gist') IS NULL THEN
+              RAISE EXCEPTION 'VisitGofa bootstrap objects changed after migration';
+            END IF;
+          END
+          $check$;
+          SQL
+          pnpm exec tsx scripts/verify-payload-cms.ts
