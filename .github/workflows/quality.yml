@@ -170,3 +170,8 @@ jobs:
           $check$;
           SQL
           pnpm exec tsx scripts/verify-payload-cms.ts
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          ALTER TABLE public.business_inquiries ADD CONSTRAINT ci_reject_one_test_inquiry
+            CHECK (visitor_email <> 'rejected@example.invalid');
+          SQL
+          pnpm exec tsx scripts/verify-business-inquiries.ts
