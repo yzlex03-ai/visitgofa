@@ -62,7 +62,24 @@ jobs:
             fi
           done
           # migrate:create uses the locked Payload config without connecting to a database.
+          # Match Payload's ESM loader without changing the application package
+          # mode. The CommonJS tsx path hit Undici CacheStorage in CI #6.
+          manifest_backup="$(mktemp "$RUNNER_TEMP/visitgofa-package-XXXXXX")"
+          cp package.json "$manifest_backup"
+          restore_manifest() {
+            cp "$manifest_backup" package.json && rm -f "$manifest_backup"
+          }
+          trap restore_manifest EXIT
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.type = "module";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+          node --version
           pnpm db:migrate:create initial --skip-empty
+          restore_manifest
+          trap - EXIT
           shopt -s nullglob
           migrations=(src/migrations/*_initial.ts migrations/*_initial.ts)
           test "${#migrations[@]}" -eq 1
