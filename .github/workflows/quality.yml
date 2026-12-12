@@ -45,6 +45,44 @@ jobs:
         run: pnpm typecheck
       - name: Build using only throwaway configuration
         run: pnpm build
+      - name: Generate the initial Payload migration for review
+        id: payload-candidate
+        shell: bash
+        env:
+          NODE_ENV: production
+          PAYLOAD_CONFIG_PATH: src/payload.config.ts
+        run: |
+          set -euo pipefail
+          # Once the migration is checked in, the separate runtime gate will apply it.
+          for dir in src/migrations migrations; do
+            if test -f "$dir/index.ts"; then exit 0; fi
+            if test -e "$dir"; then
+              echo "::error::Unexpected existing migration directory: $dir"
+              exit 1
+            fi
+          done
+          # migrate:create uses the locked Payload config without connecting to a database.
+          pnpm db:migrate:create initial --skip-empty
+          shopt -s nullglob
+          migrations=(src/migrations/*_initial.ts migrations/*_initial.ts)
+          test "${#migrations[@]}" -eq 1
+          migration="${migrations[0]}"
+          dir="$(dirname "$migration")"
+          test -s "$dir/index.ts"
+          test -s "${migration%.ts}.json"
+          grep -q 'CREATE TABLE' "$migration"
+          staging="$(mktemp -d "$RUNNER_TEMP/visitgofa-payload-XXXXXX")"
+          mkdir -p "$staging/$dir"
+          cp "$dir/index.ts" "$migration" "${migration%.ts}.json" "$staging/$dir/"
+          printf 'artifact_path=%s\n' "$staging" >> "$GITHUB_OUTPUT"
+      - name: Keep the schema-only migration candidate for review
+        if: steps.payload-candidate.outputs.artifact_path != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visitgofa-payload-initial-candidate
+          path: ${{ steps.payload-candidate.outputs.artifact_path }}
+          if-no-files-found: error
+          retention-days: 3
 
   disposable-database:
     name: Fresh Postgres image and bootstrap
