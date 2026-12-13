@@ -86,6 +86,7 @@ export function BusinessInquiryForm({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSubmitting(true)
+    setResult(null)
     setErrorBanner(null)
     setFieldErrors({})
 

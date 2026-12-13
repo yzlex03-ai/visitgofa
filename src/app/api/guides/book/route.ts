@@ -9,6 +9,7 @@ import { buildEditorialAuditEntry } from '@/collections/AuditLogs'
 import { GOFA_DESTINATIONS } from '@/data/gofa-destinations'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
+import { getRequestStorage } from '@/lib/request-storage'
 import {
   detectInquirySpam,
   hashClientIdentifier,
@@ -161,12 +162,7 @@ export async function POST(request: NextRequest) {
 
   // A guide request and its audit record are one atomic write.
   try {
-    if (!process.env.DATABASE_URI) {
-      throw new Error('Guide request storage is not configured')
-    }
-    const { getPayload } = await import('payload')
-    const config = (await import('@payload-config')).default
-    const payload = await getPayload({ config })
+    const payload = await getRequestStorage()
     const transactionID = await payload.db.beginTransaction()
     if (transactionID == null) {
       throw new Error('Guide request transactions are unavailable')

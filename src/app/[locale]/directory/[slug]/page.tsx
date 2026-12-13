@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   BUSINESS_CATEGORIES,
   GOFA_BUSINESSES,
@@ -20,7 +20,7 @@ import {
   buildCanonicalAlternates,
 } from '@/lib/schema-org'
 import { buildVerifiedContactChannelLinks } from '@/lib/business-inquiries'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: string }> = {
   am: { en: 'Amharic (አማርኛ)', am: 'አማርኛ' },
@@ -30,7 +30,9 @@ const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: stri
 }
 
 export function generateStaticParams() {
-  return GOFA_BUSINESSES.map((b) => ({ slug: b.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_BUSINESSES.map(({ slug }) => ({ locale, slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -67,6 +69,7 @@ export default async function BusinessDetailPage({
     notFound()
   }
 
+  setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tDir = await getTranslations('Directory')

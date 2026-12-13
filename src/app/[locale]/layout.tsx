@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Fraunces, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages } from 'next-intl/server'
+import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing, type AppLocale } from '@/i18n/routing'
 import { Navbar } from '@/components/Navbar'
@@ -46,6 +46,7 @@ export default async function LocaleLayout({
   }
 
   const typedLocale = locale as AppLocale
+  setRequestLocale(typedLocale)
   const messages = await getMessages()
 
   return (

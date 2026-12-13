@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getBusinessBySlug } from '@/data/gofa-businesses'
+import { getRequestStorage } from '@/lib/request-storage'
 import {
   BusinessInquiryInputSchema,
   buildVerifiedContactChannelLinks,
@@ -193,12 +194,7 @@ export async function POST(request: NextRequest) {
 
   // A receipt is issued only after the inquiry has been written.
   try {
-    if (!process.env.DATABASE_URI) {
-      throw new Error('Inquiry storage is not configured')
-    }
-    const { getPayload } = await import('payload')
-    const configPromise = (await import('@payload-config')).default
-    const payload = await getPayload({ config: configPromise })
+    const payload = await getRequestStorage()
 
     await payload.create({
       collection: 'business-inquiries',
