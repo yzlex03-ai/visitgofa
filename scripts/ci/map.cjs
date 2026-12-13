@@ -84,6 +84,32 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
   await pins.first().waitFor({ state: 'detached' })
   await toggle.tap()
   await pins.nth(count - 1).waitFor({ state: 'attached' })
+  assert.equal(await pins.and(page.getByRole('link')).count(), count)
+  const locale = url.pathname.split('/')[1]
+  for (const link of await pins.all()) {
+    assert.ok((await link.getAttribute('href')).startsWith('/' + locale + '/directory/'))
+    const name = await link.getAttribute('aria-label')
+    assert.ok(name.includes(labels.sampleServiceBadge) || name.includes(labels.verifiedServiceBadge))
+  }
+
+  // Recreating all markers on selection used to drop keyboard focus on the body.
+  const picker = page.getByRole('group', { name: labels.flyTo })
+  const choice = picker.getByRole('button', { name: /Maze|ማዜ/ })
+  const title = await choice.innerText()
+  const pin = page.locator('.gofa-map-pin').and(page.getByRole('button', { name: title, exact: true }))
+  assert.equal(await pin.getAttribute('aria-pressed'), 'false')
+  await pin.focus()
+  await page.keyboard.press('Enter')
+  await page.locator('aside h2').filter({ hasText: title }).waitFor()
+  await page.locator('.gofa-map-pin[aria-pressed=true]').and(pin).waitFor({ state: 'attached' })
+  assert.equal(await choice.getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.locator('.gofa-map-pin[aria-pressed=true]').count(), 1)
+  assert.ok(await pin.evaluate(el => {
+    const style = getComputedStyle(el)
+    return el === document.activeElement && style.outlineStyle !== 'none' &&
+      parseFloat(style.outlineWidth) >= 2 && el.offsetWidth === 22
+  }), 'Selected map pin lost focus or its visible indicator')
+  console.log(url.pathname, 'keyboard selection retained focus and service pins exposed localized links')
   assert.equal(failedTiles, failOneTile ? 1 : 0)
   assert.equal(await page.locator('main [role=status]').innerText(), '')
   assert.ok(await map.isVisible())

@@ -64,7 +64,7 @@ export function GofaMapExplorer({
 }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapInstanceRef = useRef<maplibregl.Map | null>(null)
-  const markersRef = useRef<maplibregl.Marker[]>([])
+  const markersRef = useRef(new Map<string, maplibregl.Marker>())
   const businessMarkersRef = useRef<maplibregl.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
@@ -223,17 +223,14 @@ export function GofaMapExplorer({
     if (!map) return
 
     markersRef.current.forEach((m) => m.remove())
-    markersRef.current = []
+    markersRef.current.clear()
 
     filteredDestinations.forEach((dest) => {
       const el = document.createElement('button')
       el.type = 'button'
-      el.className = 'gofa-map-pin'
-      const isSelected = dest.slug === selectedDestination.slug
+      el.className = 'gofa-map-pin h-[16px] w-[16px] aria-pressed:h-[22px] aria-pressed:w-[22px] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-ink'
       const bg = CATEGORY_COLORS[dest.category] || '#1B5E3F'
       el.style.cssText = `
-        width: ${isSelected ? '22px' : '16px'};
-        height: ${isSelected ? '22px' : '16px'};
         border-radius: 9999px;
         background: ${bg};
         border: 2.5px solid #FFFFFF;
@@ -255,9 +252,16 @@ export function GofaMapExplorer({
         .setLngLat([dest.coordinates.lng, dest.coordinates.lat])
         .addTo(map)
 
-      markersRef.current.push(marker)
+      markersRef.current.set(dest.slug, marker)
     })
-  }, [filteredDestinations, selectedDestination, locale])
+  }, [filteredDestinations, locale])
+
+  // Keep each button mounted so keyboard focus survives a selection change.
+  useEffect(() => {
+    markersRef.current.forEach((marker, slug) => {
+      marker.getElement().setAttribute('aria-pressed', String(slug === selectedDestination.slug))
+    })
+  }, [filteredDestinations, locale, selectedDestination.slug])
 
   // Sync local business directory markers (square pins distinguished from circular destination pins)
   useEffect(() => {
@@ -272,7 +276,9 @@ export function GofaMapExplorer({
     GOFA_BUSINESSES.forEach((biz) => {
       const el = document.createElement('a')
       el.href = `/${locale}/directory/${biz.slug}`
-      el.className = 'gofa-business-pin'
+      // MapLibre otherwise assigns role="button" to custom markers, including links.
+      el.setAttribute('role', 'link')
+      el.className = 'gofa-business-pin focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-ink'
       const isVerified =
         biz.recordType === 'verified_partner' &&
         biz.verificationStatus === 'bureau_verified'

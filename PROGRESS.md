@@ -48,7 +48,13 @@ A separate mobile Chromium check at 390 CSS pixels used the configured OpenFreeM
 
 At 320 CSS pixels with 200% root text, the planner, practical and sample hotel pages reached widths of 472, 492 and 409 pixels in English and 414, 350 and 349 in Amharic. With narrower padding, wrapping and stacked totals, all four planner modes and both forms fit in both languages on loopback. The local receipt and error layout probes used simulated responses. The PostgreSQL 18 job checks reflow on actual synthetic submissions, rejections and outages before restoring the original mobile viewport.
 
-Before continuing, match all four Actions jobs to the current draft head. Next review keyboard access to the map pins and the selected destination details, including visible focus and accessible names in both languages. Keep provider checks separate from the offline fixtures.
+[All four jobs passed at 760a862](https://github.com/yzlex03-ai/visitgofa/actions/runs/49164551560), including both languages, real synthetic receipts and failures, the stopped database, repeat seed and both restore rehearsals.
+
+### Keyboard map selection · 14 December 2026
+
+At that checkpoint pressing Enter on the Maze pin moved focus to the page body. MapLibre also assigned the button role to service links. Pin selection now updates the existing button. In both locales on loopback, Enter kept the visible focus ring on Maze and updated the detail heading and pressed state. Service pins retained link semantics. This passed with fixture tiles, a single 503 tile and a separate live Liberty check. No physical keyboard or screen reader was tested.
+
+Before editing, match the current draft head to all four Actions jobs. Next check reduced-motion behavior and keyboard reachability of offscreen pins after panning, with the text picker available throughout. Keep provider checks separate from the offline fixtures.
 
 ### Open work
 
