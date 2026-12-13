@@ -11,6 +11,7 @@
  *  - Gate G: Security (sanitizer, rate-limiter, honeypot, prompt-injection guardrails, immutable AuditLogs RBAC, unconfirmed GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security & low-bandwidth caching headers in next.config.mjs, zero secrets)
  */
 
+import { createHash } from 'node:crypto'
 import fs from 'fs'
 import path from 'path'
 import assert from 'assert'
@@ -88,6 +89,42 @@ for (const jf of jsonFiles) {
   JSON.parse(fs.readFileSync(jf, 'utf8'))
 }
 console.log(`PASS [Gate B — JSON]: ${jsonFiles.length} JSON files parsed cleanly.`)
+
+// Offline checks against the two audited catalog grids. The independent
+// public raster replay is scripts/verify-satellite-sources.py.
+const scenes = {
+  S2C_37NBH_20250219_0_L2A: {
+    north: 800040, time: '2025-02-19T08:08:31.145185Z',
+    offsets: { sawla: [6101, 10049], maze: [9982, 8773], melo: [3109, 8211] },
+  },
+  S2C_37NBG_20250219_0_L2A: {
+    north: 700020, time: '2025-02-19T08:08:45.699425Z',
+    offsets: { bulki: [5303, 243], oyda: [5177, 1150] },
+  },
+}
+const crops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/satellite-sources.json'), 'utf8'))
+assert.deepEqual(Object.keys(crops).sort(), ['bulki', 'maze', 'melo', 'oyda', 'sawla'].map(name => '/destinations/' + name + '.webp'))
+assert.equal(new Set(Object.values(crops).map(c => c.destination)).size, 5)
+for (const [src, crop] of Object.entries(crops)) {
+  const scene = scenes[crop.itemId]
+  assert(scene, src + ' has an unaudited source')
+  assert.equal(crop.catalog, 'https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/' + crop.itemId)
+  assert(crop.visual.endsWith('/' + crop.itemId + '/TCI.tif'))
+  assert.equal(crop.granuleSensingTime, scene.time)
+  assert.equal(Date.parse(crop.acquiredAt), Date.parse(scene.time))
+  assert.equal(crop.platform, 'Sentinel-2C')
+  const [x, y, width, height] = crop.window
+  assert.deepEqual([x, y], scene.offsets[path.basename(src, '.webp')], src + ' wrong source window')
+  assert.deepEqual([width, height], [960, 540])
+  assert([x, y].every(n => Number.isInteger(n) && n >= 0))
+  assert(x + width <= 10980 && y + height <= 10980)
+  const west = 199980 + 10 * x
+  const north = scene.north - 10 * y
+  assert.deepEqual(crop.boundsEPSG32637, [west, north - 10 * height, west + 10 * width, north], src)
+  const bytes = fs.readFileSync(path.join(ROOT, 'public', src))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), crop.webpSha256, src)
+}
+console.log('PASS [Satellite imagery] Five local WebP hashes, catalog times and native crop bounds matched.')
 
 // 2. Gate D: English/Amharic parity, translation call resolution & linguistic review registry
 const enRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'messages/en.json'), 'utf8'))

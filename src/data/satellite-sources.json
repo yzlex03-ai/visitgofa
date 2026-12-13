@@ -1,0 +1,72 @@
+{
+  "/destinations/sawla.webp": {
+    "destination": "sawla-highland-skyline-and-market",
+    "itemId": "S2C_37NBH_20250219_0_L2A",
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_37NBH_20250219_0_L2A",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/N/BH/2025/2/S2C_37NBH_20250219_0_L2A/TCI.tif",
+    "platform": "Sentinel-2C",
+    "acquiredAt": "2025-02-19T08:08:31.145000Z",
+    "granuleSensingTime": "2025-02-19T08:08:31.145185Z",
+    "window": [6101, 10049, 960, 540],
+    "boundsEPSG32637": [260990, 694150, 270590, 699550],
+    "boundsWGS84": [36.8395168, 6.2754838, 36.9264485, 6.3246518],
+    "rgbSha256": "8c73cbabb1e565aa7fb1105d39f81dc01019e275851ae1e85356762c39d334fa",
+    "webpSha256": "9c05905f6d6d286a9a3c463360b033650f8c0387af27b4cddd723c6516aa982f"
+  },
+  "/destinations/maze.webp": {
+    "destination": "maze-valley-wildlife-corridor-zala",
+    "itemId": "S2C_37NBH_20250219_0_L2A",
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_37NBH_20250219_0_L2A",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/N/BH/2025/2/S2C_37NBH_20250219_0_L2A/TCI.tif",
+    "platform": "Sentinel-2C",
+    "acquiredAt": "2025-02-19T08:08:31.145000Z",
+    "granuleSensingTime": "2025-02-19T08:08:31.145185Z",
+    "window": [9982, 8773, 960, 540],
+    "boundsEPSG32637": [299800, 706910, 309400, 712310],
+    "boundsWGS84": [37.1897965, 6.3921848, 37.2767362, 6.44131],
+    "rgbSha256": "c7ca9174baa44fd46332a49e1554fd5570ab7d6e838eaf3cab1da4860a1a36d5",
+    "webpSha256": "976429a7d6b3acbfd9bf7fc507d690a17f6b34a04fc44204e70de2fd81aea291"
+  },
+  "/destinations/bulki.webp": {
+    "destination": "bulki-and-gezei-gofa-cloud-ridges",
+    "itemId": "S2C_37NBG_20250219_0_L2A",
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_37NBG_20250219_0_L2A",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/N/BG/2025/2/S2C_37NBG_20250219_0_L2A/TCI.tif",
+    "platform": "Sentinel-2C",
+    "acquiredAt": "2025-02-19T08:08:45.699000Z",
+    "granuleSensingTime": "2025-02-19T08:08:45.699425Z",
+    "window": [5303, 243, 960, 540],
+    "boundsEPSG32637": [253010, 692190, 262610, 697590],
+    "boundsWGS84": [36.7674957, 6.2574643, 36.8544264, 6.306641],
+    "rgbSha256": "676213c3c48d3615d2978d13e180aa56d162e41ec167066273509dc58910bef6",
+    "webpSha256": "03748e5c03d07e0307c15757332b2d314243ba4c0ffc1708c9ecde1f467eab4f"
+  },
+  "/destinations/melo.webp": {
+    "destination": "melo-koza-omo-gorge-escarpment",
+    "itemId": "S2C_37NBH_20250219_0_L2A",
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_37NBH_20250219_0_L2A",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/N/BH/2025/2/S2C_37NBH_20250219_0_L2A/TCI.tif",
+    "platform": "Sentinel-2C",
+    "acquiredAt": "2025-02-19T08:08:31.145000Z",
+    "granuleSensingTime": "2025-02-19T08:08:31.145185Z",
+    "window": [3109, 8211, 960, 540],
+    "boundsEPSG32637": [231070, 712530, 240670, 717930],
+    "boundsWGS84": [36.5684303, 6.4404174, 36.6554048, 6.4896314],
+    "rgbSha256": "596a27f499c7bf457aba1c490af0b10453a3a872d7266d198792ff6b4c02e57d",
+    "webpSha256": "919a5e669b294493db1d1802bb062f43dcd124c806355a6119e2d406aa32cdc7"
+  },
+  "/destinations/oyda.webp": {
+    "destination": "oyda-cultural-villages-and-terraces",
+    "itemId": "S2C_37NBG_20250219_0_L2A",
+    "catalog": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_37NBG_20250219_0_L2A",
+    "visual": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/N/BG/2025/2/S2C_37NBG_20250219_0_L2A/TCI.tif",
+    "platform": "Sentinel-2C",
+    "acquiredAt": "2025-02-19T08:08:45.699000Z",
+    "granuleSensingTime": "2025-02-19T08:08:45.699425Z",
+    "window": [5177, 1150, 960, 540],
+    "boundsEPSG32637": [251750, 683120, 261350, 688520],
+    "boundsWGS84": [36.756463, 6.1754296, 36.8433779, 6.2246032],
+    "rgbSha256": "2688a52d5f3f9736298461e2b58db4b0ba556cef192c738cb742784a46cd83ff",
+    "webpSha256": "dca812a158b35e10e6e7c3fc14e6aeb98dde37f709dd04494e0c3659e7c375a2"
+  }
+}

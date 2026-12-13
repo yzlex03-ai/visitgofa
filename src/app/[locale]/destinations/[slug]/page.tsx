@@ -14,6 +14,7 @@ import {
   GOFA_BUSINESSES,
 } from '@/data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
+import satelliteSources from '@/data/satellite-sources.json'
 import { DestinationCard } from '@/components/DestinationCard'
 import {
   buildBreadcrumbJsonLd,
@@ -62,6 +63,7 @@ export default async function DestinationDetailPage({
     notFound()
   }
 
+  const source = destination.satellite && satelliteSources[destination.satellite.src]
   const category = getCategoryBySlug(destination.category)
   setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
@@ -87,7 +89,7 @@ export default async function DestinationDetailPage({
   )
 
   return (
-    <main>
+    <main className="[overflow-wrap:anywhere]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -162,27 +164,31 @@ export default async function DestinationDetailPage({
             ))}
           </div>
 
-          {destination.satellite && (
+          {destination.satellite && source?.destination === destination.slug && (
             <figure className="mt-8">
               <Image
                 src={destination.satellite.src}
                 alt={tField(destination.satellite.alt, typedLocale)}
-                width={960}
-                height={540}
+                width={source.window[2]}
+                height={source.window[3]}
                 unoptimized
                 className="h-auto w-full"
               />
               <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
                 {tField(destination.satellite.caption, typedLocale)} · {tDest('satellite')} ·{' '}
-                <a
-                  href={`https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_${destination.satellite.tile}_20250219_0_L2A`}
-                  className="underline"
-                >
-                  Sentinel-2C · 2025-02-19
+                <a href={source.catalog} className="underline">
+                  {source.platform} ·{' '}
+                  <time dateTime={source.acquiredAt} dir="ltr">
+                    {source.acquiredAt.slice(0, 19).replace('T', ' ')} UTC
+                  </time>
                 </a>
                 <br />
-                <a href="https://dataspace.copernicus.eu/terms-and-conditions" className="underline">
-                  Contains modified Copernicus Sentinel data 2025
+                <a
+                  href="https://dataspace.copernicus.eu/terms-and-conditions"
+                  lang="en"
+                  className="underline"
+                >
+                  Contains modified Copernicus Sentinel data {source.acquiredAt.slice(0, 4)}
                 </a>
               </figcaption>
             </figure>

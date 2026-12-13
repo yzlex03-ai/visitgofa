@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict')
+const { createHash } = require('node:crypto')
+const satelliteSources = require('../../src/data/satellite-sources.json')
 
 // Inspect the public representation, including structured data and API responses.
 const unsupported =
@@ -111,7 +113,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
       (await page.locator('section[aria-labelledby=sources] a[href^="https://"]').count()) > 0,
     )
     assert.match(
-      await page.locator('section[aria-labelledby=sources] time').innerText(),
+      await page.locator('section[aria-labelledby=sources] h2#sources time').innerText(),
       /^\d{4}-\d\d-\d\d$/,
     )
     const figure = page.locator('main figure')
@@ -121,6 +123,24 @@ async function checkVisitorTools(context, origin, locale, labels) {
     }
     await figure.scrollIntoViewIfNeeded()
     const photo = figure.locator('img')
+    const src = await photo.getAttribute('src')
+    const source = satelliteSources[src]
+    assert.ok(source, 'Missing crop provenance for ' + src)
+    assert.equal(url, root + '/destinations/' + source.destination)
+    assert.match(src, /^\/destinations\/[a-z]+\.webp$/)
+    const response = await fetch(origin + src, { redirect: 'error' })
+    assert.equal(response.status, 200)
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), source.webpSha256, src)
+    const time = figure.locator('figcaption time')
+    assert.equal(await time.getAttribute('datetime'), source.acquiredAt)
+    assert.equal(await time.innerText(), source.acquiredAt.slice(0, 19).replace('T', ' ') + ' UTC')
+    const catalog = figure.locator('a:has(time)')
+    assert.equal(await catalog.getAttribute('href'), source.catalog)
+    assert.ok((await catalog.innerText()).includes(source.platform))
+    assert.equal(await figure.locator('a[lang=en]').getAttribute('href'),
+      'https://dataspace.copernicus.eu/terms-and-conditions')
+    assert.ok((await figure.innerText()).includes('Contains modified Copernicus Sentinel data ' + source.acquiredAt.slice(0, 4)))
     await photo.evaluate((img) => img.decode())
     assert.ok(
       await photo.evaluate(
@@ -130,12 +150,26 @@ async function checkVisitorTools(context, origin, locale, labels) {
     assert.match(await figure.innerText(), /Contains modified Copernicus Sentinel data 2025/)
     assert.ok((await figure.innerText()).includes(labels.Destination.satellite))
     assert.equal(await figure.locator('a[href^="https://"]').count(), 2)
+    // At 200% text size, long headings used to push captions outside a
+    // 320px viewport. Keep the usual mobile checks at their original size.
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    assert.ok(await figure.locator('figcaption').evaluate(caption => {
+      const rect = caption.getBoundingClientRect()
+      return rect.left >= 0 && rect.right <= 320 && caption.scrollWidth <= caption.clientWidth &&
+        document.documentElement.scrollWidth <= 320 &&
+        getComputedStyle(document.querySelector('header')).position === 'relative'
+    }), 'Enlarged text obscures the source or overflows at ' + url)
+    await page.evaluate(() => { document.documentElement.style.removeProperty('font-size') })
+    await page.setViewportSize(viewport)
     photos++
   }
   assert.equal(photos, 5)
   console.log(
     locale,
-    'six sourced destination guides and five credited satellite views decoded on mobile',
+    'six sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.

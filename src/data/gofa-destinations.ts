@@ -28,8 +28,7 @@ export interface GofaDestination {
   sources: Array<{ label: string; url: string; indexed?: boolean }>
   reviewedOn: string
   satellite?: {
-    src: string
-    tile: '37NBG' | '37NBH'
+    src: keyof typeof import('./satellite-sources.json')
     caption: BilingualText
     alt: BilingualText
   }
@@ -176,7 +175,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     coordinates: { lat: 6.3, lng: 36.883 },
     satellite: {
       src: '/destinations/sawla.webp',
-      tile: '37NBH',
       caption: { en: 'Sawla and the surrounding farmland', am: 'ሳውላና በዙሪያዋ ያሉ እርሻዎች' },
       alt: {
         en: 'Roads converge on the built-up area of Sawla.',
@@ -244,7 +242,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     coordinates: { lat: 6.282, lng: 36.811 },
     satellite: {
       src: '/destinations/bulki.webp',
-      tile: '37NBG',
       caption: { en: 'Bulki in Geze Gofa', am: 'ቡልቂ በገዜ ጎፋ' },
       alt: {
         en: 'Bulki between two green valleys, seen from above.',
@@ -307,7 +304,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     coordinates: { lat: 6.41667, lng: 37.23333 },
     satellite: {
       src: '/destinations/maze.webp',
-      tile: '37NBH',
       caption: { en: 'Maze National Park area', am: 'የማዜ ብሔራዊ ፓርክ አካባቢ' },
       alt: {
         en: 'A winding strip of vegetation across the Maze landscape.',
@@ -375,7 +371,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     coordinates: { lat: 6.465, lng: 36.612 },
     satellite: {
       src: '/destinations/melo.webp',
-      tile: '37NBH',
       caption: { en: 'Melo Koza district', am: 'መሎ ኮዛ ወረዳ' },
       alt: {
         en: 'A patchwork of fields between green ridges in Melo Koza.',
@@ -443,7 +438,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     coordinates: { lat: 6.2, lng: 36.8 },
     satellite: {
       src: '/destinations/oyda.webp',
-      tile: '37NBG',
       caption: { en: 'Oyda district', am: 'ኦይዳ ወረዳ' },
       alt: {
         en: 'Fields and wooded slopes in Oyda seen from above.',

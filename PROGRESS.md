@@ -30,6 +30,14 @@ Actions runs `scripts/ci/search-metadata.cjs` against the private server and che
 
 On the follow-up loopback build, Tab → Enter → Tab reached a visible content link at 320, 390 and 1280 CSS pixels in English and Amharic. All nine mobile navigation links measured at least 44 pixels tall. The 320-pixel check used reduced motion. Chromium emulation does not establish physical device or screen reader behavior. Actions now checks the skip path and tap targets at 390 pixels before the map journey.
 
+### Destination imagery · 13 December 2026
+
+The [navigation checkpoint at 277f96a](https://github.com/yzlex03-ai/visitgofa/actions/runs/49092155791) passed all four jobs. The [source replay](VISITOR_SOURCES.md#source-replay-on-13-december-2026) then reproduced all five WebPs from two public Sentinel-2C scenes. The alternate overlapping windows for Sawla and Bulki did not match. Both language pages now use per-image catalog records. Lote remains unpictured and unpinned. This evidence covers imagery only.
+
+At a 320 CSS pixel viewport with root text doubled, destination pages reached 440 pixels wide and the sticky header covered much of the screen. Long text now wraps and the header scrolls away below 360 pixels. All five captions and pages fit in both languages in Chromium emulation at 320 pixels with doubled text. The mobile checks compare the served file hash and visible credit to the source record.
+
+Before editing again, confirm the current head’s four jobs. Keep live source replay separate from offline CI. Next check the planner and demo forms at enlarged text sizes. Keep local access, ground photography and GPX pending independent evidence.
+
 ### Open work
 
 Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
