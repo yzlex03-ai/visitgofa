@@ -56,7 +56,7 @@ export default async function TravelPlannerPage({
   ])
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-16">
+    <main className="mx-auto max-w-7xl px-3 py-16 [overflow-wrap:anywhere] sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -94,7 +94,7 @@ export default async function TravelPlannerPage({
             >
               <div>
                 <div className="border-b border-gofa-hair bg-gofa-forest p-6 text-white">
-                  <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="bg-black/35 px-2.5 py-1 font-mono font-semibold">
                       {it.durationDays} {tPlan('durationDaysLabel')}
                     </span>

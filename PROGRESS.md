@@ -44,6 +44,12 @@ Before editing again, confirm the current head’s four jobs. Keep live source r
 
 A separate mobile Chromium check at 390 CSS pixels used the configured OpenFreeMap Liberty service. Both locales showed actual vector tiles, Latin-script labels and attribution to OpenFreeMap, OpenMapTiles and OpenStreetMap. Zoom requested levels 9 and 10, the service toggle restored eight pins and the Maze selection worked. This was emulation. Basemap translation, physical devices, field access and GPX remain unverified.
 
+### Enlarged text · 14 December 2026
+
+At 320 CSS pixels with 200% root text, the planner, practical and sample hotel pages reached widths of 472, 492 and 409 pixels in English and 414, 350 and 349 in Amharic. With narrower padding, wrapping and stacked totals, all four planner modes and both forms fit in both languages on loopback. The local receipt and error layout probes used simulated responses. The PostgreSQL 18 job checks reflow on actual synthetic submissions, rejections and outages before restoring the original mobile viewport.
+
+Before continuing, match all four Actions jobs to the current draft head. Next review keyboard access to the map pins and the selected destination details, including visible focus and accessible names in both languages. Keep provider checks separate from the offline fixtures.
+
 ### Open work
 
 Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).

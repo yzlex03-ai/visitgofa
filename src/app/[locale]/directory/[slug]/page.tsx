@@ -108,7 +108,7 @@ export default async function BusinessDetailPage({
   }
 
   return (
-    <main>
+    <main className="[overflow-wrap:anywhere]">
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -120,7 +120,7 @@ export default async function BusinessDetailPage({
 
       {/* Hero Header */}
       <section className="border-b border-gofa-hair bg-gofa-forest text-white">
-        <div className="mx-auto max-w-7xl px-6 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 py-16 md:py-20">
           <Link
             href={`/${typedLocale}/directory`}
             className="inline-block text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
@@ -160,7 +160,7 @@ export default async function BusinessDetailPage({
 
       {/* Telemetry & Attributes Strip */}
       <section className="border-b border-gofa-hair bg-gofa-mist">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-6 px-3 sm:px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
           <div>
             <p className="text-xs text-gofa-slate">{tDir('priceBandLabel')}</p>
             <p className="mt-1 text-sm font-semibold text-gofa-ink">
@@ -192,7 +192,7 @@ export default async function BusinessDetailPage({
       </section>
 
       {/* Main Details + Structured Inquiry Form */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-7xl gap-12 px-3 sm:px-6 py-16 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
           <div>
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
@@ -287,7 +287,7 @@ export default async function BusinessDetailPage({
       {/* Related Destinations Section */}
       {relatedDestinations.length > 0 && (
         <section className="border-t border-gofa-hair bg-gofa-mist/50 py-16">
-          <div className="mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6">
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
               {tDir('relatedDestinationsHeading')}
             </h2>

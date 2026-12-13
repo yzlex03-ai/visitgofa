@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const checkReflow = require('./reflow.cjs')
 const { execFileSync, spawn } = require('node:child_process')
 const { setTimeout: delay } = require('node:timers/promises')
 const { Client } = require('pg')
@@ -108,6 +109,7 @@ async function openForm(context, locale, labels, guide) {
   const endpoint = origin + (guide ? '/api/guides/book' : '/api/businesses/inquire')
   await visit(page, '/' + locale + (guide ? '/practical' : '/directory/' + slug),
     guide ? labels.Practical.guideFormHeading : labels.Directory.formHeading)
+  await checkReflow(page, page.locator('main form'))
   const field = name => page.locator('#' + prefix + '-' + name)
   const name = locale === 'am' ? 'የሙከራ ስም' : 'Synthetic CI visitor'
   const note = locale === 'am' ? 'ይህ የሙከራ ጥያቄ ብቻ ነው።' : 'Synthetic request for CI only.'
@@ -138,6 +140,7 @@ async function openForm(context, locale, labels, guide) {
       await matchReceipt(guide, body, input)
       await status.getByText(body.referenceCode, { exact: false }).waitFor()
       assert.equal(await status.locator('a').count(), 0)
+      await checkReflow(page, status)
       assert.ok((await status.textContent()).includes(guide ? labels.Practical.guideSuccessTitle : labels.Directory.successTitle))
     } else {
       assert.equal(response.status(), 503, mode + ': ' + JSON.stringify(body))
@@ -148,6 +151,7 @@ async function openForm(context, locale, labels, guide) {
       assert.match(body.error.am, /ጥያቄዎን/)
       await page.locator('main [role=alert]').filter({ hasText: body.error[locale] }).waitFor()
       assert.equal(await status.count(), 0, 'Previous receipt remained visible on a failed retry')
+      await checkReflow(page, page.locator('main [role=alert]'))
       console.log(locale, prefix, mode, '503, localized error, no receipt or handoff')
     }
   }

@@ -177,7 +177,7 @@ export function GuideBookingRequestForm({
   }
 
   return (
-    <div className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8">
+    <div className="border border-gofa-hair bg-gofa-paper p-3 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gofa-hair pb-5">
         <div>
           <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">

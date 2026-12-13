@@ -227,7 +227,7 @@ export function GofaItineraryBuilder({
       {/* Top Route Selector & Print/Share Action Bar */}
       <section
         aria-label={labels.modeSelectHeading}
-        className="border border-gofa-hair bg-gofa-mist p-6"
+        className="border border-gofa-hair bg-gofa-mist p-3 sm:p-6"
       >
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
@@ -286,7 +286,7 @@ export function GofaItineraryBuilder({
 
       {/* Custom Route Destination & Activity Picker (visible when Custom Route is active) */}
       {activeMode === 'custom' && (
-        <section className="no-print space-y-6 border border-gofa-emerald bg-gofa-paper p-6">
+        <section className="no-print space-y-6 border border-gofa-emerald bg-gofa-paper p-3 sm:p-6">
           <div>
             <h2 className="font-display text-2xl font-normal text-gofa-ink">
               {labels.customBuilderHeading}
@@ -358,7 +358,7 @@ export function GofaItineraryBuilder({
       <div className="grid gap-10 lg:grid-cols-12">
         {/* Left Column: Selected Circuit Summary, Mapped Corridors & Daily Stages */}
         <div className="space-y-8 lg:col-span-7">
-          <div className="border border-gofa-hair bg-gofa-paper p-6">
+          <div className="border border-gofa-hair bg-gofa-paper p-3 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="bg-gofa-forest px-3 py-1 font-semibold text-white">
                 {effectiveDays} {labels.durationDaysLabel}
@@ -423,7 +423,7 @@ export function GofaItineraryBuilder({
           </div>
 
           {activeCorridors.length > 0 && (
-            <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/60 p-6">
+            <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/60 p-3 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-xl font-normal text-gofa-forest">
                   {labels.linkedCorridorsHeading}
@@ -454,7 +454,7 @@ export function GofaItineraryBuilder({
             {customDailyStages.map((stage) => (
               <article
                 key={stage.dayNumber}
-                className="print-break-inside-avoid border border-gofa-hair bg-gofa-paper p-6"
+                className="print-break-inside-avoid border border-gofa-hair bg-gofa-paper p-3 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair/70 pb-3 text-xs">
                   <span className="bg-gofa-forest px-2.5 py-1 font-mono font-semibold text-white">
@@ -505,7 +505,7 @@ export function GofaItineraryBuilder({
 
         {/* Right Column: Interactive ETB & USD Budget Estimator + Connected Sample Directory Services */}
         <aside className="space-y-8 lg:col-span-5">
-          <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-paper p-6">
+          <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-paper p-3 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-2xl font-normal text-gofa-ink">
                 {labels.budgetEstimatorHeading}
@@ -637,7 +637,7 @@ export function GofaItineraryBuilder({
               aria-live="polite"
               className="mt-6 border-t border-gofa-hair pt-5 text-xs"
             >
-              <div className="grid grid-cols-2 gap-4 bg-gofa-forest p-4 text-white">
+              <div className="grid gap-4 bg-gofa-forest p-3 text-white sm:grid-cols-2 sm:p-4">
                 <div>
                   <p className="text-white/80">{labels.perPersonTotalLabel}</p>
                   <p className="mt-1 font-mono text-lg font-semibold">
@@ -661,7 +661,7 @@ export function GofaItineraryBuilder({
               </div>
 
               <dl className="mt-4 space-y-2.5 divide-y divide-gofa-hair/60">
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 pt-2">
                   <dt className="text-gofa-slate">
                     {labels.accommodationEstimateLabel}
                   </dt>
@@ -671,7 +671,7 @@ export function GofaItineraryBuilder({
                     (≈ ${budgetBreakdown.categoriesUsd.accommodationUsd})
                   </dd>
                 </div>
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 pt-2">
                   <dt className="text-gofa-slate">
                     {labels.transportEstimateLabel}
                   </dt>
@@ -681,7 +681,7 @@ export function GofaItineraryBuilder({
                     (≈ ${budgetBreakdown.categoriesUsd.transportationUsd})
                   </dd>
                 </div>
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 pt-2">
                   <dt className="text-gofa-slate">{labels.foodEstimateLabel}</dt>
                   <dd className="font-mono font-semibold text-gofa-ink">
                     ETB{' '}
@@ -689,7 +689,7 @@ export function GofaItineraryBuilder({
                     (≈ ${budgetBreakdown.categoriesUsd.foodAndCoffeeUsd})
                   </dd>
                 </div>
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 pt-2">
                   <dt className="text-gofa-slate">
                     {labels.guideActivitiesEstimateLabel}
                   </dt>
@@ -705,7 +705,7 @@ export function GofaItineraryBuilder({
 
           {/* Connected Directory Services along this Route */}
           {activeBusinesses.length > 0 && (
-            <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-6">
+            <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-3 sm:p-6">
               <h3 className="font-display text-xl font-normal text-gofa-forest">
                 {labels.connectedBusinessesHeading}
               </h3>
@@ -713,7 +713,7 @@ export function GofaItineraryBuilder({
                 {activeBusinesses.map((biz) => (
                   <li
                     key={biz.slug}
-                    className="flex items-center justify-between gap-2 border-b border-gofa-hair/60 pb-2.5 last:border-b-0 last:pb-0"
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair/60 pb-2.5 last:border-b-0 last:pb-0"
                   >
                     <div>
                       <Link
@@ -726,7 +726,7 @@ export function GofaItineraryBuilder({
                         {tField(biz.town, locale)}
                       </p>
                     </div>
-                    <span className="shrink-0 bg-amber-900/15 px-2 py-0.5 font-medium text-amber-950">
+                    <span className="bg-amber-900/15 px-2 py-0.5 font-medium text-amber-950">
                       {labels.sampleBusinessBadge}
                     </span>
                   </li>

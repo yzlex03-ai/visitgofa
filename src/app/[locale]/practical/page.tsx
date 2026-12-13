@@ -51,7 +51,7 @@ export default async function PracticalVisitorHubPage({
   const initialTopic = (topic || 'all') as PracticalGuideTopic | 'all'
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-16">
+    <main className="mx-auto max-w-7xl px-3 py-16 [overflow-wrap:anywhere] sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

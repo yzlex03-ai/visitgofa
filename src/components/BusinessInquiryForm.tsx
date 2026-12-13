@@ -133,7 +133,7 @@ export function BusinessInquiryForm({
   }
 
   return (
-    <div className="border border-gofa-hair bg-gofa-paper p-6">
+    <div className="border border-gofa-hair bg-gofa-paper p-3 sm:p-6">
       <h2 className="font-display text-2xl font-normal text-gofa-ink">
         {labels.formHeading}
       </h2>

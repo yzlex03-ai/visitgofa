@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const checkReflow = require('./reflow.cjs')
 const { createHash } = require('node:crypto')
 const satelliteSources = require('../../src/data/satellite-sources.json')
 
@@ -216,6 +217,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
       false,
     ])
     assert.equal(before.stages.length, duration)
+    await checkReflow(page, planner)
     await share.tap()
     link = new URL(await page.evaluate(() => window.sharedPlan))
     assert.equal(link.origin + link.pathname, plan)
