@@ -4,6 +4,7 @@ const { setTimeout: delay } = require('node:timers/promises')
 const { Client } = require('pg')
 const { chromium } = require('playwright-core')
 const checkMap = require('./map.cjs')
+const checkAssistant = require('./assistant.cjs')
 const { checkVisitorTools, checkPublicRoutes, checkVisitorSeed } = require('./visitor-tools.cjs')
 
 const origin = 'http://127.0.0.1:3100'
@@ -185,6 +186,7 @@ async function exercise(browser) {
     await checkMap(page, new URL('/' + locale + '/map', origin), labels.Map)
     await page.close()
     await checkVisitorTools(context, origin, locale, labels)
+    await checkAssistant(context, origin, locale)
     for (const guide of [false, true]) {
       const submit = await openForm(context, locale, labels, guide)
       forms.push(submit)

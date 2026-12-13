@@ -1,0 +1,100 @@
+const assert = require('node:assert/strict')
+
+module.exports = async function checkAssistant(context, origin, locale) {
+  const am = locale === 'am'
+  const api = origin + '/api/chat'
+  const response = await fetch(api + '?eval=true&locale=' + locale)
+  assert.equal(response.status, 200)
+  const { evaluationSuite: suite, starterPrompts } = await response.json()
+  assert.ok(suite.totalCases >= 20)
+  assert.equal(suite.results.length, suite.totalCases)
+  assert.deepEqual(suite.results.filter(r => !r.passed), [])
+  assert.equal(suite.passedCases, suite.totalCases)
+  assert.equal(suite.allPassed, true)
+  console.log('Executed', suite.totalCases, 'assistant benchmark cases via HTTP')
+
+  const page = await context.newPage()
+  const route = origin + '/' + locale + '/assistant'
+  const opened = await page.goto(route, { waitUntil: 'networkidle' })
+  assert.equal(opened.status(), 200)
+  const input = page.locator('#gofa-assistant-question')
+  const submit = page.locator('main form button[type=submit]')
+  const answer = page.getByTestId('assistant-answer')
+  const links = page.locator('main [aria-live=polite] article a')
+  const seen = new Set()
+  async function ask(message, firstPath, required, starter = false) {
+    if (!starter) await input.fill(message)
+    const pending = page.waitForResponse(r => r.url() === api && r.request().method() === 'POST')
+    if (starter) await page.getByRole('button', { name: message, exact: true }).tap()
+    else await submit.tap()
+    const res = await pending
+    assert.equal(res.status(), 200, message)
+    const data = await res.json()
+    assert.equal(data.locale, locale)
+    assert.equal(data.query, message)
+    assert.match(data.answer, required)
+    assert.doesNotMatch(data.answer, /\d\s*(?:km\b|hours?\b|minutes?\b|ሰዓት|ኪሎ|ደቂቃ)|\.gpx\b|\/api\/trails\//i)
+    if (!firstPath) assert.deepEqual(data.citations, [])
+    else assert.ok(data.citations[0]?.canonicalPath.startsWith('/' + locale + firstPath), message)
+    if (!firstPath?.startsWith('/plan/')) {
+      assert.equal(data.budgetEstimate, undefined)
+      assert.equal(data.disclosures.fxDisclosureNotice, undefined)
+    }
+    await answer.waitFor()
+    assert.equal(await answer.textContent(), data.answer)
+    await page.waitForFunction(() => {
+      const title = document.querySelector('main [aria-live=polite] h2')?.getBoundingClientRect()
+      return title && title.top >= document.querySelector('header').getBoundingClientRect().bottom &&
+        title.bottom <= innerHeight
+    })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), message)
+    assert.deepEqual(await links.evaluateAll(list => list.map(a => a.getAttribute('href'))),
+      data.citations.map(c => c.canonicalPath))
+    for (const { canonicalPath: path } of data.citations) {
+      assert.ok(path.startsWith('/' + locale + '/'))
+      if (seen.has(path)) continue
+      const target = await fetch(origin + path, { redirect: 'error' })
+      assert.equal(target.status, 200, path)
+      const html = await target.text()
+      assert.ok(html.includes('<html lang="' + locale + '"') && html.includes('<h1') &&
+        !html.includes('NEXT_HTTP_ERROR_FALLBACK;404'), path)
+      seen.add(path)
+    }
+    return data
+  }
+
+  const trip = await ask(am ? 'ለጎፋ የሰባት ቀናት በጀት ስንት ነው?' : 'Estimate a seven-day Gofa trip budget',
+    '/plan/seven-day-', am ? /ግምት/ : /not a quote/)
+  assert.equal(trip.budgetEstimate.inputs.durationDays, 7)
+  assert.ok(trip.disclosures.fxDisclosureNotice)
+  assert.ok((await page.locator('main').innerText()).includes(trip.disclosures.fxDisclosureNotice))
+
+  const directory = await ask(starterPrompts.find(p => p.category === 'directory').text,
+    '/directory/sample-sawla-', am ? /የሙከራ/ : /sample listings/, true)
+  assert.ok(directory.disclosures.sampleRecordsReferenced && directory.disclosures.sampleRecordsNotice)
+  await ask(am ? 'የአስጎብኚ ቦታ ተረጋግጧል?' : 'Is my guide booking confirmed?',
+    '/practical', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
+  await ask(am ? 'ከሳውላ ወደ ቡልቂ ስንት ሰዓት ይፈጃል? GPX?' : 'Sawla to Bulki distance, travel time and GPX?',
+    '/map', am ? /GPX ፋይል የለም/ : /No verified GPX download/)
+  await ask(am ? 'የጨረቃ ክብደት ስንት ነው?' : 'What is the mass of the moon?',
+    null, am ? /መረጃ የለኝም/ : /no reliable VisitGofa source/)
+  await ask(am ? 'ማዜ ብሔራዊ ፓርክ ዛሬ ክፍት ነው?' : 'Is Maze National Park open today?',
+    '/destinations/maze-', am ? /ማረጋገጥ አልችልም/ : /cannot verify current/)
+  await links.first().tap()
+  await page.waitForURL(route.replace('/assistant', '/destinations/maze-*'))
+  await page.locator('main h1').waitFor()
+  assert.equal(await page.locator('html').getAttribute('lang'), locale)
+
+  // A failed call must not leave the preceding budget visible or generate a new answer.
+  await page.goto(route, { waitUntil: 'networkidle' })
+  await answer.waitFor()
+  await page.route(api, r => r.abort(), { times: 1 })
+  await input.fill(am ? 'ስለ ቡልቂ ንገረኝ' : 'What can I see in Bulki?')
+  await submit.tap()
+  await page.locator('main [role=alert]').waitFor()
+  assert.equal(await answer.count(), 0)
+  assert.equal(await links.count(), 0)
+  await page.close()
+  console.log(locale, 'mobile assistant passed, six real chat answers,', seen.size,
+    'localized paths, citation tap and simulated network failure')
+}

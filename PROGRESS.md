@@ -1,12 +1,31 @@
-# VisitGofa.com — Master Autonomous Engineering Progress Tracker (PROGRESS.md)
+# VisitGofa engineering handoff
 
-## 1. Execution Lock & Sprint Status
-- **Active Execution Lock**: `IDLE`
-- **Last Completed Run ID**: `vg-2026-11-30-sprint-0000-m10-ready`
-- **Last Completed Sprint**: `Sprint A (00:00 EAT) — Architecture, CMS, Backend, Data Engineering & Final Release Sync`
-- **Last Completed Timestamp**: `2026-11-30T00:30:00+03:00`
-- **Active Roadmap Version**: `v6.2 (Milestones 1–10 Complete — READY FOR OWNER DEPLOYMENT)`
-- **Current Milestone**: `Milestones 1–10 Complete — READY FOR OWNER DEPLOYMENT`
+## Draft review · 13 December 2026
+
+- **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
+- **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 20 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
+
+### Cloud review evidence
+
+| Check | Observed on the disposable build |
+| --- | --- |
+| Localized pages | English and Amharic home, map, six destination guides, three itineraries, four planner modes, directory inquiry and guide request |
+| Chat | 20 cases passed via the evaluation endpoint. Six mobile POSTs and ten linked paths per language. Maze citation opened in the selected language. Simulated network failure cleared the previous answer. |
+| Mobile review | Chromium at 360 and 390 CSS pixels. The answer heading clears the sticky navigation. An English and Amharic question about opening today returned uncertainty and a park guide. |
+| Maps and sharing | Rendered fixture tiles, zoom and pin toggle. Simulated share, clipboard and cancellation. No live tile or native share claim from this run. |
+| Data integrity | Two inquiries, two unconfirmed requests and two audits before seeding. Rejected writes and outage produced no false receipts or handoffs. Health stayed 200, readiness changed to 503 then returned to 200. |
+| PostgreSQL 18 | Fresh bootstrap, repeat migration with schema push off, two seed passes and two isolated restores. The migrated copy matched seven tables. |
+
+### Open work
+
+Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
+
+## Historical November archive
+
+The following entries describe a previous archive. They do not establish current visitor facts, release health or permission to deploy.
+
 - **Latest Verified Archive**: `visitgofa-2026-11-30-sprint-0000-m10-ready.zip` (90 files, verified via `unzip -t` and 6 automated quality gates in `scripts/verify-visitgofa-qa.mjs`)
 
 ## 2. Milestone Completion Matrix

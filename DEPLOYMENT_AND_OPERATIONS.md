@@ -4,29 +4,22 @@
 - **Application**: Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS
 - **CMS & Backend**: Payload CMS 3.0 running natively inside Next.js (12 Collections, 10 Public API Routes)
 - **Database**: PostgreSQL 16 with **PostGIS** (`postgis`), **Trigram Search** (`pg_trgm`), and **Vector Embeddings** (`vector` / `pgvector`)
-- **Localization**: Bilingual English (`/en`) and Amharic (`/am`) via `next-intl` (341 symmetric translation keys + Noto Sans Ethiopic typography)
-- **Mapping & Trails**: MapLibre GL JS + OpenFreeMap + PostGIS nearest-neighbor search + GPX 1.1 route track exports
-- **Grounded AI & Search**: Hybrid `pgvector` + `pg_trgm` Reciprocal Rank Fusion (RRF) indexing 43 verified Gofa Zone entities (86 localized EN/AM knowledge chunks) + 14-case anti-hallucination & prompt-injection benchmark suite
+- English and Amharic routes use next-intl and Noto Sans Ethiopic.
+- MapLibre displays approximate area pins. Optional connections illustrate regions. GPX downloads stay disabled until both route and file are verified.
+- The assistant selects local bilingual content by topic. The database supports vector and trigram indexes. A successful schema check alone says nothing about answer quality.
 
-## 2. Local & Staging Installation Guide
-1. Copy `.env.example` to `.env` and set secure values for `DATABASE_URI` and `PAYLOAD_SECRET`:
-   ```bash
-   cp .env.example .env
-   openssl rand -hex 32
-   ```
-2. Start the PostgreSQL 16 + PostGIS + `pgvector` container:
-   ```bash
-   docker compose up -d
-   ```
-3. Install dependencies, seed the bilingual database, and run the deterministic QA verifier:
-   ```bash
-   pnpm install
-   node scripts/verify-visitgofa-qa.mjs
-   pnpm db:seed
-   pnpm typecheck
-   pnpm build
-   pnpm start
-   ```
+## 2. Private review on a clean runner
+
+Use the locked dependencies with Node 20 and pnpm 9.12.0. See the [quality workflow](.github/workflows/quality.yml) for the PostgreSQL 18 and Chromium prerequisites. Run the following on a disposable runner without environment files, production credentials or external integrations. The browser installation and temporary directory follow the workflow's layout.
+
+```bash
+pnpm install --frozen-lockfile
+node scripts/verify-visitgofa-qa.mjs
+pnpm typecheck
+CI=true bash scripts/ci/postgres18.sh
+```
+
+The script owns a temporary cluster on loopback port 55432 and serves the production build on 3100. Keep these ports free. Its exit trap removes the cluster and dumps. The independent PostgreSQL 16 workflow still checks the shipping baseline. Do not run the demo seed on an existing database.
 
 ## 3. Environment Variables Reference
 | Variable | Required | Purpose |
@@ -40,22 +33,28 @@
 | `CAL_DIY_BOOKING_WEBHOOK_URL` | Optional | Optional webhook URL for forwarding unconfirmed guide booking requests |
 | `S3_BUCKET` / `S3_ENDPOINT` / `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Optional | Cloudflare R2 / S3-compatible media storage |
 
-## 4. Database Initialization, Backup & Restoration Procedures
-- **Initialization (`docker/init-db.sql`)**: Automatically enables `postgis`, `pg_trgm`, and `vector` extensions and creates the `gofa_knowledge_chunks` hybrid search table with GIN trigram and HNSW cosine similarity indexes.
-- **Encrypted Daily Backup**:
-  ```bash
-  pg_dump --format=custom --no-owner --file="visitgofa-backup-$(date +%Y%m%d).dump" "$DATABASE_URI"
-  ```
-- **Safe Restoration (Isolated Target Database)**:
-  ```bash
-  pg_restore --clean --if-exists --no-owner --dbname="$TARGET_RESTORE_DATABASE_URI" visitgofa-backup-YYYYMMDD.dump
-  ```
+## 4. Migration and recovery rehearsal
+
+The draft has no approval to deploy. Rehearse only with disposable data. Verify a candidate against its exact commit and review failed steps before proceeding.
+
+1. Inventory the intended schema and migration ledger. The tested path starts with an empty PostgreSQL 18 database. Stop on unexpected objects or ledger drift. A fresh install does not validate upgrading an existing installation.
+2. Apply `docker/init-db.sql` for PostGIS, pg_trgm, vector and the search and spatial tables. Verify the cluster data directory matches the one created by CI. Save the bootstrap state in a temporary custom-format dump. A custom dump does **not** provide encryption.
+3. Run the checked-in Payload migration list with `NODE_ENV=production` and schema push disabled. [The migration check](scripts/ci/migrate.mjs) applies it twice, verifies one ledger entry per migration, exercises the extensions and checks all three indexes. The baseline is `20261212_100647_initial`. No automatic schema repair or forced reset is part of this procedure.
+4. Start the production build privately. Require HTTP 200 for health and readiness and review both languages. Check stored references and audit rows before seeding. A failed write must leave no receipt, partial request or outside contact. During the outage, require health 200 and readiness 503. After recovery, recheck the original rows before running the synthetic seed twice.
+5. After writes stop, save a second dump. [The restore check](scripts/ci/check-restore.sh) runs in the same network namespace as the recovered database. Restore each archive in a single transaction to its own newly created database with errors fatal. Never clean or drop the source database.
+6. Verify extensions and indexes in both copies. The earlier copy must lack the Payload ledger and request tables. It represents the pre-install schema and cannot serve this application. Compare ordered row digests for the ledger, destination and translation records, inquiries, guide requests, requested languages and audits in the migrated copy. The fixture size permits full-table comparisons. No live recovery time or loss tolerance is inferred.
+
+### Decision if a future release fails
+
+Stop writes and isolate the failed candidate if migration, readiness, citation or receipt checks fail. Preserve evidence and any newer writes. For an application-only rollback, verify the last known good build can read and write the retained schema. If it cannot, recover the pre-change backup into a separate empty target, verify the previous schema and reconcile subsequent writes before considering any cutover. The initial migration's down function drops tables and is unsuitable for preserving records. Keep traffic off until readiness and bilingual smoke tests pass on the intended application and database pair. A first installation with no previous pair stays offline.
+
+Before any separately authorized live release, identify an owner, a compatible previous build, an encrypted backup with tested access, retention and recovery objectives, and a plan for roles, grants and media. The disposable tests omit ownership and grants. They do not exercise production infrastructure, a traffic switch or a PostgreSQL major-version upgrade.
 
 ## 5. Self-Hostable Coolify & Docker Production Deployment
 1. In Coolify (or any Docker VPS), select **Docker Compose** deployment pointing to `docker-compose.production.yml`.
 2. Configure `POSTGRES_PASSWORD`, `DATABASE_URI`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SERVER_URL` in Coolify's environment secrets panel.
 3. Coolify checks `GET /api/health` (`http://127.0.0.1:3000/api/health`). A 200 shows the application process is serving requests. Use `GET /api/ready` separately for a bounded, read-only PostgreSQL and baseline CMS schema check. A 503 from readiness must not trigger a restart. Bilingual corpus checks belong in CI; neither endpoint proves that the live assistant can answer a question.
-4. **Rollback Procedure**: In Coolify, select the previous verified image tag or extract the previous verified Google Drive sprint archive (`visitgofa-YYYY-MM-DD-sprint-HH00-*.zip`) and redeploy.
+4. Follow the recovery decision in section 4. An archived source ZIP alone cannot restore database state.
 
 ## 6. CMS Administration, Editorial Governance & RBAC Guide
 - **Roles (`src/access/roles.ts`)**:
@@ -65,13 +64,15 @@
 - **Data Integrity & Sample Record Policy**:
   - All 8 seeded businesses are tagged `recordType: 'sample_test_record'` and `verificationStatus: 'pending_review'`.
   - External WhatsApp, Telegram, and email handoff links remain disabled (`null`) until an administrator or editor sets `recordType: 'verified_partner'` and `verificationStatus: 'bureau_verified'`.
-  - All guide and scout requests submitted via `POST /api/guides/book` default to `bookingStatus: 'unconfirmed_request'` (`isConfirmedBooking: false`) until matched by the Bureau desk in Sawla.
+  - All guide and scout requests submitted via `POST /api/guides/book` default to `bookingStatus: 'unconfirmed_request'` (`isConfirmedBooking: false`) and remain local demo records. There is no confirmed reservation or automatic handoff.
   - Every editorial mutation and seed sync can be audited in the immutable `AuditLogs` collection (`update: () => false`).
 
-## 7. Pre-Launch & Owner Deployment Verification Checklist
-- [x] `node scripts/verify-visitgofa-qa.mjs` passes all 6 offline quality gates (190 local imports, 341/341 EN/AM keys, 14/14 public page JSON-LD templates, 36-pair bilingual sitemap, 14 AI eval cases, 0 secrets).
-- [ ] Run `pnpm install && pnpm typecheck && pnpm build` on a network-connected build host.
-- [ ] Start the built image against a disposable staging database. Before seeding, confirm the database can enable `postgis`, `pg_trgm`, and `vector`; never point this check at production.
-- [ ] In the running staging container, confirm `/en`, `/am`, and `/preview-showcase.html` return their expected content. Check that a directory or guide request works end to end only with a staging database and external handoffs disabled.
-- [ ] Review the 14 flagged Amharic terms in `src/data/amharic-linguistic-review.ts` (`LR-01` through `LR-14`) with Gofa Zone Culture & Tourism Bureau and Oyda linguistic specialists.
-- [ ] Verify live `GET /api/health` and `GET /api/chat?eval=true` after deploying to Coolify / production domain `https://visitgofa.com`.
+## 7. Review evidence and remaining checks
+
+See [the current handoff](PROGRESS.md) and [draft PR checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) for the latest state. The static gates check wiring. Review runtime evidence in the PostgreSQL 18 job as well.
+
+- [ ] Validate the final packaged container independently of the Next.js production build.
+- [ ] Review the 14 flagged Amharic terms in `src/data/amharic-linguistic-review.ts` with local language specialists.
+- [ ] Confirm visitor access, locations, dates and source permissions with local experts. Keep unresolved items out of route guidance. See [visitor sources](VISITOR_SOURCES.md).
+- [ ] Review on physical devices and test native sharing without sending anything.
+- [ ] Rehearse the intended hosting and recovery setup only under separate authorization. Keep deployment disabled on the draft.

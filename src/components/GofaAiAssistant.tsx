@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   GOFA_ASSISTANT_STARTER_PROMPTS,
@@ -109,7 +109,14 @@ export function GofaAiAssistant({
   }, [initialQuery, locale])
 
   const [assistantResponse, setAssistantResponse] =
-    useState<GroundedAssistantResponse>(defaultInitialResponse)
+    useState<GroundedAssistantResponse | null>(defaultInitialResponse)
+
+  const resultPanel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (assistantResponse && assistantResponse !== defaultInitialResponse) {
+      resultPanel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }, [assistantResponse, defaultInitialResponse])
 
   // Unified Search state
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery)
@@ -176,9 +183,13 @@ export function GofaAiAssistant({
     const targetMessage = (customMessage ?? questionInput).trim()
     if (targetMessage.length < 2) return
 
+    setAssistantResponse(null)
     setIsLoading(true)
     setErrorMsg(null)
 
+    const unavailable = locale === 'am'
+      ? 'አሁን ምላሽ ማግኘት አልተቻለም። እባክዎ ቆይተው ይሞክሩ።'
+      : 'The assistant could not answer right now. Please try again later.'
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -195,20 +206,12 @@ export function GofaAiAssistant({
 
       const data = await res.json()
       if (!res.ok) {
-        setErrorMsg(data.error || 'Request refused by assistant guardrail.')
+        setErrorMsg(data.guardrailTriggered ? data.error : unavailable)
       } else {
         setAssistantResponse(data as GroundedAssistantResponse)
       }
     } catch {
-      // Offline / static preview fallback using deterministic local RAG engine
-      const localResult = generateGroundedTravelResponse({
-        message: targetMessage,
-        locale,
-        partySize,
-        durationDays,
-        comfortTier,
-      })
-      setAssistantResponse(localResult)
+      setErrorMsg(unavailable)
     } finally {
       setIsLoading(false)
     }
@@ -276,6 +279,7 @@ export function GofaAiAssistant({
                 {GOFA_ASSISTANT_STARTER_PROMPTS.map((item) => (
                   <button
                     key={item.id}
+                    disabled={isLoading}
                     type="button"
                     onClick={() => handleSelectStarterPrompt(item.prompt[locale])}
                     className="block w-full border border-gofa-hair bg-gofa-mist/50 px-3.5 py-2.5 text-left text-xs leading-relaxed text-gofa-ink transition-colors hover:border-gofa-emerald hover:bg-gofa-mist"
@@ -295,7 +299,7 @@ export function GofaAiAssistant({
                 {labels.tripContextHeading}
               </h3>
 
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
                 <label className="flex flex-col gap-1 font-medium text-gofa-ink">
                   <span>{labels.durationDaysLabel}</span>
                   <select
@@ -365,6 +369,9 @@ export function GofaAiAssistant({
                 <textarea
                   id="gofa-assistant-question"
                   rows={3}
+                  minLength={2}
+                  maxLength={600}
+                  required
                   value={questionInput}
                   onChange={(e) => setQuestionInput(e.target.value)}
                   placeholder={labels.questionPlaceholder}
@@ -383,7 +390,7 @@ export function GofaAiAssistant({
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || questionInput.trim().length < 2}
                 className="w-full bg-gofa-emerald py-3 text-xs font-semibold text-white transition-colors hover:bg-gofa-forest disabled:opacity-60"
               >
                 {isLoading ? labels.askingButton : labels.askButton}
@@ -393,165 +400,168 @@ export function GofaAiAssistant({
 
           {/* Right Column: Grounded Answer, Budget Breakdown, Citations & Disclosures */}
           <div
+            ref={resultPanel}
             aria-live="polite"
-            className="space-y-8 lg:col-span-7"
+            className="scroll-mt-36 min-w-0 space-y-8 [overflow-wrap:anywhere] lg:col-span-7"
+            aria-busy={isLoading}
           >
-            {/* Grounded Answer Card */}
-            <section className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair pb-4">
-                <h2 className="font-display text-2xl font-normal text-gofa-ink">
-                  {labels.responseHeading}
-                </h2>
-                <span className="bg-emerald-900/15 px-2.5 py-1 text-xs font-semibold text-emerald-900">
-                  {labels.badgeVerified}
-                </span>
-              </div>
-
-              <p className="mt-3 text-xs font-semibold text-gofa-terracotta">
-                “{assistantResponse.query}”
-              </p>
-
-              <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-gofa-ink">
-                {assistantResponse.answer}
-              </div>
-
-              {/* Optional Dynamic Trip Budget Breakdown */}
-              {assistantResponse.budgetEstimate && (
-                <div className="mt-8 border border-gofa-hair bg-gofa-mist/50 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-lg font-normal text-gofa-forest">
-                      {labels.budgetCardHeading} (
-                      {assistantResponse.budgetEstimate.inputs.durationDays}{' '}
-                      {labels.durationDaysLabel} ·{' '}
-                      {assistantResponse.budgetEstimate.inputs.partySize}{' '}
-                      {labels.partySizeLabel})
-                    </h3>
-                    <span className="bg-amber-900/15 px-2 py-0.5 text-xs font-semibold text-amber-950">
-                      {labels.badgeEstimate}
-                    </span>
+            {assistantResponse && (
+              <>
+                <section className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair pb-4">
+                    <h2 className="font-display text-2xl font-normal text-gofa-ink">
+                      {labels.responseHeading}
+                    </h2>
                   </div>
 
-                  <div className="mt-4 grid gap-4 border-b border-gofa-hair pb-4 sm:grid-cols-2">
-                    <div className="border border-gofa-hair bg-gofa-paper p-3.5">
-                      <span className="text-xs text-gofa-slate">
-                        {labels.perPersonLabel}
-                      </span>
-                      <p className="mt-1 font-mono text-lg font-semibold text-gofa-forest">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.perPersonEtb.toLocaleString()}
-                      </p>
-                      <p className="font-mono text-xs text-gofa-slate">
-                        ≈ USD ${assistantResponse.budgetEstimate.perPersonUsd}
-                      </p>
-                    </div>
-                    <div className="border border-gofa-hair bg-gofa-paper p-3.5">
-                      <span className="text-xs text-gofa-slate">
-                        {labels.groupTotalLabel}
-                      </span>
-                      <p className="mt-1 font-mono text-lg font-semibold text-gofa-ink">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.totalGroupEtb.toLocaleString()}
-                      </p>
-                      <p className="font-mono text-xs text-gofa-slate">
-                        ≈ USD ${assistantResponse.budgetEstimate.totalGroupUsd}
-                      </p>
-                    </div>
+                  <p className="mt-3 text-xs font-semibold text-gofa-terracotta">
+                    “{assistantResponse.query}”
+                  </p>
+
+                  <div data-testid="assistant-answer" className="mt-4 whitespace-pre-line text-sm leading-relaxed text-gofa-ink">
+                    {assistantResponse.answer}
                   </div>
 
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                    <div>
-                      <dt className="text-gofa-slate">{labels.accommodationLabel}</dt>
-                      <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.categoriesEtb.accommodationEtb.toLocaleString()}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-gofa-slate">{labels.transportLabel}</dt>
-                      <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.categoriesEtb.transportationEtb.toLocaleString()}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-gofa-slate">{labels.foodLabel}</dt>
-                      <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.categoriesEtb.foodAndCoffeeEtb.toLocaleString()}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-gofa-slate">{labels.guideLabel}</dt>
-                      <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
-                        ETB{' '}
-                        {assistantResponse.budgetEstimate.categoriesEtb.guideAndActivitiesEtb.toLocaleString()}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              )}
-            </section>
+                  {/* Optional Dynamic Trip Budget Breakdown */}
+                  {assistantResponse.budgetEstimate && (
+                    <div className="mt-8 border border-gofa-hair bg-gofa-mist/50 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="font-display text-lg font-normal text-gofa-forest">
+                          {labels.budgetCardHeading} (
+                          {assistantResponse.budgetEstimate.inputs.durationDays}{' '}
+                          {labels.durationDaysLabel} ·{' '}
+                          {assistantResponse.budgetEstimate.inputs.partySize}{' '}
+                          {labels.partySizeLabel})
+                        </h3>
+                        <span className="bg-amber-900/15 px-2 py-0.5 text-xs font-semibold text-amber-950">
+                          {labels.badgeEstimate}
+                        </span>
+                      </div>
 
-            {/* Grounded Source Citations List */}
-            <section className="border border-gofa-hair bg-gofa-paper p-6">
-              <h3 className="font-display text-xl font-normal text-gofa-ink">
-                {labels.citationsHeading} ({assistantResponse.citations.length})
-              </h3>
-              <p className="mt-1 text-xs text-gofa-slate">
-                {labels.citationsSub}
-              </p>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {assistantResponse.citations.map((cit) => {
-                  const badge = getProvenanceBadgeStyle(cit.recordType)
-                  return (
-                    <article
-                      key={cit.id}
-                      className="flex flex-col justify-between border border-gofa-hair bg-gofa-mist/40 p-4"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono uppercase text-gofa-terracotta">
-                            {getEntityTypeLabel(cit.entityType)}
+                      <div className="mt-4 grid gap-4 border-b border-gofa-hair pb-4 sm:grid-cols-2">
+                        <div className="border border-gofa-hair bg-gofa-paper p-3.5">
+                          <span className="text-xs text-gofa-slate">
+                            {labels.perPersonLabel}
                           </span>
-                          <span className={`px-2 py-0.5 font-medium ${badge.className}`}>
-                            {badge.text}
-                          </span>
+                          <p className="mt-1 font-mono text-lg font-semibold text-gofa-forest">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.perPersonEtb.toLocaleString()}
+                          </p>
+                          <p className="font-mono text-xs text-gofa-slate">
+                            ≈ USD ${assistantResponse.budgetEstimate.perPersonUsd}
+                          </p>
                         </div>
-                        <h4 className="mt-2 text-sm font-semibold text-gofa-ink">
-                          {cit.title}
-                        </h4>
+                        <div className="border border-gofa-hair bg-gofa-paper p-3.5">
+                          <span className="text-xs text-gofa-slate">
+                            {labels.groupTotalLabel}
+                          </span>
+                          <p className="mt-1 font-mono text-lg font-semibold text-gofa-ink">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.totalGroupEtb.toLocaleString()}
+                          </p>
+                          <p className="font-mono text-xs text-gofa-slate">
+                            ≈ USD ${assistantResponse.budgetEstimate.totalGroupUsd}
+                          </p>
+                        </div>
                       </div>
 
-                      <div className="mt-3 border-t border-gofa-hair/60 pt-2.5 text-xs">
-                        <Link
-                          href={cit.canonicalPath}
-                          className="font-semibold text-gofa-forest hover:underline"
-                        >
-                          {labels.openSourceLink} ({cit.canonicalPath}) →
-                        </Link>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            </section>
+                      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                        <div>
+                          <dt className="text-gofa-slate">{labels.accommodationLabel}</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.categoriesEtb.accommodationEtb.toLocaleString()}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-gofa-slate">{labels.transportLabel}</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.categoriesEtb.transportationEtb.toLocaleString()}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-gofa-slate">{labels.foodLabel}</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.categoriesEtb.foodAndCoffeeEtb.toLocaleString()}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-gofa-slate">{labels.guideLabel}</dt>
+                          <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
+                            ETB{' '}
+                            {assistantResponse.budgetEstimate.categoriesEtb.guideAndActivitiesEtb.toLocaleString()}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  )}
+                </section>
 
-            {/* Mandatory Data-Integrity & Provenance Disclosures */}
-            <section className="border border-gofa-hair bg-gofa-mist/70 p-5 text-xs text-gofa-slate">
-              <h4 className="font-semibold uppercase tracking-wider text-gofa-forest">
-                {labels.disclosuresHeading}
-              </h4>
-              <ul className="mt-2 space-y-1.5 leading-relaxed">
-                <li>• {assistantResponse.disclosures.antiFabricationPolicy}</li>
-                {assistantResponse.disclosures.fxDisclosureNotice && (
-                  <li>• {assistantResponse.disclosures.fxDisclosureNotice}</li>
+                {assistantResponse.citations.length > 0 && (
+                  <section className="border border-gofa-hair bg-gofa-paper p-6">
+                    <h3 className="font-display text-xl font-normal text-gofa-ink">
+                      {labels.citationsHeading} ({assistantResponse.citations.length})
+                    </h3>
+                    <p className="mt-1 text-xs text-gofa-slate">
+                      {labels.citationsSub}
+                    </p>
+
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      {assistantResponse.citations.map((cit) => {
+                        const badge = getProvenanceBadgeStyle(cit.recordType)
+                        return (
+                          <article
+                            key={cit.id}
+                            className="flex flex-col justify-between border border-gofa-hair bg-gofa-mist/40 p-4"
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <span className="font-mono uppercase text-gofa-terracotta">
+                                  {getEntityTypeLabel(cit.entityType)}
+                                </span>
+                                <span className={`px-2 py-0.5 font-medium ${badge.className}`}>
+                                  {badge.text}
+                                </span>
+                              </div>
+                              <h4 className="mt-2 text-sm font-semibold text-gofa-ink">
+                                {cit.title}
+                              </h4>
+                            </div>
+
+                            <div className="mt-3 border-t border-gofa-hair/60 pt-2.5 text-xs">
+                              <Link
+                                href={cit.canonicalPath}
+                                aria-label={labels.openSourceLink + ' – ' + cit.title}
+                                className="font-semibold text-gofa-forest hover:underline"
+                              >
+                                {labels.openSourceLink} →
+                              </Link>
+                            </div>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </section>
+
                 )}
-                {assistantResponse.disclosures.sampleRecordsNotice && (
-                  <li>• {assistantResponse.disclosures.sampleRecordsNotice}</li>
-                )}
-              </ul>
-            </section>
+                <section className="border border-gofa-hair bg-gofa-mist/70 p-5 text-xs text-gofa-slate">
+                  <h4 className="font-semibold uppercase tracking-wider text-gofa-forest">
+                    {labels.disclosuresHeading}
+                  </h4>
+                  <ul className="mt-2 space-y-1.5 leading-relaxed">
+                    <li>• {assistantResponse.disclosures.antiFabricationPolicy}</li>
+                    {assistantResponse.disclosures.fxDisclosureNotice && (
+                      <li>• {assistantResponse.disclosures.fxDisclosureNotice}</li>
+                    )}
+                    {assistantResponse.disclosures.sampleRecordsNotice && (
+                      <li>• {assistantResponse.disclosures.sampleRecordsNotice}</li>
+                    )}
+                  </ul>
+                </section>
+              </>
+            )}
           </div>
         </div>
       ) : (

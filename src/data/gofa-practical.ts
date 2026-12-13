@@ -330,8 +330,8 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
       am: 'የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ ምዝገባ፣ እውቅና ያላቸው አስጎብኚዎች እና የጎብኚዎች ደህንነት',
     },
     summary: {
-      en: 'Coordinate local guide accreditation, woreda heritage visits, and verified service inquiries through the Gofa Zone Culture & Tourism Bureau desk in Sawla or the VisitGofa.com verified inquiry workflow.',
-      am: 'እውቅና ያላቸው የአካባቢ አስጎብኚዎችን፣ የወረዳ ቅርስ ጉብኝቶችን እና የተረጋገጡ የአገልግሎት ጥያቄዎችን በሳውላ በሚገኘው የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ ወይም በVisitGofa.com የጥያቄ ቅጽ በኩል ያስተባብሩ።',
+      en: 'Ask the Gofa Zone Culture and Tourism Bureau in Sawla how to check guide credentials and arrange a visit. The VisitGofa form is a demonstration only.',
+      am: 'የአስጎብኚውን ዕውቅና እንዴት ማረጋገጥና ጉብኝት ማቀድ እንደሚችሉ በሳውላ የጎፋ ዞን ባህልና ቱሪዝም መምሪያን ይጠይቁ። የቪዚት ጎፋ ቅጽ ለሙከራ ብቻ ነው።',
     },
     keyTakeaways: [
       {

@@ -28,7 +28,7 @@ export default async function AiAssistantPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string | string[] }>
 }) {
   const { locale } = await params
   const { q } = await searchParams
@@ -76,7 +76,7 @@ export default async function AiAssistantPage({
       <div className="mt-12">
         <GofaAiAssistant
           locale={typedLocale}
-          initialQuery={q}
+          initialQuery={typeof q === 'string' ? q.slice(0, 600) : ''}
           labels={{
             tabAssistant: tAssistant('tabAssistant'),
             tabSearch: tAssistant('tabSearch'),

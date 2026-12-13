@@ -5,7 +5,7 @@
  * Verifies:
  *  - Gate A: Local TypeScript module import path resolution across all .ts and .tsx files
  *  - Gate B: JSON validity across all .json files
- *  - Gate C: Payload collection registration (12 collections including PracticalGuides, GuideBookingRequests & AuditLogs), API endpoints (10 routes including /api/practical, /api/guides/book & /api/health), pgvector schema in docker/init-db.sql, RAG knowledge engine (43 entities / 86 chunks with /practical canonical paths), practical guides/packing/FAQ dataset integrity, GuideBookingRequestForm.tsx + UmamiAnalytics.tsx UI integration, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, public/preview-showcase.html, & 14-case AI Anti-Hallucination Evaluation Dataset
+ *  - Gate C: Payload collection registration (12 collections including PracticalGuides, GuideBookingRequests & AuditLogs), API endpoints (10 routes including /api/practical, /api/guides/book & /api/health), pgvector schema in docker/init-db.sql, RAG knowledge engine (localized records with /practical canonical paths), practical guides/packing/FAQ dataset integrity, GuideBookingRequestForm.tsx + UmamiAnalytics.tsx UI integration, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, public/preview-showcase.html, & bilingual AI Anti-Hallucination Evaluation Dataset
  *  - Gate D: 100% English/Amharic key parity + TS/TSX translation call resolution + 14 Amharic linguistic review flags
  *  - Gate E: Schema.org JSON-LD (including WebSite SearchAction & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
  *  - Gate G: Security (sanitizer, rate-limiter, honeypot, prompt-injection guardrails, immutable AuditLogs RBAC, unconfirmed GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security & low-bandwidth caching headers in next.config.mjs, zero secrets)
@@ -313,7 +313,7 @@ for (const blk of [...itinSrc.matchAll(/linkedTrailCorridorSlugs:\s*\[([^\]]+)\]
   }
 }
 console.log(
-  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, RAG knowledge engine (43 entities / 86 chunks), GuideBookingRequestForm + UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, preview-showcase.html, and ${evalIds.length} AI evaluation benchmark cases verified.`,
+  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, RAG knowledge engine wiring, GuideBookingRequestForm + UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, preview-showcase.html, and ${evalIds.length} AI benchmark definitions found. Production HTTP tests execute the cases.`,
 )
 
 // 4. Gate E: Site-wide Canonical Metadata, Sitemap/Robots & Structured Data across all 14 public page.tsx templates

@@ -30,6 +30,9 @@ CONF
 pg_ctl -w -l "$work/postgres.log" start
 PGPASSWORD=ci-only createdb -h 127.0.0.1 -p 55432 -U postgres visitgofa_ci
 psql "$DATABASE_URI" -X -v ON_ERROR_STOP=1 -f docker/init-db.sql
+# Capture the bootstrap-only state before the first Payload migration.
+[[ $(psql -XAt "$DATABASE_URI" -c 'SHOW data_directory') == "$PGDATA" ]]
+pg_dump --format=custom --file="$work/before.dump" "$DATABASE_URI"
 # Only the migration loader needs an ESM package scope. Leave the app manifest untouched.
 (
   set -C
@@ -49,4 +52,4 @@ fi
 "${isolate[@]}" env -i PATH="$PATH" HOME="$HOME" NODE_PATH="$RUNNER_TEMP/browser/node_modules" \
   NODE_ENV="$NODE_ENV" NEXT_TELEMETRY_DISABLED=1 PAYLOAD_SECRET="$PAYLOAD_SECRET" \
   NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" DATABASE_URI="$DATABASE_URI" PGDATA="$PGDATA" \
-  node scripts/ci/production-http.cjs
+  bash -ec 'node scripts/ci/production-http.cjs && bash scripts/ci/check-restore.sh'
