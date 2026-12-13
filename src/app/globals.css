@@ -18,6 +18,12 @@
     color: var(--gofa-ink);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     @apply font-sans antialiased text-gofa-ink bg-gofa-paper;
   }

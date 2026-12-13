@@ -18,10 +18,12 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: AppLocale }
           window.location.assign(nextPath + window.location.search + '#planner')
         }
       }}
-      className="inline-flex items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
+      lang="en"
+      hrefLang={targetLocale}
+      className="inline-flex min-h-11 items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
       aria-label={currentLocale === 'en' ? 'Switch to Amharic' : 'Switch to English'}
     >
-      <span>{currentLocale === 'en' ? 'አማርኛ' : 'English'}</span>
+      <span lang={targetLocale}>{currentLocale === 'en' ? 'አማርኛ' : 'English'}</span>
     </Link>
   )
 }

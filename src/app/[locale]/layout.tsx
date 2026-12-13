@@ -60,7 +60,9 @@ export default async function LocaleLayout({
         <UmamiAnalytics />
         <NextIntlClientProvider messages={messages}>
           <Navbar locale={typedLocale} />
-          <div className="flex-1">{children}</div>
+          <div id="main-content" tabIndex={-1} className="flex-1 scroll-mt-40">
+            {children}
+          </div>
           <Footer locale={typedLocale} />
         </NextIntlClientProvider>
       </body>

@@ -21,6 +21,12 @@ export async function Navbar({ locale }: { locale: AppLocale }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gofa-hair bg-gofa-paper/95 backdrop-blur">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-gofa-forest focus:px-4 focus:py-3 focus:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-forest"
+      >
+        {tNav('skip')}
+      </a>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <Link href={`/${locale}`} className="group flex flex-col">
           <span className="font-display text-2xl font-semibold tracking-tight text-gofa-forest transition-colors group-hover:text-gofa-emerald">
@@ -30,7 +36,7 @@ export async function Navbar({ locale }: { locale: AppLocale }) {
         </Link>
 
         <nav
-          aria-label="Primary Navigation"
+          aria-label={tNav('primary')}
           className="hidden items-center gap-4 text-sm font-medium text-gofa-slate lg:flex"
         >
           {navItems.map((item) => (
@@ -55,8 +61,8 @@ export async function Navbar({ locale }: { locale: AppLocale }) {
 
       {/* Mobile & Tablet Horizontal Scrollable Sub-Navbar (320px–1023px responsive support) */}
       <nav
-        aria-label="Mobile Navigation"
-        className="flex items-center gap-4 overflow-x-auto border-t border-gofa-hair/70 bg-gofa-mist/60 px-6 py-2.5 text-xs font-medium text-gofa-ink lg:hidden"
+        aria-label={tNav('mobile')}
+        className="flex items-center gap-4 overflow-x-auto border-t border-gofa-hair/70 bg-gofa-mist/60 px-6 text-xs font-medium text-gofa-ink lg:hidden"
       >
         {navItems.map((item) => (
           <Link
@@ -64,8 +70,8 @@ export async function Navbar({ locale }: { locale: AppLocale }) {
             href={item.href}
             className={
               item.highlight
-                ? 'shrink-0 font-semibold text-gofa-forest underline decoration-gofa-emerald/60 underline-offset-4'
-                : 'shrink-0 text-gofa-slate hover:text-gofa-forest'
+                ? 'inline-flex min-h-11 shrink-0 items-center font-semibold text-gofa-forest underline decoration-gofa-emerald/60 underline-offset-4'
+                : 'inline-flex min-h-11 shrink-0 items-center text-gofa-slate hover:text-gofa-forest'
             }
           >
             {item.label}

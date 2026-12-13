@@ -24,6 +24,12 @@ The [previous green run](https://github.com/yzlex03-ai/visitgofa/actions/runs/49
 
 Actions runs `scripts/ci/search-metadata.cjs` against the private server and checks synthetic release helpers in isolation. For the second build, see the environment table in the operations guide and use the reserved origin above for both settings, then run `node --import tsx scripts/ci/search-metadata.cjs --release-fixture` with Next bound to 127.0.0.1 port 3100. Keep verification unset for drafts. No real host or event schedule has been verified. Check the current head’s four jobs before further changes.
 
+### Keyboard and mobile navigation · 13 December 2026
+
+[All four jobs passed on 2c20277](https://github.com/yzlex03-ai/visitgofa/actions/runs/49091683559), including private metadata and zero published event fixtures after repeat seeding. At that checkpoint reaching the first homepage content link took 12 Tab presses in either language. Mobile navigation links were 16 CSS pixels tall.
+
+On the follow-up loopback build, Tab → Enter → Tab reached a visible content link at 320, 390 and 1280 CSS pixels in English and Amharic. All nine mobile navigation links measured at least 44 pixels tall. The 320-pixel check used reduced motion. Chromium emulation does not establish physical device or screen reader behavior. Actions now checks the skip path and tap targets at 390 pixels before the map journey.
+
 ### Open work
 
 Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).

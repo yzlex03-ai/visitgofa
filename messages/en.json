@@ -5,6 +5,9 @@
     "region": "Gofa Zone · South Ethiopia Regional State · Capital: Sawla"
   },
   "Nav": {
+    "skip": "Skip to main content",
+    "primary": "Primary Navigation",
+    "mobile": "Mobile Navigation",
     "explore": "Destinations",
     "categories": "Categories",
     "map": "Interactive Map",
