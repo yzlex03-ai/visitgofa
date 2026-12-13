@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict')
 const { setTimeout: delay } = require('node:timers/promises')
+const style = 'https://tiles.openfreemap.org/styles/liberty'
 
 // Exercise the real MapLibre renderer without depending on a public tile server.
 // Only the style and tiles are fixtures. The page, WebGL, controls and pins are real.
-module.exports = async function checkMap(page, url, labels) {
+async function checkRenderedMap(page, url, labels, failOneTile = false) {
   const tile = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 256
@@ -13,7 +14,7 @@ module.exports = async function checkMap(page, url, labels) {
     return canvas.toDataURL().split(',')[1]
   })
   const levels = new Set()
-  const style = 'https://tiles.openfreemap.org/styles/liberty'
+  let failedTiles = 0
   await page.route(style, route => route.fulfill({
     headers: { 'access-control-allow-origin': '*' },
     json: {
@@ -24,6 +25,10 @@ module.exports = async function checkMap(page, url, labels) {
   }))
   await page.route('**/tiles/*/*/*.png', route => {
     levels.add(Number(new URL(route.request().url()).pathname.split('/')[2]))
+    if (failOneTile && !failedTiles) {
+      failedTiles++
+      return route.fulfill({ status: 503, body: 'Tile unavailable' })
+    }
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(tile, 'base64') })
   })
 
@@ -79,5 +84,75 @@ module.exports = async function checkMap(page, url, labels) {
   await pins.first().waitFor({ state: 'detached' })
   await toggle.tap()
   await pins.nth(count - 1).waitFor({ state: 'attached' })
-  console.log(url.pathname, 'fixture tiles rendered, zoom and service pin toggle passed')
+  assert.equal(failedTiles, failOneTile ? 1 : 0)
+  assert.equal(await page.locator('main [role=status]').innerText(), '')
+  assert.ok(await map.isVisible())
+  console.log(url.pathname, 'fixture tiles rendered, zoom and service pin toggle passed, failed tiles:', failedTiles)
+}
+
+async function checkFallback(page, url, labels, mode) {
+  const choices = page.getByRole('group', { name: labels.flyTo })
+  const first = choices.getByRole('button').first()
+  if (mode === 'no-webgl') {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (/^(experimental-)?webgl2?$/.test(type)) {
+          if (!window.deniedWebGL) document.querySelector('main [role=group] button')?.focus()
+          window.deniedWebGL = true
+          return null
+        }
+        return original.call(this, type, ...args)
+      }
+    })
+    await page.goto(url.href)
+  } else {
+    // Hold the style until focus is inside the text picker, then fail it.
+    await page.route(style, async route => {
+      await first.focus()
+      await route.abort('blockedbyclient')
+    })
+    await page.goto(url.href, { waitUntil: 'domcontentloaded' })
+  }
+
+  const status = page.getByRole('status').filter({ hasText: labels.unavailable })
+  await status.waitFor()
+  if (mode === 'no-webgl') assert.ok(await page.evaluate(() => window.deniedWebGL))
+  assert.equal(await status.innerText(), labels.unavailable)
+  assert.ok(await first.evaluate(el => document.activeElement === el), 'Failure moved focus')
+  assert.equal(await page.locator('.maplibregl-canvas:visible').count(), 0)
+  assert.equal(await page.getByRole('checkbox').count(), 0)
+  assert.equal(await choices.getByRole('button').count(), 5)
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Fallback overflow')
+  const maze = choices.getByRole('button', { name: /Maze|ማዜ/ })
+  const title = await maze.innerText()
+  await maze.tap()
+  await page.locator('aside h2').filter({ hasText: title }).waitFor()
+  assert.equal(await maze.getAttribute('aria-pressed'), 'true')
+  const link = page.getByRole('link', { name: labels.openGuide })
+  const guide = url.pathname.replace(/\/map$/, '/destinations/maze-valley-wildlife-corridor-zala')
+  assert.equal(await link.getAttribute('href'), guide)
+  await link.tap()
+  await page.waitForURL(url.origin + guide)
+  await page.locator('main h1').filter({ hasText: title }).waitFor()
+  assert.equal(await page.locator('html').getAttribute('lang'), guide.split('/')[1])
+  console.log(url.pathname, mode, 'localized status, focus, text selection and guide navigation passed')
+}
+
+module.exports = async function checkMap(page, url, labels) {
+  await checkRenderedMap(page, url, labels)
+  for (const mode of ['blocked-style', 'no-webgl', 'one-tile']) {
+    const probe = await page.context().newPage()
+    const errors = []
+    probe.on('pageerror', error => errors.push(error.message))
+    try {
+      if (mode === 'one-tile') await checkRenderedMap(probe, url, labels, true)
+      else await checkFallback(probe, url, labels, mode)
+      assert.deepEqual(errors, [], mode)
+    } finally {
+      await probe.close()
+    }
+  }
 }

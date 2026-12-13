@@ -41,7 +41,7 @@ export default async function InteractiveMapPage({
   ])
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-14">
+    <main className="mx-auto max-w-7xl px-6 py-14 [overflow-wrap:anywhere]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -65,6 +65,8 @@ export default async function InteractiveMapPage({
           locale={typedLocale}
           initialSlug={place}
           labels={{
+            heading: tMap('heading'),
+            unavailable: tMap('unavailable'),
             filterCategory: tMap('filterCategory'),
             allCategories: tMap('allCategories'),
             showTrails: tMap('showTrails'),

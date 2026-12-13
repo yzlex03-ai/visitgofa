@@ -1,6 +1,6 @@
 # VisitGofa engineering handoff
 
-## Draft review · 13 December 2026
+## Draft review · 14 December 2026
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
@@ -37,6 +37,12 @@ The [navigation checkpoint at 277f96a](https://github.com/yzlex03-ai/visitgofa/a
 At a 320 CSS pixel viewport with root text doubled, destination pages reached 440 pixels wide and the sticky header covered much of the screen. Long text now wraps and the header scrolls away below 360 pixels. All five captions and pages fit in both languages in Chromium emulation at 320 pixels with doubled text. The mobile checks compare the served file hash and visible credit to the source record.
 
 Before editing again, confirm the current head’s four jobs. Keep live source replay separate from offline CI. Next check the planner and demo forms at enlarged text sizes. Keep local access, ground photography and GPX pending independent evidence.
+
+### Map resilience · 14 December 2026
+
+[All four checks passed at e3d5f0b](https://github.com/yzlex03-ai/visitgofa/actions/runs/49126405004). On that build a blocked style left a blank map and unavailable WebGL raised a page error. On the revised loopback production build, both simulated failures kept focus on the text picker and announced a localized status. The Maze guide opened in each language at 320 CSS pixels with doubled text. The fixture renderer painted pixels, zoomed and toggled pins both normally and with one tile returning 503. These checks run offline in CI.
+
+A separate mobile Chromium check at 390 CSS pixels used the configured OpenFreeMap Liberty service. Both locales showed actual vector tiles, Latin-script labels and attribution to OpenFreeMap, OpenMapTiles and OpenStreetMap. Zoom requested levels 9 and 10, the service toggle restored eight pins and the Maze selection worked. This was emulation. Basemap translation, physical devices, field access and GPX remain unverified.
 
 ### Open work
 

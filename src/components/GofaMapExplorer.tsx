@@ -24,6 +24,8 @@ import { haversineDistanceKm } from '@/lib/geo'
 import type { AppLocale } from '@/i18n/routing'
 
 export interface MapExplorerLabels {
+  heading: string
+  unavailable: string
   filterCategory: string
   allCategories: string
   showTrails: string
@@ -66,6 +68,7 @@ export function GofaMapExplorer({
   const businessMarkersRef = useRef<maplibregl.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
+  const [mapUnavailable, setMapUnavailable] = useState(false)
   const [showTrails, setShowTrails] = useState(false)
   const [trailsReady, setTrailsReady] = useState(false)
   const [showBusinesses, setShowBusinesses] = useState<boolean>(true)
@@ -124,7 +127,7 @@ export function GofaMapExplorer({
 
   // Initialize MapLibre GL JS with OpenFreeMap vector tiles
   useEffect(() => {
-    if (!mapContainerRef.current || mapInstanceRef.current) return
+    if (mapUnavailable || !mapContainerRef.current || mapInstanceRef.current) return
 
     const styleUrl =
       process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
@@ -132,14 +135,29 @@ export function GofaMapExplorer({
 
     const initialArea = MAPPED_DESTINATIONS.find(area => area.slug === initialSlug)
       ?? MAPPED_DESTINATIONS[0]
-    const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      style: styleUrl,
-      center: [initialArea.coordinates.lng, initialArea.coordinates.lat],
-      zoom: 9.2,
-      pitch: 32,
-      attributionControl: false,
-    })
+    let map: maplibregl.Map
+    try {
+      map = new maplibregl.Map({
+        container: mapContainerRef.current,
+        style: styleUrl,
+        center: [initialArea.coordinates.lng, initialArea.coordinates.lat],
+        zoom: 9.2,
+        pitch: 32,
+        attributionControl: false,
+      })
+    } catch {
+      // MapLibre throws synchronously when the browser cannot create WebGL.
+      setMapUnavailable(true)
+      return
+    }
+
+    // The initial style can fail asynchronously. Once it exists, a missing
+    // tile, sprite or glyph must not take down the rest of the map.
+    const onStyleError = () => {
+      if (!map.getStyle()) setMapUnavailable(true)
+    }
+    map.on('error', onStyleError)
+    map.once('styledata', () => map.off('error', onStyleError))
 
     map.addControl(
       new maplibregl.NavigationControl({ visualizePitch: true }),
@@ -180,10 +198,11 @@ export function GofaMapExplorer({
     mapInstanceRef.current = map
 
     return () => {
+      map.off('error', onStyleError)
       map.remove()
       mapInstanceRef.current = null
     }
-  }, [])
+  }, [mapUnavailable])
 
   // Toggle trail layer visibility
   useEffect(() => {
@@ -327,10 +346,11 @@ export function GofaMapExplorer({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-xs">
+        <div hidden={mapUnavailable} className={mapUnavailable ? undefined : "flex flex-wrap items-center gap-5 text-xs"}>
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
+              disabled={!trailsReady}
               checked={showTrails}
               onChange={(e) => setShowTrails(e.target.checked)}
               className="h-4 w-4 accent-gofa-emerald"
@@ -341,6 +361,7 @@ export function GofaMapExplorer({
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
+              disabled={!trailsReady}
               checked={showBusinesses}
               onChange={(e) => setShowBusinesses(e.target.checked)}
               className="h-4 w-4 accent-gofa-emerald"
@@ -355,15 +376,26 @@ export function GofaMapExplorer({
       {/* Main Map + Inspector Grid */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* MapLibre GL JS Viewport */}
-        <div className="relative min-h-[520px] border border-gofa-hair bg-gofa-mist lg:col-span-8">
+        <div className="relative min-w-0 border border-gofa-hair bg-gofa-mist lg:col-span-8">
           <div
+            hidden={mapUnavailable}
             ref={mapContainerRef}
             className="h-[520px] w-full"
-            aria-label="Gofa Zone Interactive MapLibre Explorer"
+            aria-label={labels.heading}
           />
 
-          {/* Quick POI Jumper Bar at bottom of map */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-gofa-hair bg-gofa-paper px-4 py-3">
+          <div role="status" aria-live="polite" aria-atomic="true">
+            {mapUnavailable && (
+              <p className="px-4 py-3 text-sm text-gofa-ink">{labels.unavailable}</p>
+            )}
+          </div>
+
+          {/* The text controls stay mounted, including when the map fails. */}
+          <div
+            role="group"
+            aria-label={labels.flyTo}
+            className="flex flex-wrap items-center gap-2 border-t border-gofa-hair bg-gofa-paper px-4 py-3"
+          >
             <span className="text-xs font-semibold text-gofa-slate">
               {labels.flyTo}:
             </span>
@@ -371,11 +403,12 @@ export function GofaMapExplorer({
               <button
                 key={dest.slug}
                 type="button"
+                aria-pressed={dest.slug === selectedDestination.slug}
                 onClick={() => handleFlyToDestination(dest)}
                 className={
                   dest.slug === selectedDestination.slug
-                    ? 'bg-gofa-emerald px-2.5 py-1 text-xs font-semibold text-white'
-                    : 'border border-gofa-hair bg-gofa-mist/60 px-2.5 py-1 text-xs text-gofa-ink hover:border-gofa-emerald'
+                    ? 'min-h-11 bg-gofa-emerald px-2.5 py-1 text-xs font-semibold text-white'
+                    : 'min-h-11 border border-gofa-hair bg-gofa-mist/60 px-2.5 py-1 text-xs text-gofa-ink hover:border-gofa-emerald'
                 }
               >
                 {tField(dest.title, locale)}

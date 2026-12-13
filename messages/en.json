@@ -103,7 +103,8 @@
   "Map": {
     "kicker": "Geospatial Discovery · MapLibre GL JS + OpenFreeMap + PostGIS",
     "heading": "Explore Gofa on the map",
-    "subheading": "Select a pin to read a guide. Pins show approximate areas. Dashed lines connect ideas for a trip. Do not use this map for navigation.",
+    "subheading": "Choose a place from the list or select a pin. Pins show approximate areas. Dashed lines connect ideas for a trip. Do not use this map for navigation.",
+    "unavailable": "The map is unavailable. Choose a place below to read its guide.",
     "filterCategory": "Category",
     "allCategories": "All Landmarks",
     "showTrails": "Show illustrative connections",
