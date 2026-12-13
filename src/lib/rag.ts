@@ -107,8 +107,8 @@ export const GOFA_ASSISTANT_STARTER_PROMPTS: AssistantStarterPrompt[] = [
     id: 'prompt-bulki-cloud-forest-trek',
     category: 'trekking',
     prompt: {
-      en: 'Tell me about the Sawla to Bulki Cloud Forest Ridge trek, elevation gain, and downloadable GPX corridors.',
-      am: 'ከሳውላ ወደ ቡልቂ ጭጋጋማ ደን ስለሚወስደው የእግር ጉዞ መስመር፣ ከፍታ እና የGPX መስመሮች ይንገሩኝ።',
+      en: 'What should I check locally before a trip from Sawla to Bulki?',
+      am: 'ከሳውላ ወደ ቡልቂ ከመጓዜ በፊት በአካባቢው ምን ማረጋገጥ አለብኝ?',
     },
   },
   {
@@ -312,7 +312,6 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       const highlights = dest.highlights.map((h) => tField(h, locale)).join(' | ')
       const activities = dest.activities.map((a) => tField(a, locale)).join(' | ')
       const tips = dest.practicalTips.map((p) => tField(p, locale)).join(' | ')
-      const bestSeason = tField(dest.bestSeason, locale)
 
       chunks.push({
         id: `destination:${dest.slug}:${locale}`,
@@ -321,24 +320,20 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${woreda}, ${dest.elevationMeters}m elevation, ${dest.distanceFromSawlaKm} km from Sawla). ${summary} Highlights: ${highlights}. Activities: ${activities}. Best Season: ${bestSeason}. Tips: ${tips}`,
+        contentText: `${title} (${woreda}). ${summary} Highlights: ${highlights}. Activities: ${activities}. Tips: ${tips}`,
         canonicalPath: `/${locale}/destinations/${dest.slug}`,
         recordType: 'editorial_verified',
-        verificationStatus: 'verified',
+        verificationStatus: 'source_reviewed',
         keywords: [
           dest.slug,
           dest.category,
           title.toLowerCase(),
           woreda.toLowerCase(),
-          `${dest.elevationMeters}m`,
         ],
         metadata: {
           category: dest.category,
           woreda,
-          elevationMeters: dest.elevationMeters,
-          distanceFromSawlaKm: dest.distanceFromSawlaKm,
-          lat: dest.coordinates.lat,
-          lng: dest.coordinates.lng,
+          sources: dest.sources.map(source => source.url),
         },
       })
     }
@@ -372,7 +367,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       const stagesText = itin.dailyStages
         .map(
           (st) =>
-            `Day ${st.dayNumber}: ${tField(st.stageTitle, locale)} (${tField(st.overnightBase, locale)}, ${st.stageDistanceKm} km [${st.distanceProvenance}], ${st.targetElevationMeters}m)`,
+            `Day ${st.dayNumber}: ${tField(st.stageTitle, locale)} (${tField(st.overnightBase, locale)})`,
         )
         .join(' ; ')
 
@@ -383,7 +378,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${itin.durationDays} days, ${itin.totalEstimatedDistanceKm} km, ${tField(itin.elevationRangeLabel, locale)}). ${summary} Stages: ${stagesText}. Illustrative non-binding mid-range estimate: ETB ${itin.illustrativeDefaultBudget.estimatedPerPersonEtb.toLocaleString()} (≈ USD $${itin.illustrativeDefaultBudget.estimatedPerPersonUsd}) per person at 1 USD = ${itin.illustrativeDefaultBudget.illustrativeExchangeRateEtbPerUsd} ETB (configured ${itin.illustrativeDefaultBudget.exchangeRateConfigDate}).`,
+        contentText: `${title} (${itin.durationDays} days). ${summary} Stages: ${stagesText}. Illustrative non-binding mid-range estimate: ETB ${itin.illustrativeDefaultBudget.estimatedPerPersonEtb.toLocaleString()} (≈ USD $${itin.illustrativeDefaultBudget.estimatedPerPersonUsd}) per person at 1 USD = ${itin.illustrativeDefaultBudget.illustrativeExchangeRateEtbPerUsd} ETB (configured ${itin.illustrativeDefaultBudget.exchangeRateConfigDate}).`,
         canonicalPath: `/${locale}/plan/${itin.slug}`,
         recordType: 'planning_estimate',
         verificationStatus: 'estimate_disclosed',
@@ -401,7 +396,6 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         ],
         metadata: {
           durationDays: itin.durationDays,
-          totalEstimatedDistanceKm: itin.totalEstimatedDistanceKm,
           estimatedPerPersonEtb:
             itin.illustrativeDefaultBudget.estimatedPerPersonEtb,
           estimatedPerPersonUsd:
@@ -464,7 +458,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       })
     }
 
-    // 5. 4 GPX Trekking & 4x4 Trail Corridors
+    // 5. Illustrative regions on the visitor map
     for (const trail of GOFA_TRAIL_CORRIDORS) {
       const title = tField(trail.name, locale)
       const summary = tField(trail.summary, locale)
@@ -475,14 +469,13 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${trail.distanceKm} km, +${trail.ascentMeters}m ascent, ${trail.minElevationMeters}m–${trail.maxElevationMeters}m, ${tField(trail.durationLabel, locale)}). ${summary} Downloadable GPX 1.1 track with ${trail.waypoints.length} verified GPS waypoints.`,
+        contentText: `${title}. ${summary}`,
         canonicalPath: `/${locale}/map`,
-        recordType: 'editorial_verified',
-        verificationStatus: 'corridor_measured',
+        recordType: 'planning_estimate',
+        verificationStatus: 'illustrative_only',
         keywords: [
           trail.slug,
           trail.mode,
-          'gpx',
           'trail',
           'trek',
           'corridor',
@@ -490,13 +483,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
           'የእግር ጉዞ',
           'ካርታ',
         ],
-        metadata: {
-          distanceKm: trail.distanceKm,
-          ascentMeters: trail.ascentMeters,
-          minElevationMeters: trail.minElevationMeters,
-          maxElevationMeters: trail.maxElevationMeters,
-          gpxEndpoint: `/api/trails/${trail.slug}/gpx`,
-        },
+        metadata: { illustrative: true },
       })
     }
 
@@ -537,7 +524,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
     // 7. 3 Regional Gateway Access Corridors (Arba Minch AMH, Wolaita Sodo, Jinka BCO)
     for (const gw of GOFA_GATEWAY_CORRIDORS) {
       const title = tField(gw.originName, locale)
-      const summary = `${tField(gw.transportModeLabel, locale)} — ≈${gw.estimatedDistanceKm} km (${tField(gw.estimatedTravelWindow, locale)})`
+      const summary = tField(gw.transportModeLabel, locale)
       chunks.push({
         id: `gateway_corridor:${gw.id}:${locale}`,
         entityType: 'gateway_corridor',
@@ -548,7 +535,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         contentText: `${title}: ${summary}. ${tField(gw.logisticsAdvisory, locale)}`,
         canonicalPath: `/${locale}/plan`,
         recordType: 'planning_estimate',
-        verificationStatus: gw.distanceProvenance,
+        verificationStatus: 'illustrative_only',
         keywords: [
           gw.id,
           'airport',
@@ -564,10 +551,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
           'ጂንካ',
           'አውሮፕላን',
         ],
-        metadata: {
-          estimatedDistanceKm: gw.estimatedDistanceKm,
-          distanceProvenance: gw.distanceProvenance,
-        },
+        metadata: { illustrative: true },
       })
     }
 

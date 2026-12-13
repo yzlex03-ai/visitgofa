@@ -260,7 +260,7 @@ export function PracticalLogisticsExplorer({
                       href={`/${locale}/destinations/${dest.slug}`}
                       className="border border-gofa-hair bg-gofa-mist px-2.5 py-1 font-medium text-gofa-forest hover:border-gofa-emerald"
                     >
-                      {tField(dest.title, locale)} ({dest.elevationMeters}m) →
+                      {tField(dest.title, locale)} →
                     </Link>
                   ))}
                 </div>

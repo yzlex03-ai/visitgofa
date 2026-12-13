@@ -42,12 +42,12 @@ const nextConfig = {
         ],
       },
       {
-        // Low-bandwidth Ethiopian 3G/4G optimization for downloadable offline GPX 1.1 tracks
+        // Never cache a response for an unverified track.
         source: '/api/trails/:slug/gpx',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, stale-while-revalidate=604800',
+            value: 'no-store',
           },
         ],
       },

@@ -1,0 +1,325 @@
+const assert = require('node:assert/strict')
+
+// Inspect the public representation, including structured data and API responses.
+const unsupported =
+  /(?:\d\s*(?:km\b|kilomet(?:re|er)s?\b|hrs?\b|hours?\b|ኪ\.?ሜ|ኪሎ ሜትር|ሰዓት|ደቂቃ)|corridor_measured|distanceFromSawlaKm|stageDistanceKm|estimatedDistanceKm|totalEstimatedDistanceKm|estimatedTravel(?:Window|Duration)|gpxEndpoint|\.gpx\b|\/api\/trails\/)/i
+
+async function read(origin, path) {
+  const response = await fetch(origin + path, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
+  })
+  assert.equal(response.status, 200, path)
+  const body = await response.text()
+  assert.equal(
+    body.match(unsupported)?.[0],
+    undefined,
+    path + ' contains an unsupported route claim',
+  )
+  if (path.startsWith('/api/')) return JSON.parse(body)
+  assert.ok(body.includes(`<html lang="${path.split('/')[1]}"`), path)
+  assert.ok(body.includes('<h1') && !body.includes('NEXT_HTTP_ERROR_FALLBACK;404'), path)
+  return body
+}
+
+async function checkPublicRoutes(origin) {
+  const { itineraries } = await read(origin, '/api/itineraries')
+  assert.deepEqual(
+    itineraries.map((item) => item.durationDays),
+    [2, 4, 7],
+  )
+  const trails = new Set(itineraries.flatMap((item) => item.linkedTrailCorridorSlugs))
+  assert.equal(trails.size, 4)
+  for (const slug of [...trails, 'unknown']) {
+    const response = await fetch(origin + '/api/trails/' + slug + '/gpx', {
+      redirect: 'manual',
+    })
+    assert.equal(response.status, 404)
+    assert.equal(response.headers.has('content-disposition'), false)
+    assert.match(response.headers.get('cache-control'), /no-store/)
+    assert.deepEqual(await response.json(), { code: 'NO_VERIFIED_TRACK' })
+  }
+  const nearby = await read(origin, '/api/nearby')
+  assert.equal(nearby.distanceBasis, 'straight_line_between_approximate_pins')
+  assert.equal(nearby.results.length, 5)
+  assert.ok(nearby.results.every((item) => item.category !== 'history'))
+  for (const locale of ['en', 'am']) {
+    await read(origin, '/api/practical?locale=' + locale)
+    await read(origin, '/api/search?type=trail&locale=' + locale)
+    for (const path of [
+      '',
+      '/map',
+      '/practical',
+      '/plan',
+      '/destinations',
+      ...itineraries.map((item) => '/plan/' + item.slug),
+      ...['nature', 'history', 'experiences', 'adventure', 'culture'].map(
+        (c) => '/categories/' + c,
+      ),
+    ]) {
+      await read(origin, '/' + locale + path)
+    }
+  }
+  console.log(
+    'Visitor HTTP passed in EN/AM, including three itineraries, five categories, nearby areas and four blocked GPX routes',
+  )
+}
+
+async function open(page, url) {
+  const response = await page.goto(url, { waitUntil: 'networkidle' })
+  assert.equal(response.status(), 200, url)
+  assert.equal(
+    await page.locator('html').getAttribute('lang'),
+    new URL(url).pathname.split('/')[1],
+  )
+  assert.equal(await page.locator('main a[download],main a[href*="/gpx"]').count(), 0)
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'Overflow at ' + url,
+  )
+}
+
+async function snapshot(page) {
+  return page.locator('#planner').evaluate((planner) => ({
+    selected: [...planner.querySelectorAll('button[aria-pressed=true]')].map(
+      (b) => b.textContent,
+    ),
+    stops: [...planner.querySelectorAll('ol li')].map((item) => item.textContent),
+    stages: [...planner.querySelectorAll('article h4')].map((h) => h.textContent),
+    budget: planner.querySelector('div[aria-live=polite]').textContent,
+    values: [...planner.querySelectorAll('input,select')].map((el) =>
+      el.type === 'checkbox' ? el.checked : el.value,
+    ),
+  }))
+}
+
+async function checkVisitorTools(context, origin, locale, labels) {
+  const page = await context.newPage()
+  const root = origin + '/' + locale
+  const plan = root + '/plan'
+  const t = labels.Plan
+  await open(page, root + '/destinations')
+  const guides = await page
+    .locator('main a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.equal(new Set(guides).size, 6)
+  let photos = 0
+  for (const url of new Set(guides)) {
+    await open(page, url)
+    assert.ok((await page.locator('main h1').innerText()).length > 0)
+    assert.ok(
+      (await page.locator('section[aria-labelledby=sources] a[href^="https://"]').count()) > 0,
+    )
+    assert.match(
+      await page.locator('section[aria-labelledby=sources] time').innerText(),
+      /^\d{4}-\d\d-\d\d$/,
+    )
+    const figure = page.locator('main figure')
+    if (url.includes('royal-hilltop')) {
+      assert.equal(await figure.count(), 0)
+      continue
+    }
+    await figure.scrollIntoViewIfNeeded()
+    const photo = figure.locator('img')
+    await photo.evaluate((img) => img.decode())
+    assert.ok(
+      await photo.evaluate(
+        (img) => img.naturalWidth === 960 && img.naturalHeight === 540 && img.alt.length > 5,
+      ),
+    )
+    assert.match(await figure.innerText(), /Contains modified Copernicus Sentinel data 2025/)
+    assert.ok((await figure.innerText()).includes(labels.Destination.satellite))
+    assert.equal(await figure.locator('a[href^="https://"]').count(), 2)
+    photos++
+  }
+  assert.equal(photos, 5)
+  console.log(
+    locale,
+    'six sourced destination guides and five credited satellite views decoded on mobile',
+  )
+
+  // Capture the share intent without invoking any native application or external service.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async ({ url }) => {
+        window.sharedPlan = url
+      },
+    })
+  })
+  await open(page, plan)
+  const planner = page.locator('#planner')
+  const share = planner.getByRole('button', { name: t.shareBtn })
+  const guide = planner.getByRole('checkbox')
+  const selections = planner.locator('section').nth(1).locator('button[aria-pressed]')
+  const party = planner.locator('#budget-party-size')
+  const days = planner.locator('#budget-duration-days')
+  const tier = planner.locator('#budget-comfort-tier')
+  const transport = planner.locator('#budget-transport-mode')
+  let link
+  for (const [name, mode, duration] of [
+    [t.routeTwoDay, 'two_day', 2],
+    [t.routeFourDay, 'four_day', 4],
+    [t.routeSevenDay, 'seven_day', 7],
+    [t.routeCustom, 'custom', 5],
+  ]) {
+    await planner.getByRole('button', { name, exact: true }).tap()
+    if (mode === 'custom') {
+      await days.fill(String(duration))
+      // Remove Sawla, add Maze, then re-add Sawla last. Keep just the wildlife interest.
+      for (const index of [0, 2, 0, 6, 7, 8, 10]) await selections.nth(index).tap()
+    }
+    await party.fill('6')
+    await tier.selectOption('premium')
+    await transport.selectOption('regional_and_walk')
+    await guide.uncheck()
+    const before = await snapshot(page)
+    assert.deepEqual(before.values, [
+      String(duration),
+      '6',
+      'premium',
+      'regional_and_walk',
+      false,
+    ])
+    assert.equal(before.stages.length, duration)
+    await share.tap()
+    link = new URL(await page.evaluate(() => window.sharedPlan))
+    assert.equal(link.origin + link.pathname, plan)
+    assert.equal(link.hash, '#planner')
+    assert.equal(link.searchParams.get('mode'), mode)
+    if (mode === 'custom') {
+      assert.equal(link.searchParams.get('activities'), 'maze_wildlife')
+      assert.deepEqual(
+        link.searchParams
+          .get('stops')
+          .split(',')
+          .map((s) => s.split('-')[0]),
+        ['bulki', 'oyda', 'maze', 'sawla'],
+      )
+    }
+    await open(page, link.href)
+    assert.deepEqual(await snapshot(page), before)
+    await share.tap()
+    assert.equal(await page.evaluate(() => window.sharedPlan), link.href)
+  }
+
+  const other = locale === 'en' ? 'am' : 'en'
+  await page
+    .getByRole('link', { name: locale === 'en' ? 'Switch to Amharic' : 'Switch to English' })
+    .tap()
+  await page.waitForURL(origin + '/' + other + '/plan' + link.search + link.hash)
+  assert.deepEqual((await snapshot(page)).values, [
+    '5',
+    '6',
+    'premium',
+    'regional_and_walk',
+    false,
+  ])
+
+  link.searchParams.set('activities', '')
+  link.searchParams.set('extra', 'private-example')
+  await open(page, link.href)
+  assert.equal(await planner.locator('[role=alert]').count(), 0)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async () => {
+        throw new DOMException('Cancelled', 'AbortError')
+      },
+    })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value) => {
+          window.copiedPlan = value
+        },
+      },
+    })
+  })
+  await share.tap()
+  assert.equal(await page.evaluate(() => window.copiedPlan), undefined)
+  await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+  await share.tap()
+  const copied = await page.evaluate(() => window.copiedPlan)
+  assert.equal(new URL(copied).searchParams.has('extra'), false)
+  await open(page, copied)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined })
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+  })
+  await share.tap()
+  const manual = new URL(await planner.locator('input[type=url]').inputValue())
+  assert.equal(manual.href, copied)
+  assert.equal(manual.searchParams.get('activities'), '')
+  assert.equal(manual.searchParams.has('extra'), false)
+
+  for (const [name, value] of [
+    ['v', '2'],
+    ['days', '999999999'],
+    ['party', '1.5'],
+    ['mode', 'seven_day'],
+    ['transport', 'bogus'],
+    ['activities', 'invalid'],
+    ['guide', 'yes'],
+    ['stops', ''],
+    ['tier', 'premium'],
+  ]) {
+    const bad = new URL(manual)
+    if (name === 'tier') bad.searchParams.append(name, value)
+    else bad.searchParams.set(name, value)
+    const html = await read(origin, bad.pathname + bad.search)
+    assert.ok(
+      html.includes('role="alert"') && html.includes(t.invalidLink),
+      'Missing rejection for ' + name,
+    )
+  }
+  await page.close()
+  console.log(
+    locale,
+    'all four planner modes reopened, ordered stops and budget matched, language switch, manual copy and invalid links passed',
+  )
+}
+
+module.exports = { checkPublicRoutes, checkVisitorTools }
+
+// Run after the outage tests so the sample data cannot mask extra visitor rows.
+module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
+  const { execFileSync } = require('node:child_process')
+  const { writeFileSync, unlinkSync } = require('node:fs')
+  // Same temporary ESM scope as the checked-in migration loader.
+  writeFileSync('src/package.json', '{"type":"module"}\n', { flag: 'wx' })
+  try {
+    for (let pass = 0; pass < 2; pass++) {
+      execFileSync(process.execPath, ['--import', 'tsx', 'src/seed/seed-gofa.ts'], {
+        stdio: 'inherit',
+      })
+    }
+  } finally {
+    unlinkSync('src/package.json')
+  }
+  const [counts] = await query(`
+    SELECT
+      (SELECT count(*)::int FROM destinations) AS guides,
+      (SELECT count(*)::int FROM destinations WHERE latitude IS NOT NULL AND longitude IS NOT NULL) AS pins,
+      (SELECT count(*)::int FROM destinations WHERE distance_from_sawla_km IS NOT NULL) AS distances,
+      (SELECT count(*)::int FROM itineraries WHERE total_estimated_distance_km IS NULL) AS plans,
+      (SELECT count(*)::int FROM itineraries_daily_stages WHERE stage_distance_km IS NULL
+        AND distance_provenance = 'planning_estimate') AS stages,
+      (SELECT count(*)::int FROM itineraries_daily_stages_locales WHERE estimated_travel_duration IS NOT NULL) AS durations,
+      (SELECT count(*)::int FROM guide_booking_requests r JOIN audit_logs a ON a.target_document_slug = r.reference_code
+        WHERE r.reference_code = 'VG-GUIDE-SAMPLE-001' AND r.booking_status = 'unconfirmed_request'
+        AND r.integration_decision_note = 'local_demo_only_no_external_handoff') AS sample
+  `)
+  assert.deepEqual(counts, {
+    guides: 6,
+    pins: 5,
+    distances: 0,
+    plans: 3,
+    stages: 13,
+    durations: 0,
+    sample: 1,
+  })
+  console.log(
+    'Repeat seed passed, unknown measurements stayed blank and one unconfirmed sample matched one audit',
+  )
+}

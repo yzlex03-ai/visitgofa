@@ -6,10 +6,10 @@ import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {
   GOFA_CATEGORIES,
-  GOFA_DESTINATIONS,
+  MAPPED_DESTINATIONS,
   tField,
   type CategorySlug,
-  type GofaDestination,
+  type MappedDestination,
 } from '@/data/gofa-destinations'
 import {
   BUSINESS_CATEGORIES,
@@ -18,8 +18,6 @@ import {
 import {
   GOFA_TRAIL_CORRIDORS,
   buildTrailGeoJsonFeatureCollection,
-  buildTrailGpxXml,
-  type GofaTrailCorridor,
 } from '@/data/gofa-trails'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { haversineDistanceKm } from '@/lib/geo'
@@ -28,12 +26,9 @@ import type { AppLocale } from '@/i18n/routing'
 export interface MapExplorerLabels {
   filterCategory: string
   allCategories: string
-  minElevation: string
   showTrails: string
   showBusinesses: string
   selectedPlace: string
-  elevation: string
-  distanceFromSawla: string
   nearestNeighbors: string
   nearbyServicesHeading: string
   sampleServiceBadge: string
@@ -43,7 +38,6 @@ export interface MapExplorerLabels {
   openTripPlanner: string
   daysUnit: string
   openGuide: string
-  downloadGpx: string
   corridorsHeading: string
   corridorsSub: string
   flyTo: string
@@ -72,31 +66,29 @@ export function GofaMapExplorer({
   const businessMarkersRef = useRef<maplibregl.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
-  const [minElevation, setMinElevation] = useState<number>(0)
-  const [showTrails, setShowTrails] = useState<boolean>(true)
+  const [showTrails, setShowTrails] = useState(false)
+  const [trailsReady, setTrailsReady] = useState(false)
   const [showBusinesses, setShowBusinesses] = useState<boolean>(true)
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    initialSlug || GOFA_DESTINATIONS[0].slug,
+    initialSlug || MAPPED_DESTINATIONS[0].slug,
   )
 
   const filteredDestinations = useMemo(() => {
-    return GOFA_DESTINATIONS.filter((d) => {
-      if (activeCategory !== 'all' && d.category !== activeCategory) return false
-      if (d.elevationMeters < minElevation) return false
-      return true
-    })
-  }, [activeCategory, minElevation])
+    return MAPPED_DESTINATIONS.filter(
+      d => activeCategory === 'all' || d.category === activeCategory,
+    )
+  }, [activeCategory])
 
-  const selectedDestination: GofaDestination = useMemo(() => {
+  const selectedDestination: MappedDestination = useMemo(() => {
     return (
       filteredDestinations.find((d) => d.slug === selectedSlug) ||
       filteredDestinations[0] ||
-      GOFA_DESTINATIONS[0]
+      MAPPED_DESTINATIONS[0]
     )
   }, [filteredDestinations, selectedSlug])
 
   const nearbyAttractions = useMemo(() => {
-    return GOFA_DESTINATIONS.filter((d) => d.slug !== selectedDestination.slug)
+    return MAPPED_DESTINATIONS.filter((d) => d.slug !== selectedDestination.slug)
       .map((d) => ({
         destination: d,
         distanceKm: haversineDistanceKm(
@@ -138,10 +130,12 @@ export function GofaMapExplorer({
       process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
       'https://tiles.openfreemap.org/styles/liberty'
 
+    const initialArea = MAPPED_DESTINATIONS.find(area => area.slug === initialSlug)
+      ?? MAPPED_DESTINATIONS[0]
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: styleUrl,
-      center: [36.8852, 6.2994], // Sawla capital center
+      center: [initialArea.coordinates.lng, initialArea.coordinates.lat],
       zoom: 9.2,
       pitch: 32,
       attributionControl: false,
@@ -171,7 +165,7 @@ export function GofaMapExplorer({
           layout: {
             'line-join': 'round',
             'line-cap': 'round',
-            visibility: 'visible',
+            visibility: 'none',
           },
           paint: {
             'line-color': ['get', 'color'],
@@ -180,6 +174,7 @@ export function GofaMapExplorer({
           },
         })
       }
+      setTrailsReady(true)
     })
 
     mapInstanceRef.current = map
@@ -193,7 +188,7 @@ export function GofaMapExplorer({
   // Toggle trail layer visibility
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map || !map.isStyleLoaded()) return
+    if (!map || !trailsReady) return
     if (map.getLayer('gofa-trails-line')) {
       map.setLayoutProperty(
         'gofa-trails-line',
@@ -201,7 +196,7 @@ export function GofaMapExplorer({
         showTrails ? 'visible' : 'none',
       )
     }
-  }, [showTrails])
+  }, [showTrails, trailsReady])
 
   // Sync destination markers
   useEffect(() => {
@@ -226,8 +221,8 @@ export function GofaMapExplorer({
         box-shadow: 0 2px 6px rgba(15,23,42,0.35);
         cursor: pointer;
       `
-      el.title = `${tField(dest.title, locale)} (${dest.elevationMeters}m)`
-      el.setAttribute('aria-label', `${tField(dest.title, locale)} (${dest.elevationMeters}m)`)
+      el.title = tField(dest.title, locale)
+      el.setAttribute('aria-label', el.title)
       el.addEventListener('click', () => {
         setSelectedSlug(dest.slug)
         map.flyTo({
@@ -286,24 +281,13 @@ export function GofaMapExplorer({
     })
   }, [showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
 
-  const handleFlyToDestination = (dest: GofaDestination) => {
+  const handleFlyToDestination = (dest: MappedDestination) => {
     setSelectedSlug(dest.slug)
     mapInstanceRef.current?.flyTo({
       center: [dest.coordinates.lng, dest.coordinates.lat],
       zoom: 11.2,
       essential: true,
     })
-  }
-
-  const handleDownloadGpx = (trail: GofaTrailCorridor) => {
-    const xml = buildTrailGpxXml(trail)
-    const blob = new Blob([xml], { type: 'application/gpx+xml;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${trail.slug}.gpx`
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   return (
@@ -324,9 +308,9 @@ export function GofaMapExplorer({
                 : 'border border-gofa-hair bg-gofa-paper px-3.5 py-1.5 text-xs font-medium text-gofa-ink hover:border-gofa-emerald'
             }
           >
-            {labels.allCategories} ({GOFA_DESTINATIONS.length})
+            {labels.allCategories} ({MAPPED_DESTINATIONS.length})
           </button>
-          {GOFA_CATEGORIES.map((cat) => (
+          {GOFA_CATEGORIES.filter(cat => MAPPED_DESTINATIONS.some(d => d.category === cat.slug)).map((cat) => (
             <button
               key={cat.slug}
               type="button"
@@ -344,20 +328,6 @@ export function GofaMapExplorer({
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs">
-          <label className="flex items-center gap-2 font-medium text-gofa-ink">
-            <span>{labels.minElevation}:</span>
-            <select
-              value={minElevation}
-              onChange={(e) => setMinElevation(Number(e.target.value))}
-              className="border border-gofa-hair bg-gofa-paper px-2.5 py-1 font-mono text-xs"
-            >
-              <option value={0}>All (900m+)</option>
-              <option value={1500}>1,500m+ (Mid-Highland)</option>
-              <option value={2000}>2,000m+ (Cloud Escarpment)</option>
-              <option value={2350}>2,350m+ (Alpine Peak)</option>
-            </select>
-          </label>
-
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
@@ -408,13 +378,13 @@ export function GofaMapExplorer({
                     : 'border border-gofa-hair bg-gofa-mist/60 px-2.5 py-1 text-xs text-gofa-ink hover:border-gofa-emerald'
                 }
               >
-                {tField(dest.title, locale).split('&')[0]} ({dest.elevationMeters}m)
+                {tField(dest.title, locale)}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Selected Destination, PostGIS Nearby Attractions, Directory Services & Matching Itineraries Sidebar */}
+        {/* Selected Destination, Nearby Attractions, Directory Services & Matching Itineraries Sidebar */}
         <aside className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6 lg:col-span-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
@@ -427,35 +397,13 @@ export function GofaMapExplorer({
               {tField(selectedDestination.summary, locale)}
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-gofa-hair py-4 text-xs">
-              <div>
-                <span className="text-gofa-slate">{labels.elevation}</span>
-                <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-                  {selectedDestination.elevationMeters} m
-                </p>
-              </div>
-              <div>
-                <span className="text-gofa-slate">{labels.distanceFromSawla}</span>
-                <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-                  {selectedDestination.distanceFromSawlaKm} km
-                </p>
-              </div>
-              <div className="col-span-2">
-                <span className="text-gofa-slate">GPS (WGS84 / SRID 4326)</span>
-                <p className="mt-1 font-mono text-xs text-gofa-ink">
-                  {selectedDestination.coordinates.lat.toFixed(4)}°N,{' '}
-                  {selectedDestination.coordinates.lng.toFixed(4)}°E
-                </p>
-              </div>
-            </div>
-
-            {/* PostGIS / Haversine Nearest Attractions */}
+            {/* Nearby areas by straight-line separation */}
             <div className="mt-6">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-gofa-forest">
                 {labels.nearestNeighbors}
               </h3>
               <ul className="mt-3 space-y-2.5 text-xs">
-                {nearbyAttractions.map(({ destination, distanceKm }) => (
+                {nearbyAttractions.map(({ destination }) => (
                   <li
                     key={destination.slug}
                     className="flex items-center justify-between border-b border-gofa-hair/60 pb-2"
@@ -467,9 +415,6 @@ export function GofaMapExplorer({
                     >
                       {tField(destination.title, locale)}
                     </button>
-                    <span className="font-mono text-gofa-slate">
-                      {distanceKm} km
-                    </span>
                   </li>
                 ))}
               </ul>
@@ -489,7 +434,7 @@ export function GofaMapExplorer({
                 </Link>
               </div>
               <ul className="mt-3 space-y-2.5 text-xs">
-                {nearbyBusinesses.map(({ business, distanceKm }) => {
+                {nearbyBusinesses.map(({ business }) => {
                   const catMeta = BUSINESS_CATEGORIES.find(
                     (c) => c.slug === business.businessType,
                   )
@@ -508,9 +453,6 @@ export function GofaMapExplorer({
                         >
                           {tField(business.name, locale)}
                         </Link>
-                        <span className="shrink-0 font-mono text-gofa-slate">
-                          {distanceKm} km
-                        </span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gofa-slate">
                         <span>
@@ -583,7 +525,6 @@ export function GofaMapExplorer({
         </aside>
       </div>
 
-      {/* Scenic Trekking & 4x4 Corridors with GPX Export & Itinerary Links */}
       <div className="border-t border-gofa-hair pt-12">
         <h2 className="font-display text-3xl font-normal text-gofa-ink">
           {labels.corridorsHeading}
@@ -603,27 +544,12 @@ export function GofaMapExplorer({
                 className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span
-                      className="px-2.5 py-1 font-mono font-semibold text-white"
-                      style={{ backgroundColor: trail.color }}
-                    >
-                      {trail.distanceKm} km · +{trail.ascentMeters}m
-                    </span>
-                    <span className="font-mono text-gofa-slate">
-                      {trail.minElevationMeters}m → {trail.maxElevationMeters}m
-                    </span>
-                  </div>
                   <h3 className="mt-4 font-display text-xl font-normal text-gofa-ink">
                     {tField(trail.name, locale)}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-gofa-slate">
                     {tField(trail.summary, locale)}
                   </p>
-                  <p className="mt-3 text-xs font-medium text-gofa-terracotta">
-                    {tField(trail.durationLabel, locale)}
-                  </p>
-
                   {corridorItineraries.length > 0 && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gofa-hair/60 pt-3 text-xs">
                       <span className="font-semibold text-gofa-slate">
@@ -640,19 +566,6 @@ export function GofaMapExplorer({
                       ))}
                     </div>
                   )}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-gofa-hair pt-4 text-xs">
-                  <span className="font-mono text-gofa-slate">
-                    {trail.waypoints.length} GPS Waypoints
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadGpx(trail)}
-                    className="font-semibold text-gofa-forest underline-offset-4 hover:underline"
-                  >
-                    ↓ {labels.downloadGpx} (.gpx)
-                  </button>
                 </div>
               </div>
             )

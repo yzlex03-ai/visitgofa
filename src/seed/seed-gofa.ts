@@ -66,13 +66,8 @@ async function runSeed() {
           woreda: dest.woreda.en,
           tagline: dest.tagline.en,
           summary: dest.summary.en,
-          elevationMeters: dest.elevationMeters,
-          distanceFromSawlaKm: dest.distanceFromSawlaKm,
-          latitude: dest.coordinates.lat,
-          longitude: dest.coordinates.lng,
-          bestSeason: dest.bestSeason.en,
-          travelTime: dest.travelTime.en,
-          difficulty: dest.difficulty.en,
+          latitude: dest.coordinates?.lat,
+          longitude: dest.coordinates?.lng,
           highlights: dest.highlights.map((h) => ({ text: h.en })),
           activities: dest.activities.map((a) => ({ name: a.en })),
           practicalTips: dest.practicalTips.map((t) => ({ tip: t.en })),
@@ -90,9 +85,6 @@ async function runSeed() {
           woreda: dest.woreda.am,
           tagline: dest.tagline.am,
           summary: dest.summary.am,
-          bestSeason: dest.bestSeason.am,
-          travelTime: dest.travelTime.am,
-          difficulty: dest.difficulty.am,
           highlights: dest.highlights.map((h) => ({ text: h.am })),
           activities: dest.activities.map((a) => ({ name: a.am })),
           practicalTips: dest.practicalTips.map((t) => ({ tip: t.am })),
@@ -100,7 +92,7 @@ async function runSeed() {
       })
 
       destinationIdBySlug[dest.slug] = created.id
-      console.log(`  ✓ Seeded destination: ${dest.title.en} (${dest.elevationMeters}m)`)
+      console.log(`  ✓ Seeded destination: ${dest.title.en}`)
     } else {
       destinationIdBySlug[dest.slug] = existing.docs[0].id
     }
@@ -305,28 +297,18 @@ async function runSeed() {
           summary: it.summary.en,
           startHub: it.startHub.en,
           endHub: it.endHub.en,
-          totalEstimatedDistanceKm: it.totalEstimatedDistanceKm,
-          elevationRangeLabel: it.elevationRangeLabel.en,
           destinations: destIds as any,
           relatedBusinesses: bizIds as any,
           routeGeometry: {
             linkedTrailCorridorSlugs: it.linkedTrailCorridorSlugs.map((c) => ({
               corridorSlug: c,
             })),
-            geoJsonLineString: {
-              type: 'LineString',
-              coordinates: it.routeCoordinates,
-            },
           },
           dailyStages: it.dailyStages.map((st) => ({
             dayNumber: st.dayNumber,
-            stageDistanceKm: st.stageDistanceKm,
-            distanceProvenance: st.distanceProvenance,
-            targetElevationMeters: st.targetElevationMeters,
+            distanceProvenance: 'planning_estimate' as const,
             stageTitle: st.stageTitle.en,
             overnightBase: st.overnightBase.en,
-            estimatedTravelDuration: st.estimatedTravelDuration.en,
-            transportNotes: st.transportNotes.en,
             roadAndTrailConditionNote: st.roadAndTrailConditionNote.en,
             accommodationRecommendation: st.accommodationRecommendation.en,
             activities: st.activities.map((a) => ({ activity: a.en })),
@@ -363,16 +345,11 @@ async function runSeed() {
           summary: it.summary.am,
           startHub: it.startHub.am,
           endHub: it.endHub.am,
-          elevationRangeLabel: it.elevationRangeLabel.am,
           dailyStages: it.dailyStages.map((st) => ({
             dayNumber: st.dayNumber,
-            stageDistanceKm: st.stageDistanceKm,
-            distanceProvenance: st.distanceProvenance,
-            targetElevationMeters: st.targetElevationMeters,
+            distanceProvenance: 'planning_estimate' as const,
             stageTitle: st.stageTitle.am,
             overnightBase: st.overnightBase.am,
-            estimatedTravelDuration: st.estimatedTravelDuration.am,
-            transportNotes: st.transportNotes.am,
             roadAndTrailConditionNote: st.roadAndTrailConditionNote.am,
             accommodationRecommendation: st.accommodationRecommendation.am,
             activities: st.activities.map((a) => ({ activity: a.am })),
@@ -467,55 +444,58 @@ async function runSeed() {
   const sampleBookingRef = 'VG-GUIDE-SAMPLE-001'
   const existingSampleBooking = await payload.find({
     collection: 'guide-booking-requests',
-    where: { requestReference: { equals: sampleBookingRef } },
+    where: { referenceCode: { equals: sampleBookingRef } },
     limit: 1,
   })
 
   if (existingSampleBooking.docs.length === 0) {
-    await payload.create({
-      collection: 'guide-booking-requests',
-      data: {
-        requestReference: sampleBookingRef,
-        bookingStatus: 'unconfirmed_request',
-        isConfirmedBooking: false,
-        guideType: 'both_guide_and_scout',
-        targetCorridorOrPark: 'maze-national-park',
-        preferredStartDate: '2026-12-15',
-        durationDays: 3,
-        groupSize: 4,
-        preferredLanguages: ['en', 'am', 'gof'],
-        visitorName: 'Sample Trekking Group (Test Record — Not a Live Booking)',
-        visitorEmail: 'sample-trekker@visitgofa-test.example',
-        visitorPhoneOrMessaging: 'Test Account — No Live Phone Number',
-        itineraryNotes:
-          '[SAMPLE TEST RECORD] Requesting accredited Maze National Park wildlife scout and Gofigna/Amharic/English interpreter for 3-day Swayne Hartebeest observation & Makala Hot Springs circuit.',
-        submittedLocale: 'en',
-        disclaimerAcknowledged: true,
-      },
-    })
-
-    await payload.create({
-      collection: 'audit-logs',
-      data: buildEditorialAuditEntry({
-        actionType: 'seed_sync',
-        targetCollection: 'guide-booking-requests',
-        targetDocumentSlug: sampleBookingRef,
-        actorRole: 'system_seed',
-        previousStatus: 'none',
-        newStatus: 'unconfirmed_request',
-        summary:
-          'Seeded clearly labeled sample unconfirmed guide & wildlife scout booking request (VG-GUIDE-SAMPLE-001)',
-        metadata: {
-          isConfirmedBooking: false,
-          recordType: 'sample_test_record',
-          targetCorridorOrPark: 'maze-national-park',
+    const transactionID = await payload.db.beginTransaction()
+    if (transactionID == null) throw new Error('Cannot seed a request without its audit')
+    const req = { transactionID }
+    const targetRouteOrDestinationSlug = 'maze-valley-wildlife-corridor-zala'
+    try {
+      await payload.create({
+        req,
+        collection: 'guide-booking-requests',
+        data: {
+          referenceCode: sampleBookingRef,
+          bookingStatus: 'unconfirmed_request',
+          integrationDecisionNote: 'local_demo_only_no_external_handoff',
+          serviceType: 'maze_wildlife_scout',
+          targetRouteOrDestinationSlug,
+          targetStartDate: 'Sample only',
+          durationDays: 3,
+          partySize: 4,
+          requestedLanguages: ['english', 'amharic', 'gofatho'],
+          visitorName: 'Sample group',
+          visitorEmail: 'sample-trekker@example.invalid',
+          specialRequirements: 'Sample request for information on visiting Maze National Park.',
+          preferredLocale: 'en',
         },
-      }),
-    })
+      })
+      await payload.create({
+        req,
+        collection: 'audit-logs',
+        data: buildEditorialAuditEntry({
+          actionType: 'seed_sync',
+          targetCollection: 'guide-booking-requests',
+          targetDocumentSlug: sampleBookingRef,
+          actorRole: 'system_seed',
+          previousStatus: 'none',
+          newStatus: 'unconfirmed_request',
+          summary: `Seeded unconfirmed sample guide request ${sampleBookingRef}`,
+          metadata: { recordType: 'sample_test_record', targetRouteOrDestinationSlug },
+        }),
+      })
+      await payload.db.commitTransaction(transactionID)
+    } catch (error) {
+      await payload.db.rollbackTransaction(transactionID).catch(() => {})
+      throw error
+    }
     console.log(`  ✓ Seeded sample unconfirmed guide booking request: ${sampleBookingRef}`)
   }
 
-  // 9. Verify 86-Chunk Bilingual Grounded RAG Knowledge Corpus & Log Seed Audit Summary
+  // 9. Check the bilingual content index.
   const ragChunks = buildGofaKnowledgeCorpus()
   console.log(
     `  ✓ Verified grounded RAG corpus: ${ragChunks.length} localized chunks across ${ragChunks.length / 2} Gofa Zone entities`,

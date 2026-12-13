@@ -106,20 +106,14 @@ export function buildDestinationJsonLd(dest: GofaDestination, locale: AppLocale)
     name: tField(dest.title, locale),
     description: tField(dest.summary, locale),
     url: `${BASE_URL}/${locale}/destinations/${dest.slug}`,
-    touristType: [dest.category, 'Cultural Tourism', 'Eco-Tourism', 'Highland Trekking'],
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: dest.coordinates.lat,
-      longitude: dest.coordinates.lng,
-      elevation: `${dest.elevationMeters}m`,
-    },
+    touristType: [dest.category],
+    subjectOf: dest.sources.map(source => source.url),
     address: {
       '@type': 'PostalAddress',
       addressLocality: tField(dest.woreda, locale),
       addressRegion: 'Gofa Zone, South Ethiopia Regional State',
       addressCountry: 'ET',
     },
-    isAccessibleForFree: true,
   }
 }
 
@@ -281,7 +275,7 @@ export function buildItineraryJsonLd(
         '@type': 'ListItem',
         position: stage.dayNumber,
         name: tField(stage.stageTitle, locale),
-        description: `${tField(stage.overnightBase, locale)} · ${stage.stageDistanceKm} km (${stage.distanceProvenance}) · ${stage.targetElevationMeters}m`,
+        description: tField(stage.overnightBase, locale),
       })),
     },
     additionalProperty: [
@@ -289,11 +283,6 @@ export function buildItineraryJsonLd(
         '@type': 'PropertyValue',
         name: 'durationDays',
         value: itinerary.durationDays,
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'totalEstimatedDistanceKm',
-        value: itinerary.totalEstimatedDistanceKm,
       },
       {
         '@type': 'PropertyValue',

@@ -28,9 +28,6 @@ export async function DestinationCard({
             <span className="bg-black/45 px-2.5 py-1 backdrop-blur-sm">
               {category ? tField(category.title, locale) : destination.category}
             </span>
-            <span className="bg-black/45 px-2.5 py-1 font-mono backdrop-blur-sm">
-              {destination.elevationMeters}m
-            </span>
           </div>
           <div>
             <p className="text-xs font-medium text-white/85">
@@ -54,11 +51,6 @@ export async function DestinationCard({
 
       <div className="border-t border-gofa-hair px-6 py-4">
         <div className="flex items-center justify-between text-xs text-gofa-slate">
-          <span>
-            {destination.distanceFromSawlaKm === 0
-              ? tDest('atSawla')
-              : `${destination.distanceFromSawlaKm} km · Sawla`}
-          </span>
           <Link
             href={`/${locale}/destinations/${destination.slug}`}
             className="font-semibold text-gofa-forest underline-offset-4 group-hover:underline"

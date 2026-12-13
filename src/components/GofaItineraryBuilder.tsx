@@ -21,6 +21,7 @@ import {
 } from '@/data/gofa-businesses'
 import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
 import { ItineraryPrintAndShareBar } from './ItineraryPrintAndShareBar'
+import { activityOptions, tripPath, type TripPlan } from '@/lib/trip-plan'
 import type { AppLocale } from '@/i18n/routing'
 
 export interface ItineraryBuilderLabels {
@@ -56,15 +57,10 @@ export interface ItineraryBuilderLabels {
   dailyScheduleHeading: string
   dayLabel: string
   overnightBaseLabel: string
-  targetElevationLabel: string
-  stageDistanceLabel: string
-  provenanceMeasuredBadge: string
-  provenanceEstimateBadge: string
   roadAdvisoryLabel: string
   lodgingSuggestionLabel: string
   linkedCorridorsHeading: string
   openOnMap: string
-  downloadGpx: string
   viewFullItineraryPage: string
   connectedBusinessesHeading: string
   sampleBusinessBadge: string
@@ -76,15 +72,13 @@ export interface ItineraryBuilderLabels {
 export function GofaItineraryBuilder({
   locale,
   labels,
-  initialDurationCategory = 'four_day',
+  initialPlan,
 }: {
   locale: AppLocale
   labels: ItineraryBuilderLabels
-  initialDurationCategory?: ItineraryDurationCategory
+  initialPlan: TripPlan
 }) {
-  const [activeMode, setActiveMode] = useState<ItineraryDurationCategory>(
-    initialDurationCategory,
-  )
+  const [activeMode, setActiveMode] = useState(initialPlan.mode)
 
   const selectedCurated: GofaCuratedItinerary = useMemo(() => {
     if (activeMode === 'custom') {
@@ -97,30 +91,13 @@ export function GofaItineraryBuilder({
     )
   }, [activeMode])
 
-  // Editable Trip & Budget Estimator Controls
-  const [customDays, setCustomDays] = useState<number>(
-    selectedCurated.durationDays,
-  )
-  const [partySize, setPartySize] = useState<number>(2)
-  const [comfortTier, setComfortTier] = useState<
-    'budget' | 'midrange' | 'premium'
-  >('midrange')
-  const [transportMode, setTransportMode] = useState<ItineraryTransportMode>(
-    selectedCurated.primaryTransportMode,
-  )
-  const [includeLocalGuide, setIncludeLocalGuide] = useState<boolean>(true)
-
-  // Custom route builder destination & activity selection
-  const [customDestSlugs, setCustomDestSlugs] = useState<string[]>([
-    'sawla-highland-skyline-and-market',
-    'bulki-and-gezei-gofa-cloud-ridges',
-    'oyda-cultural-villages-and-terraces',
-  ])
-  const [selectedActivityKeys, setSelectedActivityKeys] = useState<string[]>([
-    'highland_trekking',
-    'dunguze_weaving',
-    'buna_coffee',
-  ])
+  const [customDays, setCustomDays] = useState(initialPlan.days)
+  const [partySize, setPartySize] = useState(initialPlan.party)
+  const [comfortTier, setComfortTier] = useState(initialPlan.tier)
+  const [transportMode, setTransportMode] = useState(initialPlan.transport)
+  const [includeLocalGuide, setIncludeLocalGuide] = useState(initialPlan.guide)
+  const [customDestSlugs, setCustomDestSlugs] = useState(initialPlan.stops)
+  const [selectedActivityKeys, setSelectedActivityKeys] = useState(initialPlan.activities)
 
   const handleSelectMode = (mode: ItineraryDurationCategory) => {
     setActiveMode(mode)
@@ -187,29 +164,9 @@ export function GofaItineraryBuilder({
         selectedCurated.linkedTrailCorridorSlugs.includes(c.slug),
       )
     }
-    return GOFA_TRAIL_CORRIDORS.filter((c) => {
-      if (
-        customDestSlugs.includes('bulki-and-gezei-gofa-cloud-ridges') &&
-        c.slug === 'sawla-to-bulki-cloud-ridge-corridor'
-      )
-        return true
-      if (
-        customDestSlugs.includes('oyda-cultural-villages-and-terraces') &&
-        c.slug === 'bulki-to-oyda-cultural-terrace-circuit'
-      )
-        return true
-      if (
-        customDestSlugs.includes('maze-valley-wildlife-corridor-zala') &&
-        c.slug === 'sawla-to-maze-savanna-wildlife-corridor'
-      )
-        return true
-      if (
-        customDestSlugs.includes('melo-koza-omo-gorge-escarpment') &&
-        c.slug === 'sawla-to-melo-koza-omo-gorge-expedition'
-      )
-        return true
-      return false
-    })
+    return GOFA_TRAIL_CORRIDORS.filter(corridor =>
+      corridor.areas.every(slug => customDestSlugs.includes(slug)),
+    )
   }, [activeMode, customDestSlugs, selectedCurated])
 
   const activeBusinesses = useMemo(() => {
@@ -239,12 +196,6 @@ export function GofaItineraryBuilder({
         },
         overnightBase: dest.woreda,
         destinationSlugs: [dest.slug],
-        stageDistanceKm:
-          dest.distanceFromSawlaKm > 0 ? dest.distanceFromSawlaKm : 12,
-        distanceProvenance: 'planning_estimate' as const,
-        targetElevationMeters: dest.elevationMeters,
-        estimatedTravelDuration: dest.travelTime,
-        transportNotes: dest.difficulty,
         roadAndTrailConditionNote:
           dest.practicalTips[0] || {
             en: 'Check local road and trail conditions in Sawla before departure.',
@@ -260,43 +211,16 @@ export function GofaItineraryBuilder({
     })
   }, [activeMode, selectedCurated, effectiveDays, activeDestinations])
 
-  const customActivityOptions = [
-    {
-      key: 'highland_trekking',
-      label: {
-        en: 'Highland Cloud-Forest & Bamboo Ridge Trekking',
-        am: 'የደጋ ጭጋጋማ ደን እና የቀርከሃ ተራራ የእግር ጉዞ',
-      },
-    },
-    {
-      key: 'dunguze_weaving',
-      label: {
-        en: 'Dunguze Handwoven Textile & Artisan Market Visits',
-        am: 'የዱንጉዜ ባህላዊ ሽመና እና የዕደ-ጥበብ ገበያ ጉብኝት',
-      },
-    },
-    {
-      key: 'buna_coffee',
-      label: {
-        en: 'Shade-Grown Forest Coffee, White Honey & Korarima Tasting',
-        am: 'የደን ቡና፣ የደጋ ነጭ ማር እና የኮረሪማ ቅምሻ',
-      },
-    },
-    {
-      key: 'kawo_heritage',
-      label: {
-        en: 'Kawo Royal Hilltop & Oral Heritage Walks',
-        am: 'የካዎ ነገሥታት ታሪካዊ ተራራ እና የቅርስ ጉብኝት',
-      },
-    },
-    {
-      key: 'maze_wildlife',
-      label: {
-        en: 'Maze Savanna Wildlife & Swayne’s Hartebeest Tracking',
-        am: 'የማዜ ሳቫና የዱር እንስሳት እና የስዌይን ቆርኬ ጉብኝት',
-      },
-    },
-  ]
+  const sharePath = tripPath(locale, {
+    mode: activeMode,
+    days: effectiveDays,
+    party: partySize,
+    tier: comfortTier,
+    transport: transportMode,
+    guide: includeLocalGuide,
+    stops: customDestSlugs,
+    activities: selectedActivityKeys,
+  })
 
   return (
     <div className="space-y-12">
@@ -344,11 +268,8 @@ export function GofaItineraryBuilder({
           </div>
 
           <ItineraryPrintAndShareBar
-            sharePath={
-              activeMode === 'custom'
-                ? `/${locale}/plan`
-                : `/${locale}/plan/${selectedCurated.slug}`
-            }
+            key={sharePath}
+            sharePath={sharePath}
             shareTitle={
               activeMode === 'custom'
                 ? labels.customBuilderHeading
@@ -396,7 +317,7 @@ export function GofaItineraryBuilder({
                       }
                     >
                       {selected ? '✓ ' : '+ '}
-                      {tField(dest.title, locale)} ({dest.elevationMeters}m)
+                      {tField(dest.title, locale)}
                     </button>
                   )
                 })}
@@ -408,7 +329,7 @@ export function GofaItineraryBuilder({
                 {labels.selectActivitiesLabel} ({selectedActivityKeys.length})
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
-                {customActivityOptions.map((act) => {
+                {activityOptions.map((act) => {
                   const selected = selectedActivityKeys.includes(act.key)
                   return (
                     <button
@@ -442,11 +363,6 @@ export function GofaItineraryBuilder({
               <span className="bg-gofa-forest px-3 py-1 font-semibold text-white">
                 {effectiveDays} {labels.durationDaysLabel}
               </span>
-              <span className="font-mono text-gofa-slate">
-                {activeMode === 'custom'
-                  ? `${customDailyStages.reduce((acc, s) => acc + s.stageDistanceKm, 0)} km`
-                  : `${selectedCurated.totalEstimatedDistanceKm} km · ${tField(selectedCurated.elevationRangeLabel, locale)}`}
-              </span>
             </div>
 
             <h2 className="mt-4 font-display text-3xl font-normal text-gofa-ink">
@@ -468,6 +384,26 @@ export function GofaItineraryBuilder({
                 : tField(selectedCurated.summary, locale)}
             </p>
 
+            {activeMode === 'custom' && (
+              <ol className="mt-4 list-inside list-decimal space-y-1 text-sm text-gofa-ink">
+                {activeDestinations.map(dest => (
+                  <li key={dest.slug}>
+                    <Link className="underline underline-offset-4" href={`/${locale}/destinations/${dest.slug}`}>
+                      {tField(dest.title, locale)}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {activeMode === 'custom' && selectedActivityKeys.length > 0 && (
+              <p className="mt-3 text-sm text-gofa-ink">
+                <strong>{labels.selectActivitiesLabel}</strong>{' '}
+                {activityOptions
+                  .filter(option => selectedActivityKeys.includes(option.key))
+                  .map(option => tField(option.label, locale))
+                  .join(locale === 'am' ? '፣ ' : ', ')}
+              </p>
+            )}
             {activeMode !== 'custom' && (
               <div className="no-print mt-5 flex flex-wrap items-center gap-3 border-t border-gofa-hair pt-4 text-xs">
                 <Link
@@ -486,7 +422,6 @@ export function GofaItineraryBuilder({
             )}
           </div>
 
-          {/* Integrated Map Corridors & GPX Downloads (reuses existing map/GPX architecture) */}
           {activeCorridors.length > 0 && (
             <div className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/60 p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -503,45 +438,14 @@ export function GofaItineraryBuilder({
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {activeCorridors.map((corridor) => (
-                  <div
-                    key={corridor.slug}
-                    className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-4 text-xs"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className="px-2 py-0.5 font-mono font-semibold text-white"
-                          style={{ backgroundColor: corridor.color }}
-                        >
-                          {corridor.distanceKm} km · +{corridor.ascentMeters}m
-                        </span>
-                        <span className="bg-emerald-900/15 px-2 py-0.5 font-medium text-emerald-900">
-                          {labels.provenanceMeasuredBadge}
-                        </span>
-                      </div>
-                      <p className="mt-2 font-semibold text-gofa-ink">
-                        {tField(corridor.name, locale)}
-                      </p>
-                      <p className="mt-1 text-gofa-slate">
-                        {tField(corridor.durationLabel, locale)}
-                      </p>
-                    </div>
-                    <div className="no-print mt-3 border-t border-gofa-hair/60 pt-2.5">
-                      <a
-                        href={`/api/trails/${corridor.slug}/gpx`}
-                        download={`${corridor.slug}.gpx`}
-                        className="font-semibold text-gofa-forest hover:underline"
-                      >
-                        ↓ {labels.downloadGpx} (.gpx)
-                      </a>
-                    </div>
-                  </div>
+                  <p key={corridor.slug} className="border border-gofa-hair bg-gofa-paper p-4 text-xs font-semibold">
+                    {tField(corridor.name, locale)}
+                  </p>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Day-by-Day Schedule Cards with Provenance Badges */}
           <div className="space-y-5">
             <h3 className="font-display text-2xl font-normal text-gofa-ink">
               {labels.dailyScheduleHeading}
@@ -556,23 +460,6 @@ export function GofaItineraryBuilder({
                   <span className="bg-gofa-forest px-2.5 py-1 font-mono font-semibold text-white">
                     {labels.dayLabel} {stage.dayNumber}
                   </span>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-gofa-ink">
-                      {stage.stageDistanceKm} km · {stage.targetElevationMeters}m
-                    </span>
-                    <span
-                      className={
-                        stage.distanceProvenance === 'corridor_measured'
-                          ? 'bg-emerald-900/15 px-2.5 py-0.5 font-semibold text-emerald-900'
-                          : 'bg-amber-900/15 px-2.5 py-0.5 font-semibold text-amber-950'
-                      }
-                    >
-                      {stage.distanceProvenance === 'corridor_measured'
-                        ? labels.provenanceMeasuredBadge
-                        : labels.provenanceEstimateBadge}
-                    </span>
-                  </div>
                 </div>
 
                 <h4 className="mt-3 font-display text-xl font-normal text-gofa-ink">
@@ -652,12 +539,13 @@ export function GofaItineraryBuilder({
                   <input
                     id="budget-duration-days"
                     type="number"
+                    onFocus={event => event.currentTarget.select()}
                     min={1}
                     max={21}
                     value={effectiveDays}
                     onChange={(e) => {
                       setActiveMode('custom')
-                      setCustomDays(Number(e.target.value))
+                      setCustomDays(Math.min(21, Math.max(1, Math.trunc(Number(e.target.value)))))
                     }}
                     className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
                   />
@@ -673,10 +561,11 @@ export function GofaItineraryBuilder({
                   <input
                     id="budget-party-size"
                     type="number"
+                    onFocus={event => event.currentTarget.select()}
                     min={1}
                     max={30}
                     value={partySize}
-                    onChange={(e) => setPartySize(Number(e.target.value))}
+                    onChange={(e) => setPartySize(Math.min(30, Math.max(1, Math.trunc(Number(e.target.value)))))}
                     className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
                   />
                 </div>

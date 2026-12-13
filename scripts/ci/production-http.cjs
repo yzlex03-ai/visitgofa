@@ -4,6 +4,7 @@ const { setTimeout: delay } = require('node:timers/promises')
 const { Client } = require('pg')
 const { chromium } = require('playwright-core')
 const checkMap = require('./map.cjs')
+const { checkVisitorTools, checkPublicRoutes, checkVisitorSeed } = require('./visitor-tools.cjs')
 
 const origin = 'http://127.0.0.1:3100'
 const slug = 'sample-sawla-gateway-hotel'
@@ -159,6 +160,7 @@ async function exercise(browser) {
     ALTER TABLE guide_booking_requests ADD CONSTRAINT ci_guide CHECK (visitor_email NOT LIKE 'reject-%');
     ALTER TABLE audit_logs ADD CONSTRAINT ci_audit CHECK (metadata->>'partySize' IS DISTINCT FROM '29');
   `)
+  await checkPublicRoutes(origin)
   const forms = []
   const unexpected = []
   for (const locale of ['en', 'am']) {
@@ -182,6 +184,7 @@ async function exercise(browser) {
     assert.ok(await page.getByRole('navigation', { name: 'Mobile Navigation' }).isVisible())
     await checkMap(page, new URL('/' + locale + '/map', origin), labels.Map)
     await page.close()
+    await checkVisitorTools(context, origin, locale, labels)
     for (const guide of [false, true]) {
       const submit = await openForm(context, locale, labels, guide)
       forms.push(submit)
@@ -234,6 +237,7 @@ async function run() {
     server.kill()
     await browser?.close()
   }
+  await checkVisitorSeed(query)
 }
 
 run().catch(error => {

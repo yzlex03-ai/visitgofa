@@ -19,6 +19,8 @@ export function ItineraryPrintAndShareBar({
 }) {
   const [copied, setCopied] = useState(false)
 
+  const [manualLink, setManualLink] = useState<string>()
+
   const handlePrint = () => {
     if (typeof window !== 'undefined') {
       window.print()
@@ -39,18 +41,17 @@ export function ItineraryPrintAndShareBar({
         })
         return
       }
-    } catch {
-      // Fall back to clipboard copy if user cancels or Web Share fails
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
     }
 
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(targetUrl)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 3000)
-      }
+      await navigator.clipboard.writeText(targetUrl)
+      setManualLink(undefined)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 3000)
     } catch {
-      setCopied(false)
+      setManualLink(targetUrl)
     }
   }
 
@@ -72,6 +73,16 @@ export function ItineraryPrintAndShareBar({
         {copied ? `✓ ${labels.copiedNotice}` : `🔗 ${labels.shareBtn}`}
       </button>
 
+      {manualLink && (
+        <input
+          readOnly
+          type="url"
+          aria-label={labels.shareBtn}
+          value={manualLink}
+          onFocus={event => event.currentTarget.select()}
+          className="w-full min-w-0 border border-gofa-hair p-2 text-sm text-gofa-ink"
+        />
+      )}
       <span className="sr-only" aria-live="polite">
         {copied ? labels.copiedNotice : ''}
       </span>

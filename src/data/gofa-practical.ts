@@ -62,16 +62,16 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
     },
     keyTakeaways: [
       {
-        en: 'Nearest commercial air gateway: Arba Minch Airport (AMH), approximately 148 km (planning estimate: 3.5–4.5 hours overland) via the Rift Valley–Gofa approach.',
-        am: 'ቅርቡ የአየር መግቢያ፦ የአርባ ምንጭ አውሮፕላን ማረፊያ (AMH)፣ ወደ 148 ኪ.ሜ (የእቅድ ግምት፦ ከ3.5–4.5 ሰዓት የመኪና ጉዞ)።',
+        en: 'If flying to Arba Minch, confirm onward transport to Sawla before booking.',
+        am: 'ወደ አርባ ምንጭ የበረራ ትኬት ከመቁረጥዎ በፊት ወደ ሳውላ የሚወስድዎትን መጓጓዣ ያረጋግጡ።',
       },
       {
-        en: 'Northern overland trunk route: Wolaita Sodo to Sawla (approximately 138 km, planning estimate: 3–4 hours).',
-        am: 'የሰሜን የየብስ መስመር፦ ከወላይታ ሶዶ ወደ ሳውላ (ወደ 138 ኪ.ሜ፣ የእቅድ ግምት፦ ከ3–4 ሰዓት)።',
+        en: 'From Wolaita Sodo, ask at the bus station about departures to Sawla and any changes to the route.',
+        am: 'ከወላይታ ሶዶ ወደ ሳውላ ስለሚነሱ መኪኖችና የመንገድ ለውጦች መናኸሪያው ላይ ይጠይቁ።',
       },
       {
-        en: 'Highland ascents above 2,000m (Bulki/Gezei Gofa, Oyda, and Melo Koza) require a high-clearance 4x4 vehicle, especially after afternoon showers.',
-        am: 'ከ2,000 ሜትር በላይ ወደሚገኙት የቡልቂ (ገዜ ጎፋ)፣ ኦይዳ እና መሎ ኮዛ ተራሮች ለመውጣት በተለይ በዝናብ ወቅት የ4x4 ተሽከርካሪ ያስፈልጋል።',
+        en: 'Ask a local driver what vehicle is suitable for the current road conditions.',
+        am: 'ለወቅቱ የመንገድ ሁኔታ የሚስማማውን ተሽከርካሪ የአካባቢውን አሽከርካሪ ይጠይቁ።',
       },
     ],
     detailedSections: [
@@ -112,21 +112,21 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
     featured: true,
     readTimeMinutes: 4,
     title: {
-      en: 'Altitude, Microclimates & Wildlife Scout Protocols (900m Savanna to 2,850m Highlands)',
-      am: 'የከፍታ ልዩነት፣ የአየር ንብረት እና የፓርክ ስካውት ደንቦች (ከ900 ሜትር ሳቫና እስከ 2,850 ሜትር ደጋ)',
+      en: 'Highland walks and visits to Maze',
+      am: 'የደጋ የእግር ጉዞና የማዜ ጉብኝት',
     },
     summary: {
-      en: 'Gofa Zone spans nearly 2,000 vertical meters between the warm Maze National Park savanna (900m–1,200m) and the cool afro-montane cloud ridges of Gezei Gofa and Melo Koza (2,400m–2,850m).',
-      am: 'የጎፋ ዞን ከሞቃታማው የማዜ ብሔራዊ ፓርክ ሸለቆ (900–1,200 ሜትር) እስከ ቀዝቃዛው የገዜ ጎፋ እና መሎ ኮዛ ደጋማ ተራሮች (2,400–2,850 ሜትር) ድረስ ሰፊ የአየር ንብረት ልዩነት አለው።',
+      en: 'Ask about local conditions before walking in the hills or visiting Maze National Park.',
+      am: 'በተራራማ አካባቢ ከመጓዝዎ ወይም ማዜ ብሔራዊ ፓርክን ከመጎብኘትዎ በፊት ወቅታዊ ሁኔታውን ይጠይቁ።',
     },
     keyTakeaways: [
       {
-        en: 'Acclimatize in Sawla (1,520m) on Day 1 before ascending above 2,500m in Bulki (Gezei Gofa) or Melo Koza.',
-        am: 'ከ2,500 ሜትር በላይ ወደሚገኙት የቡልቂ እና የመሎ ኮዛ ተራሮች ከመውጣትዎ በፊት በመጀመሪያው ቀን በሳውላ (1,520 ሜትር) ሰውነትዎን ያለማምዱ።',
+        en: 'Ask your guide to describe the terrain before agreeing on a walk.',
+        am: 'የእግር ጉዞ ከመወሰንዎ በፊት አስጎብኚዎ ስለ መሬቱ አቀማመጥ እንዲያብራሩልዎ ይጠይቁ።',
       },
       {
-        en: 'Nighttime temperatures in Bulki and Oyda can drop to 8°C–11°C during the dry Bega season (October–February), while Maze Valley daytime temperatures exceed 30°C.',
-        am: 'በቡልቂ እና ኦይዳ በበጋ ወቅት የሌሊት ቅዝቃዜ ከ8°C–11°C ሊወርድ ሲችል፣ በማዜ ሸለቆ ደግሞ የቀን ሙቀት ከ30°C በላይ ይደርሳል።',
+        en: 'Check the day and night forecast for each stop.',
+        am: 'ለእያንዳንዱ መዳረሻ የቀንና የሌሊት የአየር ሁኔታ ትንበያን ይመልከቱ።',
       },
       {
         en: 'Always register with official park rangers and hire an accredited wildlife scout before entering Maze National Park Swayne’s Hartebeest habitats.',
@@ -136,12 +136,12 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
     detailedSections: [
       {
         heading: {
-          en: 'Pacing Highland Treks Above 2,400 Meters',
-          am: 'ከ2,400 ሜትር በላይ በሚደረጉ የእግር ጉዞዎች ጥንቃቄ',
+          en: 'Planning a highland walk',
+          am: 'የደጋ የእግር ጉዞ ዕቅድ',
         },
         body: {
-          en: 'When trekking the Sawla–Royal Hilltop–Bulki Cloud Ridge corridor (+1,080m vertical gain), carry at least 2.5 liters of treated water per person, wear broken-in trail boots with mud traction, and begin ascents at dawn before midday cloud cover builds.',
-          am: 'ከሳውላ ወደ ነገሥታት ተራራ እና ቡልቂ በሚደረገው የእግር ጉዞ (+1,080 ሜትር ከፍታ) ለእያንዳንዱ ተጓዥ ቢያንስ 2.5 ሊትር ውሃ መያዝ፣ ለጭቃ የሚሆን የጉዞ ጫማ ማድረግ እና በማለዳ መነሳት ያስፈልጋል።',
+          en: 'Discuss the route, water, breaks and how to return with a local guide.',
+          am: 'ስለ መንገዱ፣ ስለ ውኃ፣ ስለ እረፍትና ስለ መመለሻው ከአስጎብኚዎ ጋር ይነጋገሩ።',
         },
       },
       {
@@ -150,14 +150,14 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
           am: 'በማዜ ሸለቆ የፀሐይ እና የነፍሳት መከላከያ',
         },
         body: {
-          en: 'In the lower Maze River basin (950m) and Zala savanna borderlands, wear light long-sleeved neutral clothing, wide-brimmed sun hats, and DEET/picaridin insect repellent at dusk and dawn.',
-          am: 'በማዜ ወንዝ ሸለቆ (950 ሜትር) እና በዛላ ቆላማ አካባቢዎች ቀላል እጅጌ ረጅም ልብስ፣ የፀሐይ ባርኔጣ እና የትንኝ መከላከያ ይጠቀሙ።',
+          en: 'Ask park staff how to prepare for the day and what to bring.',
+          am: 'ለዕለቱ እንዴት እንደሚዘጋጁና ምን እንደሚይዙ የፓርኩን ሠራተኞች ይጠይቁ።',
         },
       },
     ],
     safetyOrEtiquetteCallout: {
-      en: 'Keep a minimum 50-meter observation distance from endemic Swayne’s Hartebeest herds in Maze National Park and follow your scout’s hand signals at all times.',
-      am: 'በማዜ ብሔራዊ ፓርክ ከሚገኙ ብርቅዬ የቆርኪ መንጋዎች ቢያንስ 50 ሜትር ርቀት ይጠብቁ፤ የፓርክ ስካውቱን መመሪያም ይከተሉ።',
+      en: 'Follow the guidance of park staff on where to stand and how far to stay from wildlife.',
+      am: 'ከዱር እንስሳት ምን ያህል መራቅና የት መቆም እንዳለብዎት የፓርኩን ሠራተኞች መመሪያ ይከተሉ።',
     },
     relatedDestinationSlugs: [
       'bulki-and-gezei-gofa-cloud-ridges',
@@ -230,12 +230,12 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
     featured: true,
     readTimeMinutes: 3,
     title: {
-      en: 'Cash (ETB), Banking, Telebirr & Offline GPX Navigation in Gofa Zone',
-      am: 'የጥሬ ገንዘብ (ብር)፣ የባንክ አገልግሎት፣ ቴሌብር እና የኦፍላይን GPX ካርታ አጠቃቀም',
+      en: 'Cash, Telebirr and offline planning',
+      am: 'ጥሬ ገንዘብ፣ ቴሌብርና ከኢንተርኔት ውጭ የጉዞ ዝግጅት',
     },
     summary: {
-      en: 'Prepare sufficient Ethiopian Birr (ETB) cash in Sawla before heading into highland villages or Maze National Park, and download VisitGofa GPX 1.1 tracks for offline mobile navigation.',
-      am: 'ወደ ደጋማ መንደሮች ወይም ወደ ማዜ ብሔራዊ ፓርክ ከመጓዝዎ በፊት በሳውላ ከተማ በቂ የኢትዮጵያ ብር (ETB) በጥሬ ገንዘብ ይያዙ፤ የVisitGofa GPX 1.1 መስመሮችንም ለኦፍላይን ካርታ አስቀድመው ያውርዱ።',
+      en: 'Before leaving Sawla, check how you can pay and save contact details for your hosts offline.',
+      am: 'ከሳውላ ከመውጣትዎ በፊት የክፍያ አማራጮችን ያረጋግጡ። የአስተናጋጆችዎን ስልክ ቁጥር ይመዝግቡ።',
     },
     keyTakeaways: [
       {
@@ -247,8 +247,8 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
         am: 'በኦይዳ፣ መሎ ኮዛ፣ ዛላ እና ኡባ ደብረፀሐይ የገጠር ገበያዎች ግብይት በጥሬ ገንዘብ (ብር) ስለሚከናወን የ10፣ 50፣ 100 እና 200 ብር ኖቶችን ይያዙ።',
       },
       {
-        en: 'Download GPX 1.1 corridor files from VisitGofa.com (/en/map or /am/map) onto Organic Maps, OsmAnd, or Garmin devices before leaving 4G coverage in Sawla.',
-        am: 'ከሳውላ የ4G ኔትወርክ ከመውጣትዎ በፊት ከVisitGofa.com (/am/map) የGPX 1.1 መስመሮችን ወደ ስልክዎ ያውርዱ።',
+        en: 'Arrange directions with a local guide. The lines on the VisitGofa map are illustrative and cannot be used for navigation.',
+        am: 'ከአካባቢው አስጎብኚ ጋር የጉዞ አቅጣጫዎን ያረጋግጡ። በVisitGofa ካርታ ላይ ያሉት መስመሮች ለማሳያ ብቻ ናቸው።',
       },
     ],
     detailedSections: [
@@ -282,8 +282,8 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
       am: 'ለደጋማ የደመና ደኖች እና ለቆላማው የማዜ ሳቫና የሚያስፈልጉ የጉዞ ቁሳቁሶች',
     },
     summary: {
-      en: 'Pack a modular layering system that transitions smoothly from misty 2,540m bamboo forest mornings in Bulki to sunny 950m wildlife walks in Maze National Park.',
-      am: 'ከቡልቂ 2,540 ሜትር ጭጋጋማ የቀርከሃ ደኖች ወደ 950 ሜትር ሞቃታማው የማዜ ብሔራዊ ፓርክ ለሚደረግ ጉዞ የሚስማማ ተደራራቢ አልባሳትን ያዘጋጁ።',
+      en: 'Pack layers you can add or remove as the weather changes.',
+      am: 'እንደ አየሩ ሁኔታ ደራርበው ሊለብሷቸው የሚችሉ ልብሶችን ይያዙ።',
     },
     keyTakeaways: [
       {
@@ -306,8 +306,8 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
           am: 'በጎፋ ዞን የሁለት የአየር ንብረት ዝግጅት ለምን ያስፈልጋል?',
         },
         body: {
-          en: 'A 4-day or 7-day Gofa itinerary frequently combines a morning in a 2,500-meter cloud forest with an afternoon descent into a 1,000-meter river basin. Packing lightweight merino or synthetic layers lets you adapt within minutes.',
-          am: 'የ4 ወይም የ7 ቀናት የጎፋ ጉዞ በአንድ ቀን ውስጥ ከ2,500 ሜትር ቀዝቃዛ ደጋ ወደ 1,000 ሜትር ሞቃታማ የወንዝ ሸለቆ መውረድን ሊያካትት ስለሚችል ቀላል ተደራራቢ ልብሶችን መያዝ ይመከራል።',
+          en: 'Weather may vary between the highlands and river valleys. Check the forecast for each stop.',
+          am: 'በደጋማ አካባቢዎችና በወንዝ ሸለቆዎች መካከል የአየር ሁኔታ ሊለያይ ይችላል። ለእያንዳንዱ መዳረሻ ትንበያውን ይመልከቱ።',
         },
       },
     ],
@@ -376,8 +376,8 @@ export const GOFA_PACKING_CHECKLIST: GofaPackingItem[] = [
       am: 'ውሃ የማያስገባ የዝናብ ጃኬት እና የቦርሳ መሸፈኛ',
     },
     reason: {
-      en: 'Misty showers occur year-round above 2,200m in Bulki, Oyda, and Melo Koza.',
-      am: 'ከ2,200 ሜትር በላይ በቡልቂ፣ ኦይዳ እና መሎ ኮዛ በማንኛውም ወቅት ጭጋግ እና ካፊያ ሊኖር ይችላል።',
+      en: 'For rain on highland walks.',
+      am: 'በደጋ የእግር ጉዞ ወቅት ለዝናብ።',
     },
   },
   {
@@ -402,8 +402,8 @@ export const GOFA_PACKING_CHECKLIST: GofaPackingItem[] = [
       am: 'ቁርጭምጭሚት የሚደግፍ እና ለጭቃ የሚሆን የእግር ጉዞ ጫማ',
     },
     reason: {
-      en: 'Steep red-clay and bamboo forest trails on the Sawla–Bulki (+1,080m) ascent.',
-      am: 'ከሳውላ ወደ ቡልቂ በሚወስደው የተራራ እና የቀርከሃ ደን መስመር ላይ ለመራመድ።',
+      en: 'For uneven ground on walks.',
+      am: 'ባልተስተካከለ መሬት ላይ ለመጓዝ።',
     },
   },
   {
@@ -415,8 +415,8 @@ export const GOFA_PACKING_CHECKLIST: GofaPackingItem[] = [
       am: 'ሰፊ የፀሐይ ባርኔጣ፣ የፀሐይ መነጽር እና የቆዳ መከላከያ (SPF 50+)',
     },
     reason: {
-      en: 'Open savanna wildlife walks at 900m–1,100m in Maze National Park.',
-      am: 'በማዜ ብሔራዊ ፓርክ (900–1,100 ሜትር) ለሚደረግ የቀን የዱር እንስሳት ጉብኝት።',
+      en: 'For time in the open grasslands at Maze.',
+      am: 'በማዜ ሜዳ ላይ ለሚደረግ ጉብኝት።',
     },
   },
   {
@@ -441,17 +441,17 @@ export const GOFA_PACKING_CHECKLIST: GofaPackingItem[] = [
       am: 'የርቀት መመልከቻ መነጽር (Binoculars) እና ካሜራ',
     },
     reason: {
-      en: 'Observing endemic Swayne’s Hartebeest herds from a respectful 50m+ distance.',
-      am: 'ብርቅዬውን የማዜ ቆርኪ (Swayne’s Hartebeest) ከ50 ሜትር ርቀት በግልጽ ለመመልከት።',
+      en: 'Watch wildlife from a distance as directed by park staff.',
+      am: 'የፓርኩ ሠራተኞች በሚመክሩት ርቀት ሆነው እንስሳትን ይመልከቱ።',
     },
   },
   {
-    id: 'pack-07-offline-gpx',
+    id: 'pack-07-offline-contacts',
     zone: 'all_zones',
     priority: 'essential',
     item: {
-      en: 'Smartphone with VisitGofa GPX 1.1 tracks & 10,000mAh+ power bank',
-      am: 'የVisitGofa GPX 1.1 ካርታዎች የተጫኑበት ስልክ እና ፓወር ባንክ (10,000mAh+)',
+      en: 'Phone with saved contacts and a charged power bank',
+      am: 'የአድራሻ ቁጥሮች የተመዘገቡበት ስልክና ቻርጅ ያለው ፓወር ባንክ',
     },
     reason: {
       en: 'Offline GPS navigation across remote ridge and gorge corridors.',
@@ -508,8 +508,8 @@ export const GOFA_PRACTICAL_FAQS: GofaPracticalFaq[] = [
       am: 'ለሳውላ እና ለጎፋ ዞን ቅርቡ አውሮፕላን ማረፊያ የትኛው ነው?',
     },
     answer: {
-      en: 'Arba Minch Airport (AMH) is the most popular air gateway (approximately 148 km / 3.5–4.5 hours overland to Sawla), followed by Jinka Airport (BCO) to the south (approximately 162 km / 4–5 hours overland).',
-      am: 'የአርባ ምንጭ አውሮፕላን ማረፊያ (AMH) ዋናው መግቢያ ሲሆን (ወደ ሳውላ ወደ 148 ኪ.ሜ / ከ3.5–4.5 ሰዓት የመኪና ጉዞ)፣ በደቡብ በኩል ደግሞ የጂንካ አውሮፕላን ማረፊያ (BCO) (ወደ 162 ኪ.ሜ / ከ4–5 ሰዓት ጉዞ) ይገኛል።',
+      en: 'Ask your transport provider about connections to Sawla from Arba Minch, Wolaita Sodo or Jinka. Confirm the route and timing locally.',
+      am: 'ከአርባ ምንጭ፣ ከወላይታ ሶዶ ወይም ከጂንካ ወደ ሳውላ ስለሚያደርሱ መጓጓዣዎች ይጠይቁ። መንገዱንና የመነሻ ሰዓቱን በአካባቢው ያረጋግጡ።',
     },
   },
   {
@@ -520,8 +520,8 @@ export const GOFA_PRACTICAL_FAQS: GofaPracticalFaq[] = [
       am: 'ቡልቂን፣ ኦይዳን እና መሎ ኮዛን ለመጎብኘት የ4x4 ተሽከርካሪ ያስፈልጋል?',
     },
     answer: {
-      en: 'Yes. While Sawla and the main Maze valley trunk corridor are accessible by standard vehicles in dry weather, ascending the steep unpaved mountain switchbacks to Bulki (2,540m), Oyda, and Melo Koza requires a high-clearance 4x4.',
-      am: 'አዎ። ወደ ሳውላ እና ማዜ ዋና መንገድ በበጋ ወቅት በመደበኛ መኪና መጓዝ ቢቻልም፣ ወደ ቡልቂ (2,540 ሜትር)፣ ኦይዳ እና መሎ ኮዛ ተራሮች ለመውጣት ከፍተኛ የ4x4 ተሽከርካሪ ያስፈልጋል።',
+      en: 'Vehicle needs depend on the exact destination, recent weather and current road conditions. Confirm with a local driver before arranging transport.',
+      am: 'የተሽከርካሪ ምርጫ እንደ መዳረሻው፣ እንደ ወቅቱ አየርና እንደ መንገድ ሁኔታ ይለያያል። መጓጓዣ ከመያዝዎ በፊት ከአካባቢው አሽከርካሪ ጋር ያረጋግጡ።',
     },
   },
   {

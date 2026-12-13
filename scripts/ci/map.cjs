@@ -64,6 +64,13 @@ module.exports = async function checkMap(page, url, labels) {
     }),
     page.locator('.maplibregl-ctrl-zoom-in').tap(),
   ])
+  assert.equal(await page.locator('.gofa-map-pin').count(), 5)
+  assert.equal(await page.locator('a[download],a[href*="/gpx"]').count(), 0)
+  const connections = page.getByRole('checkbox', { name: labels.showTrails })
+  assert.equal(await connections.isChecked(), false)
+  await connections.tap()
+  assert.equal(await connections.isChecked(), true)
+  await connections.tap()
   const pins = page.locator('.gofa-business-pin')
   const toggle = page.getByRole('checkbox', { name: labels.showBusinesses })
   const count = await pins.count()

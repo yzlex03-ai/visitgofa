@@ -103,6 +103,7 @@ export async function GET(request: NextRequest) {
       radiusKm: latParam && lngParam ? radiusKm : null,
     },
     postgisQueryTemplate: buildPostGisNearbyBusinessesSql(),
+    distanceBasis: 'straight_line_between_approximate_pins',
     results: sliced.map(({ business, distanceKm }) => ({
       slug: business.slug,
       businessType: business.businessType,

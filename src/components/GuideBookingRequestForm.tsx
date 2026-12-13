@@ -267,7 +267,7 @@ export function GuideBookingRequestForm({
               ))}
               {GOFA_DESTINATIONS.map((dest) => (
                 <option key={dest.slug} value={dest.slug}>
-                  {tField(dest.title, locale)} ({dest.elevationMeters}m)
+                  {tField(dest.title, locale)}
                 </option>
               ))}
             </select>

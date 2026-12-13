@@ -12,6 +12,12 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: AppLocale }
   return (
     <Link
       href={nextPath}
+      onClick={event => {
+        if (pathname === `/${currentLocale}/plan` && window.location.search) {
+          event.preventDefault()
+          window.location.assign(nextPath + window.location.search + '#planner')
+        }
+      }}
       className="inline-flex items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
       aria-label={currentLocale === 'en' ? 'Switch to Amharic' : 'Switch to English'}
     >

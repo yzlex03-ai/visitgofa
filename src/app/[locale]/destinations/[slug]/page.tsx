@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   GOFA_DESTINATIONS,
   getCategoryBySlug,
@@ -19,10 +20,12 @@ import {
   buildCanonicalAlternates,
   buildDestinationJsonLd,
 } from '@/lib/schema-org'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 export function generateStaticParams() {
-  return GOFA_DESTINATIONS.map((d) => ({ slug: d.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_DESTINATIONS.map(({ slug }) => ({ locale, slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -60,6 +63,7 @@ export default async function DestinationDetailPage({
   }
 
   const category = getCategoryBySlug(destination.category)
+  setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
   const tCat = await getTranslations('Categories')
   const tDest = await getTranslations('Destination')
@@ -126,48 +130,20 @@ export default async function DestinationDetailPage({
         </div>
       </section>
 
-      {/* Telemetry & Quick Facts Strip */}
-      <section className="border-b border-gofa-hair bg-gofa-mist">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('elevation')}</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-              {destination.elevationMeters} m
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('distanceFromSawla')}</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-              {destination.distanceFromSawlaKm === 0
-                ? tDest('atSawla')
-                : `${destination.distanceFromSawlaKm} km`}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('bestSeason')}</p>
-            <p className="mt-1 text-sm font-semibold text-gofa-ink">
-              {tField(destination.bestSeason, typedLocale)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('travelTime')}</p>
-            <p className="mt-1 text-sm font-semibold text-gofa-ink">
-              {tField(destination.travelTime, typedLocale)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('difficulty')}</p>
-            <p className="mt-1 text-sm font-semibold text-gofa-ink">
-              {tField(destination.difficulty, typedLocale)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">{tDest('coordinates')}</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-              {destination.coordinates.lat.toFixed(4)}°N,{' '}
-              {destination.coordinates.lng.toFixed(4)}°E
-            </p>
-          </div>
+      <section aria-labelledby="sources" className="border-b border-gofa-hair bg-gofa-mist">
+        <div className="mx-auto max-w-7xl px-6 py-7 text-sm leading-relaxed text-gofa-slate">
+          <h2 id="sources" className="font-semibold text-gofa-forest">
+            {tDest('sources')} · <time dateTime={destination.reviewedOn}>{destination.reviewedOn}</time>
+          </h2>
+          <p className="mt-1">{tDest('scope')}</p>
+          <ul className="mt-3 space-y-1">
+            {destination.sources.map(source => (
+              <li key={source.url}>
+                <a href={source.url} className="underline underline-offset-4">{source.label}</a>
+                {source.indexed && <span> · {tDest('indexed')}</span>}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -186,6 +162,31 @@ export default async function DestinationDetailPage({
             ))}
           </div>
 
+          {destination.satellite && (
+            <figure className="mt-8">
+              <Image
+                src={destination.satellite.src}
+                alt={tField(destination.satellite.alt, typedLocale)}
+                width={960}
+                height={540}
+                unoptimized
+                className="h-auto w-full"
+              />
+              <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
+                {tField(destination.satellite.caption, typedLocale)} · {tDest('satellite')} ·{' '}
+                <a
+                  href={`https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_${destination.satellite.tile}_20250219_0_L2A`}
+                  className="underline"
+                >
+                  Sentinel-2C · 2025-02-19
+                </a>
+                <br />
+                <a href="https://dataspace.copernicus.eu/terms-and-conditions" className="underline">
+                  Contains modified Copernicus Sentinel data 2025
+                </a>
+              </figcaption>
+            </figure>
+          )}
           <div className="mt-12 border-t border-gofa-hair pt-8">
             <h3 className="font-display text-2xl font-normal text-gofa-ink">
               {tDest('highlights')}
@@ -265,8 +266,7 @@ export default async function DestinationDetailPage({
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="bg-gofa-forest px-2.5 py-0.5 font-mono font-semibold text-white">
-                        {it.durationDays} {tPlan('durationDaysLabel')} ·{' '}
-                        {it.totalEstimatedDistanceKm} km
+                        {it.durationDays} {tPlan('durationDaysLabel')}
                       </span>
                       <span className="bg-amber-900/15 px-2 py-0.5 font-medium text-amber-950">
                         {tPlan('estimateOnlyBadge')}

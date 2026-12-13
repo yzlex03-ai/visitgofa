@@ -1,7 +1,7 @@
 import {
-  GOFA_DESTINATIONS,
+  MAPPED_DESTINATIONS,
   type CategorySlug,
-  type GofaDestination,
+  type MappedDestination,
 } from '@/data/gofa-destinations'
 import {
   GOFA_BUSINESSES,
@@ -35,12 +35,11 @@ export interface NearbyQueryOptions {
   lng: number
   radiusKm?: number
   category?: CategorySlug | 'all'
-  minElevation?: number
   limit?: number
 }
 
 export interface NearbyDestinationResult {
-  destination: GofaDestination
+  destination: MappedDestination
   distanceKm: number
 }
 
@@ -68,8 +67,6 @@ export function buildPostGisNearbySql() {
       id,
       slug,
       category,
-      elevation_meters AS "elevationMeters",
-      distance_from_sawla_km AS "distanceFromSawlaKm",
       latitude,
       longitude,
       ROUND(
@@ -81,6 +78,7 @@ export function buildPostGisNearbySql() {
       ) AS "distanceKm"
     FROM destinations
     WHERE _status = 'published'
+      AND latitude IS NOT NULL AND longitude IS NOT NULL
       AND ST_DWithin(
         ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)::geography,
         ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
@@ -130,12 +128,10 @@ export function findNearbyDestinations({
   lng,
   radiusKm = 100,
   category = 'all',
-  minElevation = 0,
   limit = 10,
 }: NearbyQueryOptions): NearbyDestinationResult[] {
-  return GOFA_DESTINATIONS.filter((d) => {
+  return MAPPED_DESTINATIONS.filter((d) => {
     if (category && category !== 'all' && d.category !== category) return false
-    if (d.elevationMeters < minElevation) return false
     return true
   })
     .map((destination) => ({

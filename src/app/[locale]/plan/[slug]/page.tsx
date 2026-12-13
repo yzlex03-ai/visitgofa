@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   GOFA_CURATED_ITINERARIES,
   ILLUSTRATIVE_FX_CONVERSION_CONFIG,
@@ -20,10 +20,13 @@ import {
   buildCanonicalAlternates,
   buildItineraryJsonLd,
 } from '@/lib/schema-org'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
+import { defaultPlan, tripPath } from '@/lib/trip-plan'
 
 export function generateStaticParams() {
-  return GOFA_CURATED_ITINERARIES.map((it) => ({ slug: it.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_CURATED_ITINERARIES.map(({ slug }) => ({ locale, slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -33,6 +36,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params
   const typedLocale = locale as AppLocale
+  setRequestLocale(typedLocale)
   const itinerary = getItineraryBySlug(slug)
   if (!itinerary) {
     return { title: 'VisitGofa.com' }
@@ -54,6 +58,7 @@ export default async function ItineraryDetailPage({
 }) {
   const { locale, slug } = await params
   const typedLocale = locale as AppLocale
+  setRequestLocale(typedLocale)
   const itinerary = getItineraryBySlug(slug)
 
   if (!itinerary) {
@@ -100,7 +105,7 @@ export default async function ItineraryDetailPage({
         <div className="mx-auto max-w-7xl px-6 py-16 md:py-20">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
-              href={`/${typedLocale}/plan`}
+              href={tripPath(typedLocale, defaultPlan(itinerary))}
               className="no-print inline-block text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
             >
               ← {tPlan('backToPlanner')}
@@ -119,11 +124,7 @@ export default async function ItineraryDetailPage({
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
             <span className="bg-black/35 px-3 py-1 font-mono font-semibold">
-              {itinerary.durationDays} {tPlan('durationDaysLabel')} ·{' '}
-              {itinerary.totalEstimatedDistanceKm} km
-            </span>
-            <span className="bg-black/35 px-3 py-1">
-              {tField(itinerary.elevationRangeLabel, typedLocale)}
+              {itinerary.durationDays} {tPlan('durationDaysLabel')}
             </span>
             <span className="bg-amber-900/90 px-3 py-1 font-semibold text-amber-100">
               {tPlan('estimateOnlyBadge')}
@@ -139,22 +140,13 @@ export default async function ItineraryDetailPage({
         </div>
       </section>
 
-      {/* Telemetry & Disclosed Estimate Strip */}
       <section className="border-b border-gofa-hair bg-gofa-mist">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-3">
           <div>
             <p className="text-xs text-gofa-slate">{tPlan('startEndHubLabel')}</p>
             <p className="mt-1 text-sm font-semibold text-gofa-ink">
               {tField(itinerary.startHub, typedLocale)} →{' '}
               {tField(itinerary.endHub, typedLocale)}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-gofa-slate">
-              {tPlan('elevationRangeLabel')}
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-              {tField(itinerary.elevationRangeLabel, typedLocale)}
             </p>
           </div>
           <div>
@@ -199,44 +191,19 @@ export default async function ItineraryDetailPage({
                   <span className="bg-gofa-forest px-2.5 py-1 font-mono font-semibold text-white">
                     {tPlan('dayLabel')} {stage.dayNumber}
                   </span>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-gofa-ink">
-                      {stage.stageDistanceKm} km · {stage.targetElevationMeters}m
-                    </span>
-                    <span
-                      className={
-                        stage.distanceProvenance === 'corridor_measured'
-                          ? 'bg-emerald-900/15 px-2.5 py-0.5 font-semibold text-emerald-900'
-                          : 'bg-amber-900/15 px-2.5 py-0.5 font-semibold text-amber-950'
-                      }
-                    >
-                      {stage.distanceProvenance === 'corridor_measured'
-                        ? tPlan('provenanceMeasuredBadge')
-                        : tPlan('provenanceEstimateBadge')}
-                    </span>
-                  </div>
                 </div>
 
                 <h3 className="mt-3 font-display text-2xl font-normal text-gofa-ink">
                   {tField(stage.stageTitle, typedLocale)}
                 </h3>
 
-                <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-3">
+                <dl className="mt-4 grid gap-4 text-xs sm:grid-cols-2">
                   <div>
                     <dt className="text-gofa-slate">
                       {tPlan('overnightBaseLabel')}
                     </dt>
                     <dd className="mt-0.5 font-semibold text-gofa-ink">
                       {tField(stage.overnightBase, typedLocale)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-gofa-slate">
-                      {tPlan('travelDurationLabel')}
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-gofa-ink">
-                      {tField(stage.estimatedTravelDuration, typedLocale)}
                     </dd>
                   </div>
                   <div>
@@ -267,7 +234,7 @@ export default async function ItineraryDetailPage({
           </div>
         </div>
 
-        {/* Right Sidebar: Seasonal Guidance, Safety, GPX Corridors & Sample Businesses */}
+        {/* Right Sidebar: Seasonal Guidance, Safety, Regions & Sample Businesses */}
         <aside className="space-y-8 lg:col-span-4">
           <div className="print-break-inside-avoid border border-amber-700/40 bg-amber-50/70 p-5 text-xs leading-relaxed text-amber-950">
             <p className="font-semibold">{tPlan('estimateOnlyBadge')}</p>
@@ -298,6 +265,7 @@ export default async function ItineraryDetailPage({
               <h3 className="font-display text-xl font-normal text-gofa-ink">
                 {tPlan('linkedCorridorsHeading')}
               </h3>
+              <p className="mt-2 text-xs text-gofa-slate">{tPlan('curatedCircuitsSub')}</p>
               <ul className="mt-4 space-y-3 text-xs">
                 {linkedCorridors.map((corridor) => (
                   <li
@@ -307,18 +275,6 @@ export default async function ItineraryDetailPage({
                     <p className="font-semibold text-gofa-ink">
                       {tField(corridor.name, typedLocale)}
                     </p>
-                    <p className="mt-0.5 font-mono text-gofa-slate">
-                      {corridor.distanceKm} km · +{corridor.ascentMeters}m
-                    </p>
-                    <div className="no-print mt-2 flex flex-wrap gap-3">
-                      <a
-                        href={`/api/trails/${corridor.slug}/gpx`}
-                        download={`${corridor.slug}.gpx`}
-                        className="font-semibold text-gofa-forest hover:underline"
-                      >
-                        ↓ {tPlan('downloadGpx')} (.gpx)
-                      </a>
-                    </div>
                   </li>
                 ))}
               </ul>
