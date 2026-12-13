@@ -16,5 +16,5 @@ export function corpusHasCompletePairs(entries: readonly CorpusEntry[]): boolean
     locales.add(locale)
     pairs.set(key, locales)
   }
-  return [...pairs.values()].every((locales) => locales.size === 2)
+  return Array.from(pairs.values()).every((locales) => locales.size === 2)
 }
