@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { GOFA_CATEGORIES, GOFA_DESTINATIONS } from '../data/gofa-destinations'
-import { GOFA_EVENTS, GOFA_STORIES } from '../data/gofa-stories-events'
+import { GOFA_EVENTS, GOFA_STORIES, isScheduledEvent } from '../data/gofa-stories-events'
 import { GOFA_BUSINESSES } from '../data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '../data/gofa-itineraries'
 import { GOFA_PRACTICAL_GUIDES } from '../data/gofa-practical'
@@ -149,6 +149,7 @@ async function runSeed() {
 
   // 4. Seed Cultural Events (EN then AM localization)
   for (const ev of GOFA_EVENTS) {
+    if (!isScheduledEvent(ev)) continue
     const existing = await payload.find({
       collection: 'events',
       where: { slug: { equals: ev.slug } },

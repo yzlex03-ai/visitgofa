@@ -30,10 +30,10 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const category = getCategoryBySlug(categorySlug)
   if (!category) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
   return {
-    title: `${tField(category.title, typedLocale)} | VisitGofa.com`,
+    title: `${tField(category.title, typedLocale)} | VisitGofa`,
     description: tField(category.description, typedLocale),
     alternates: buildCanonicalAlternates(
       typedLocale,

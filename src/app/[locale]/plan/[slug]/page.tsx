@@ -39,10 +39,10 @@ export async function generateMetadata({
   setRequestLocale(typedLocale)
   const itinerary = getItineraryBySlug(slug)
   if (!itinerary) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
   return {
-    title: `${tField(itinerary.title, typedLocale)} | VisitGofa.com`,
+    title: `${tField(itinerary.title, typedLocale)} | VisitGofa`,
     description: tField(itinerary.tagline, typedLocale),
     alternates: buildCanonicalAlternates(
       typedLocale,

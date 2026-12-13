@@ -321,7 +321,6 @@ const schemaSrc = fs.readFileSync(path.join(ROOT, 'src/lib/schema-org.ts'), 'utf
 for (const fn of [
   'buildCanonicalAlternates',
   'buildBreadcrumbJsonLd',
-  'buildTourismOrganizationJsonLd',
   'buildDestinationJsonLd',
   'buildStoryJsonLd',
   'buildEventJsonLd',
@@ -334,6 +333,7 @@ for (const fn of [
 ]) {
   assert(schemaSrc.includes(fn), `Missing Schema.org helper ${fn} in src/lib/schema-org.ts`)
 }
+assert(schemaSrc.includes("'@type': 'WebSite'") && !schemaSrc.includes('TouristInformationCenter'), 'Describe VisitGofa as a website without claiming a visitor office')
 assert(!schemaSrc.includes('aggregateRating'), 'Schema.org helpers must never fabricate aggregateRating')
 assert(!schemaSrc.includes('openingHours'), 'Schema.org helpers must never fabricate openingHours')
 
@@ -378,7 +378,7 @@ for (const pg of publicPages) {
   assert(src.includes('buildCanonicalAlternates'), `Missing buildCanonicalAlternates in ${rel}`)
   assert(src.includes('application/ld+json'), `Missing Schema.org application/ld+json script in ${rel}`)
 }
-console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /practical); 36-pair bilingual sitemap.ts & robots.ts verified.`)
+console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /practical); sitemap route definitions and robots.ts present.`)
 
 // 5. Gate G: Security, RBAC, Immutable AuditLogs, GuideBookingRequests Non-Confirmation & PII Privacy, Production Headers, Prompt-Injection Guardrails & Zero Secrets
 const secretPatterns = [/sk_live_[0-9a-zA-Z]+/, /ghp_[0-9a-zA-Z]+/, /AIza[0-9A-Za-z\-_]{35}/]

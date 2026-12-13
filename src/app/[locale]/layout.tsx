@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/search-policy'
 import type { Metadata } from 'next'
 import { Fraunces, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
@@ -28,7 +29,8 @@ const ethiopic = Noto_Sans_Ethiopic({
 })
 
 export const metadata: Metadata = {
-  title: 'VisitGofa.com — Official Tourism Guide to Gofa Zone, Ethiopia',
+  robots: SITE_URL ? undefined : { index: false, follow: false },
+  title: 'VisitGofa — Gofa Zone travel guide',
   description:
     'Explore the highlands, living heritage, waterfalls, local hospitality, and cultural routes of Gofa Zone and Sawla in southwestern Ethiopia.',
 }

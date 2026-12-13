@@ -26,7 +26,8 @@ The script owns a temporary cluster on loopback port 55432 and serves the produc
 | :--- | :--- | :--- |
 | `DATABASE_URI` | Yes | PostgreSQL 16 connection URI (`postgresql://user:pass@host:5432/visitgofa`) |
 | `PAYLOAD_SECRET` | Yes | 32-byte hex secret for Payload CMS JWTs, sessions, and IP rate-limit hashing |
-| `NEXT_PUBLIC_SERVER_URL` | Yes | Canonical base URL (`https://visitgofa.com`) used for Schema.org JSON-LD, canonical links, and `sitemap.xml` |
+| `NEXT_PUBLIC_SERVER_URL` | Yes | Serving origin. Set to loopback for private review. This value alone never enables indexing. |
+| `NEXT_PUBLIC_VERIFIED_ORIGIN` | Leave unset for drafts | Only after independent confirmation of ownership and serving configuration, set to the exact same HTTPS origin as the server URL at build time. No credentials, path, trailing slash or custom port. Rebuild after changing either value. |
 | `NEXT_PUBLIC_MAP_STYLE_URL` | Optional | OpenFreeMap / PMTiles style URL (defaults to `https://tiles.openfreemap.org/styles/liberty`) |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional | Privacy-first Umami Analytics website UUID (degrades gracefully if unset) |
 | `NEXT_PUBLIC_UMAMI_SCRIPT_URL` | Optional | HTTPS URL to Umami tracker script (`data-do-not-track="true"` enforced) |

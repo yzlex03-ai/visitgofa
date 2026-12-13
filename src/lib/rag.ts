@@ -34,6 +34,7 @@ export type KnowledgeEntityType =
   | 'practical_guide'
 
 export type KnowledgeProvenanceType =
+  | 'cultural_note'
   | 'editorial_verified'
   | 'sample_test_record'
   | 'planning_estimate'
@@ -596,11 +597,13 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       })
     }
 
-    // 9. 3 Cultural Festivals & Weekly Highland Markets
+    // 9. Keep cached cultural notes independent of time-sensitive event schedules.
     for (const ev of GOFA_EVENTS) {
       const title = tField(ev.title, locale)
       const summary = tField(ev.summary, locale)
-      const venue = tField(ev.venueName, locale)
+      const notice = locale === 'am'
+        ? 'ቀኑንና ቦታውን ከአዘጋጆቹ ያረጋግጡ።'
+        : 'Confirm dates and venues with the organizers.'
       const woreda = tField(ev.woreda, locale)
       chunks.push({
         id: `event:${ev.slug}:${locale}`,
@@ -608,11 +611,11 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         slug: ev.slug,
         locale,
         title,
-        summary,
-        contentText: `${title} (${venue}, ${woreda}, ${tField(ev.seasonWindow, locale)}). ${summary} Visitor Guidance: ${tField(ev.visitorGuidance, locale)}`,
+        summary: `${summary} ${notice}`,
+        contentText: `${title} (${woreda}). ${summary} ${notice}`,
         canonicalPath: `/${locale}/events`,
-        recordType: 'editorial_verified',
-        verificationStatus: 'verified',
+        recordType: 'cultural_note',
+        verificationStatus: 'schedule_not_provided',
         keywords: [
           ev.slug,
           ev.eventType,
@@ -628,8 +631,6 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         ],
         metadata: {
           eventType: ev.eventType,
-          startDate: ev.startDate,
-          endDate: ev.endDate,
           woreda,
         },
       })
@@ -871,7 +872,7 @@ function getProvenanceBadge(
   if (recordType === 'sample_test_record') {
     return locale === 'am'
       ? 'የሙከራ መዝገብ (Sample / Test Record)'
-      : 'Sample / Test Record (Pending Bureau Verification)'
+      : 'Sample / Test Record (Unverified)'
   }
   if (recordType === 'planning_estimate') {
     return locale === 'am'

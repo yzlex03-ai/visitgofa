@@ -18,6 +18,12 @@
 | Data integrity | Two inquiries, two unconfirmed requests and two audits before seeding. Rejected writes and outage produced no false receipts or handoffs. Health stayed 200, readiness changed to 503 then returned to 200. |
 | PostgreSQL 18 | Fresh bootstrap, repeat migration with schema push off, two seed passes and two isolated restores. The migrated copy matched seven tables. |
 
+### Search metadata maintenance · 13 December 2026
+
+The [previous green run](https://github.com/yzlex03-ai/visitgofa/actions/runs/49060329878) at `1065e51` still exposed 16 demo URLs and three scheduled events per locale. Two disposable production builds on loopback checked all 68 localized pages. Private mode returned noindex, no canonical or language links and an empty sitemap. With both origin settings set to the synthetic `https://visitgofa-release.test`, 52 guide URLs formed 26 bilingual pairs. All 16 demo pages kept forms and noindex. Both builds emitted zero business or scheduled-event entities. Mobile Chromium at 390 CSS pixels showed unconfirmed dates in each language. All 20 assistant cases passed.
+
+Actions runs `scripts/ci/search-metadata.cjs` against the private server and checks synthetic release helpers in isolation. For the second build, see the environment table in the operations guide and use the reserved origin above for both settings, then run `node --import tsx scripts/ci/search-metadata.cjs --release-fixture` with Next bound to 127.0.0.1 port 3100. Keep verification unset for drafts. No real host or event schedule has been verified. Check the current head’s four jobs before further changes.
+
 ### Open work
 
 Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).

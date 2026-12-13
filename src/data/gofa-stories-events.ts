@@ -19,6 +19,7 @@ export interface GofaCulturalEvent {
   slug: string
   eventType: 'cultural_festival' | 'weekly_market' | 'harvest_event' | 'tourism_expo'
   woreda: BilingualText
+  scheduleVerified?: boolean
   startDate: string
   endDate: string
   seasonWindow: BilingualText
@@ -27,6 +28,18 @@ export interface GofaCulturalEvent {
   title: BilingualText
   summary: BilingualText
   visitorGuidance: BilingualText
+}
+
+function validDate(value: string) {
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+export function isScheduledEvent(event: GofaCulturalEvent, now = new Date()) {
+  if (event.scheduleVerified !== true || !validDate(event.startDate) || !validDate(event.endDate)) return false
+  // Inclusive local end date in Ethiopia (UTC+03).
+  const today = new Date(now.getTime() + 3 * 3600_000).toISOString().slice(0, 10)
+  return event.startDate <= event.endDate && event.endDate >= today
 }
 
 export const GOFA_STORIES: GofaEditorialStory[] = [
@@ -175,8 +188,8 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
       am: 'የጋዜ መስቀል — የጎፋ ባህላዊ የዘመን መለወጫ እና የቅርስ በዓል',
     },
     summary: {
-      en: 'The premier annual cultural gathering in Gofa Zone featuring thousands of participants dressed in handwoven Dunguze attire, traditional horsemanship, bamboo-flute ensembles, blessings by community elders, and communal feasts.',
-      am: 'በሺዎች የሚቆጠሩ ተሳታፊዎች በዱንጉዜ ባህላዊ አልባሳት ደምቀው የሚገኙበት፣ ባህላዊ ጭፈራዎች፣ የፈረስ ግልቢያ፣ የአዛውንቶች ምርቃት እና ባህላዊ ምግቦች የሚቀርቡበት ታላቅ ዓመታዊ በዓል።',
+      en: 'A cultural celebration in Gofa Zone featuring handwoven Dunguze attire, traditional horsemanship, bamboo-flute ensembles, blessings by community elders, and communal feasts.',
+      am: 'ተሳታፊዎች በዱንጉዜ ባህላዊ አልባሳት ደምቀው የሚገኙበት፣ ባህላዊ ጭፈራዎች፣ የፈረስ ግልቢያ፣ የአዛውንቶች ምርቃት እና ባህላዊ ምግቦች የሚቀርቡበት ባህላዊ በዓል።',
     },
     visitorGuidance: {
       en: 'Book Sawla guesthouses and hotels at least 3 weeks in advance for late-September festivities.',
@@ -202,12 +215,12 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
     },
     coordinates: { lat: 6.3012, lng: 36.8865 },
     title: {
-      en: 'Sawla Weekly Highland Spice, Honey & Dunguze Craft Market',
-      am: 'የሳውላ ሳምንታዊ የቅመማ ቅመም፣ የማር እና የዱንጉዜ ዕደ-ጥበብ ገበያ',
+      en: 'Sawla Highland Spice, Honey & Dunguze Craft Market',
+      am: 'የሳውላ የቅመማ ቅመም፣ የማር እና የዱንጉዜ ዕደ-ጥበብ ገበያ',
     },
     summary: {
       en: 'Highland farmers and weavers from Demba Gofa, Gezei Gofa, and Oyda converge in Sawla to trade fresh korarima, white highland honey, coffee beans, pottery, and handwoven Dunguze textiles.',
-      am: 'ከደምባ ጎፋ፣ ገዜ ጎፋ እና ኦይዳ የሚመጡ አርሶ አደሮች እና የዕደ-ጥበብ ባለሙያዎች ኮረሪማ፣ ነጭ የደጋ ማር፣ ቡና እና የዱንጉዜ ልብሶችን የሚያቀርቡበት ደማቅ ሳምንታዊ ገበያ።',
+      am: 'ከደምባ ጎፋ፣ ገዜ ጎፋ እና ኦይዳ የሚመጡ አርሶ አደሮች እና የዕደ-ጥበብ ባለሙያዎች ኮረሪማ፣ ነጭ የደጋ ማር፣ ቡና እና የዱንጉዜ ልብሶችን የሚያቀርቡበት ደማቅ ገበያ።',
     },
     visitorGuidance: {
       en: 'Arrive between 8:30 AM and 11:30 AM for photography and direct craft purchases.',
@@ -237,8 +250,8 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
       am: 'የጎፋ የደን ቡና እና የደጋ ነጭ ማር የምርት ወቅት ቅምሻ',
     },
     summary: {
-      en: 'Join smallholder cooperatives during peak harvest for guided walks through shade-coffee forests, beehive harvesting demonstrations, and fresh cupping sessions.',
-      am: 'በቡና እና በማር ምርት ወቅት ከአርሶ አደር ማኅበራት ጋር የደን ቡና ማሳዎችን ይጎብኙ፣ ትኩስ የቡና እና የማር ቅምሻ ላይ ይሳተፉ።',
+      en: 'Explore the connection between shade-grown coffee, beekeeping and the work of local cooperatives.',
+      am: 'የደን ቡና ምርትና ንብ ማነብ ከአካባቢው ኅብረት ሥራ ማኅበራት ሥራ ጋር እንዴት እንደሚያያዙ ይወቁ።',
     },
     visitorGuidance: {
       en: 'Arrange 4x4 transport and cooperative visits through Sawla tour operators.',

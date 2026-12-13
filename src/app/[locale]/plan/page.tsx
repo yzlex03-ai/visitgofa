@@ -25,7 +25,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tPlan = await getTranslations({ locale, namespace: 'Plan' })
   return {
-    title: `${tPlan('heading')} | VisitGofa.com`,
+    title: `${tPlan('heading')} | VisitGofa`,
     description: tPlan('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/plan'),
   }

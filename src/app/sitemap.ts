@@ -1,12 +1,11 @@
 import type { MetadataRoute } from 'next'
 import { GOFA_CATEGORIES, GOFA_DESTINATIONS } from '@/data/gofa-destinations'
-import { GOFA_BUSINESSES } from '@/data/gofa-businesses'
+import { GOFA_BUSINESSES, isPublicBusiness } from '@/data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { GOFA_STORIES } from '@/data/gofa-stories-events'
-import { SITE_URL } from '@/lib/schema-org'
+import { SITE_URL } from '@/lib/search-policy'
 
 const LOCALES = ['en', 'am'] as const
-const LAST_MODIFIED = new Date('2026-11-28T12:00:00+03:00')
 
 function buildLocalizedEntries(
   relativePath: string,
@@ -27,7 +26,6 @@ function buildLocalizedEntries(
 
   return LOCALES.map((locale) => ({
     url: `${SITE_URL}/${locale}${normalized}`,
-    lastModified: LAST_MODIFIED,
     changeFrequency,
     priority,
     alternates: {
@@ -37,6 +35,7 @@ function buildLocalizedEntries(
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (!SITE_URL) return []
   const staticRoutes: Array<{
     path: string
     priority: number
@@ -79,7 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     )
   }
 
-  for (const biz of GOFA_BUSINESSES) {
+  for (const biz of GOFA_BUSINESSES.filter(isPublicBusiness)) {
     entries.push(
       ...buildLocalizedEntries(`/directory/${biz.slug}`, 0.8, 'weekly'),
     )

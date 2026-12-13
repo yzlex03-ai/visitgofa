@@ -211,11 +211,11 @@ export function buildVerifiedContactChannelLinks(
   const prefillText = inquiryContext
     ? encodeURIComponent(
         inquiryContext.preferredLocale === 'am'
-          ? `ሰላም ${business.name.am}፣ በVisitGofa.com በኩል ለ${inquiryContext.travelDateWindow} (${inquiryContext.partySize} እንግዶች) መጠየቅ እፈልጋለሁ፦ ${inquiryContext.message}`
-          : `Hello ${business.name.en}, I am inquiring via VisitGofa.com for ${inquiryContext.travelDateWindow} (${inquiryContext.partySize} guest(s)): ${inquiryContext.message}`,
+          ? `ሰላም ${business.name.am}፣ በVisitGofa በኩል ለ${inquiryContext.travelDateWindow} (${inquiryContext.partySize} እንግዶች) መጠየቅ እፈልጋለሁ፦ ${inquiryContext.message}`
+          : `Hello ${business.name.en}, I am inquiring via VisitGofa for ${inquiryContext.travelDateWindow} (${inquiryContext.partySize} guest(s)): ${inquiryContext.message}`,
       )
     : encodeURIComponent(
-        `Hello ${business.name.en}, I found your listing on VisitGofa.com and would like to inquire about availability.`,
+        `Hello ${business.name.en}, I found your listing on VisitGofa and would like to inquire about availability.`,
       )
 
   if (isVerifiedBusiness) {
@@ -239,7 +239,7 @@ export function buildVerifiedContactChannelLinks(
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)
     ) {
       const subject = encodeURIComponent(
-        `VisitGofa.com Inquiry — ${business.name.en}`,
+        `VisitGofa Inquiry — ${business.name.en}`,
       )
       mailtoUrl = `mailto:${rawEmail}?subject=${subject}&body=${prefillText}`
       availableChannels.push('email')
@@ -254,12 +254,12 @@ export function buildVerifiedContactChannelLinks(
 
   const disclaimer = isVerifiedBusiness
     ? {
-        en: 'Contact links connect directly to this Bureau-verified Gofa Zone business partner.',
-        am: 'የመገናኛ አማራጮቹ በጎፋ ዞን ቱሪዝም ቢሮ ከተረጋገጠው ተቋም ጋር በቀጥታ ያገናኙዎታል።',
+        en: 'Contact links lead directly to this verified partner.',
+        am: 'አገናኞቹ ከተረጋገጠው አገልግሎት ሰጪ ጋር በቀጥታ ያገናኙዎታል።',
       }
     : {
-        en: 'Sample / Test Listing: Direct WhatsApp, Telegram, and email handoff links are disabled until this business is verified by the Gofa Zone Tourism Bureau. Your structured inquiry is logged safely for workflow testing.',
-        am: 'የሙከራ ዝርዝር (Sample Listing)፦ ይህ ተቋም በጎፋ ዞን ቱሪዝም ቢሮ እስኪረጋገጥ ድረስ ቀጥታ የዋትስአፕ፣ ቴሌግራም እና ኢሜይል አገናኞች ተዘግተዋል። ጥያቄዎ ለሙከራ ተመዝግቧል።',
+        en: 'Sample / Test Listing. Direct contact is disabled. Use fictional details to try the inquiry form.',
+        am: 'የሙከራ ዝርዝር። በቀጥታ መገናኘት አይቻልም። ቅጹን ለመሞከር ምናባዊ መረጃ ይጠቀሙ።',
       }
 
   return {

@@ -6,6 +6,7 @@ import {
   BUSINESS_CATEGORIES,
   GOFA_BUSINESSES,
   getBusinessBySlug,
+  isPublicBusiness,
   type PriceBand,
 } from '@/data/gofa-businesses'
 import {
@@ -44,15 +45,16 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const business = getBusinessBySlug(slug)
   if (!business) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
+  const tDir = await getTranslations({ locale, namespace: 'Directory' })
+  const verified = isPublicBusiness(business)
   return {
-    title: `${tField(business.name, typedLocale)} | VisitGofa.com`,
-    description: tField(business.tagline, typedLocale),
-    alternates: buildCanonicalAlternates(
-      typedLocale,
-      `/directory/${business.slug}`,
-    ),
+    title: `${verified ? '' : tDir('badgeSample') + ' · '}${tField(business.name, typedLocale)} | VisitGofa`,
+    description: verified ? tField(business.tagline, typedLocale) : tDir('sampleTransparencyBody'),
+    ...(verified
+      ? { alternates: buildCanonicalAlternates(typedLocale, `/directory/${business.slug}`) }
+      : { robots: { index: false, follow: false } }),
   }
 }
 
@@ -107,12 +109,14 @@ export default async function BusinessDetailPage({
 
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
-        }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
+          }}
+        />
+      )}
 
       {/* Hero Header */}
       <section className="border-b border-gofa-hair bg-gofa-forest text-white">

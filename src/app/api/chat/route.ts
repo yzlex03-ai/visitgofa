@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   const localeChunks = corpus.filter((c) => c.locale === locale)
 
   return NextResponse.json({
-    assistant: 'VisitGofa.com Grounded Bilingual AI Travel Assistant',
+    assistant: 'VisitGofa Grounded Bilingual AI Travel Assistant',
     locale,
     totalLocalizedChunks: corpus.length,
     entitiesIndexedForLocale: localeChunks.length,

@@ -22,7 +22,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tPractical = await getTranslations({ locale, namespace: 'Practical' })
   return {
-    title: `${tPractical('heading')} | VisitGofa.com`,
+    title: `${tPractical('heading')} | VisitGofa`,
     description: tPractical('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/practical'),
   }

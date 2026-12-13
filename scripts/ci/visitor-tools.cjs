@@ -299,6 +299,7 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   }
   const [counts] = await query(`
     SELECT
+      (SELECT count(*)::int FROM events WHERE _status = 'published') AS scheduled,
       (SELECT count(*)::int FROM destinations) AS guides,
       (SELECT count(*)::int FROM destinations WHERE latitude IS NOT NULL AND longitude IS NOT NULL) AS pins,
       (SELECT count(*)::int FROM destinations WHERE distance_from_sawla_km IS NOT NULL) AS distances,
@@ -311,6 +312,7 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
         AND r.integration_decision_note = 'local_demo_only_no_external_handoff') AS sample
   `)
   assert.deepEqual(counts, {
+    scheduled: 0,
     guides: 6,
     pins: 5,
     distances: 0,
@@ -320,6 +322,6 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
     sample: 1,
   })
   console.log(
-    'Repeat seed passed, unknown measurements stayed blank and one unconfirmed sample matched one audit',
+    'Repeat seed passed, zero published schedules, unknown measurements stayed blank and one unconfirmed sample matched one audit',
   )
 }

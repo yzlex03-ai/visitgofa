@@ -258,8 +258,8 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
           am: 'የውጭ ምንዛሬ እና የባንክ አገልግሎት ግልጽነት',
         },
         body: {
-          en: 'Exchange foreign currency (USD/EUR) only at authorized bank branches in Addis Ababa, Arba Minch, Wolaita Sodo, or Sawla and retain your official bank exchange receipts. Remember that all USD figures on VisitGofa.com use the disclosed illustrative planning rate (1 USD = 125.00 ETB configured 2026-11-26).',
-          am: 'የውጭ ሀገር ገንዘብን (USD/EUR) በተፈቀደላቸው የባንክ ቅርንጫፎች ብቻ ይመንዝሩ፤ ደረሰኝዎንም ይያዙ። በVisitGofa.com ላይ የተጠቀሱት የዶላር ግምቶች ለእቅድ ማሳያ ብቻ የተቀመጡ (1 USD = 125.00 ETB በ2026-11-26) መሆናቸውን ያስታውሱ።',
+          en: 'Exchange foreign currency (USD/EUR) only at authorized bank branches in Addis Ababa, Arba Minch, Wolaita Sodo, or Sawla and retain your official bank exchange receipts. Remember that all USD figures on VisitGofa use the disclosed illustrative planning rate (1 USD = 125.00 ETB configured 2026-11-26).',
+          am: 'የውጭ ሀገር ገንዘብን (USD/EUR) በተፈቀደላቸው የባንክ ቅርንጫፎች ብቻ ይመንዝሩ፤ ደረሰኝዎንም ይያዙ። በVisitGofa ላይ የተጠቀሱት የዶላር ግምቶች ለእቅድ ማሳያ ብቻ የተቀመጡ (1 USD = 125.00 ETB በ2026-11-26) መሆናቸውን ያስታውሱ።',
         },
       },
     ],
@@ -326,21 +326,21 @@ export const GOFA_PRACTICAL_GUIDES: GofaPracticalGuide[] = [
     featured: true,
     readTimeMinutes: 3,
     title: {
-      en: 'Gofa Zone Culture & Tourism Bureau Registration, Accredited Guides & Visitor Safety',
-      am: 'የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ ምዝገባ፣ እውቅና ያላቸው አስጎብኚዎች እና የጎብኚዎች ደህንነት',
+      en: 'Choosing a local guide and planning a safe visit',
+      am: 'የአካባቢ አስጎብኚ መምረጥና ለጉዞ መዘጋጀት',
     },
     summary: {
-      en: 'Ask the Gofa Zone Culture and Tourism Bureau in Sawla how to check guide credentials and arrange a visit. The VisitGofa form is a demonstration only.',
-      am: 'የአስጎብኚውን ዕውቅና እንዴት ማረጋገጥና ጉብኝት ማቀድ እንደሚችሉ በሳውላ የጎፋ ዞን ባህልና ቱሪዝም መምሪያን ይጠይቁ። የቪዚት ጎፋ ቅጽ ለሙከራ ብቻ ነው።',
+      en: 'Check guide credentials and availability directly before making plans. The VisitGofa request form is a demo only.',
+      am: 'ጉዞዎን ከማቀድዎ በፊት የአስጎብኚውን ዕውቅናና የሥራ ጊዜ በቀጥታ ያረጋግጡ። የVisitGofa ቅጽ ለሙከራ ብቻ ነው።',
     },
     keyTakeaways: [
       {
-        en: 'Visit the Gofa Zone Culture & Tourism Bureau desk in central Sawla upon arrival for up-to-date seasonal road condition briefings and accredited local guide matching.',
-        am: 'ሳውላ ሲደርሱ ወቅታዊ የመንገድ መረጃ እና እውቅና ያላቸው አስጎብኚዎችን ለማግኘት በሳውላ ማዕከል የሚገኘውን የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ ይጎብኙ።',
+        en: 'Check current road conditions locally and confirm your meeting point before departure.',
+        am: 'ከመነሳትዎ በፊት ስለመንገዱ ሁኔታ በአካባቢው ይጠይቁ፤ የሚገናኙበትንም ቦታ ያረጋግጡ።',
       },
       {
-        en: 'Data Integrity Policy: VisitGofa.com never fabricates unverified telephone numbers or street addresses. Directory entries marked "Sample / Test Record" use the protected portal inquiry workflow until bureau verification is completed.',
-        am: 'የመረጃ ትክክለኛነት መርህ፦ VisitGofa.com ያልተረጋገጡ ስልክ ቁጥሮችን ወይም አድራሻዎችን በፍጹም አይፈጥርም። "የሙከራ መዝገብ" የተባሉ ተቋማት በቢሮው እስኪረጋገጡ ድረስ የመድረኩን የጥያቄ ቅጽ ይጠቀማሉ።',
+        en: 'Sample listings are for testing only. A receipt does not contact a guide or confirm a booking.',
+        am: 'የሙከራ ዝርዝሮች ለማሳያ ብቻ ናቸው። የጥያቄ ቁጥር ማግኘትዎ አስጎብኚ ተገኝቷል ወይም ቦታ ተይዟል ማለት አይደለም።',
       },
     ],
     detailedSections: [
@@ -564,12 +564,12 @@ export const GOFA_PRACTICAL_FAQS: GofaPracticalFaq[] = [
     id: 'faq-06-sample-records-and-fx',
     topic: 'bureau_and_safety',
     question: {
-      en: 'Are the business listings and trip cost figures on VisitGofa.com confirmed supplier quotes?',
-      am: 'በVisitGofa.com ላይ ያሉት የንግድ ዝርዝሮች እና የበጀት ስሌቶች የተረጋገጡ የአቅራቢ ዋጋዎች ናቸው?',
+      en: 'Are the business listings and trip cost figures on VisitGofa confirmed supplier quotes?',
+      am: 'በVisitGofa ላይ ያሉት የንግድ ዝርዝሮች እና የበጀት ስሌቶች የተረጋገጡ የአቅራቢ ዋጋዎች ናቸው?',
     },
     answer: {
-      en: 'No. In compliance with strict data-integrity standards, directory listings tagged "Sample / Test Record" are clearly labeled development records awaiting Gofa Zone Tourism Bureau verification, and all ETB/USD trip budgets are non-binding planning estimates using a disclosed illustrative rate (1 USD = 125.00 ETB configured 2026-11-26).',
-      am: 'አይደሉም። "የሙከራ መዝገብ" የተባሉት የንግድ ዝርዝሮች በቱሪዝም ቢሮው ማረጋገጫ በመጠባበቅ ላይ ያሉ ሲሆኑ፣ የብር እና የዶላር የበጀት ስሌቶችም ለእቅድ ግምት ብቻ የቀረቡ ናቸው (1 USD = 125.00 ETB በ2026-11-26 የተቀመጠ)።',
+      en: 'No. Directory listings tagged "Sample / Test Record" are demonstrations only, and all ETB/USD trip budgets are non-binding planning estimates using a disclosed illustrative rate (1 USD = 125.00 ETB configured 2026-11-26).',
+      am: 'አይደሉም። "የሙከራ መዝገብ" የተባሉት የንግድ ዝርዝሮች ለማሳያ ብቻ ሲሆኑ፣ የብር እና የዶላር የበጀት ስሌቶችም ለእቅድ ግምት ብቻ የቀረቡ ናቸው (1 USD = 125.00 ETB በ2026-11-26 የተቀመጠ)።',
     },
   },
 ]

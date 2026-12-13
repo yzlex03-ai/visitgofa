@@ -162,6 +162,9 @@ async function exercise(browser) {
     ALTER TABLE audit_logs ADD CONSTRAINT ci_audit CHECK (metadata->>'partySize' IS DISTINCT FROM '29');
   `)
   await checkPublicRoutes(origin)
+  execFileSync(process.execPath, ['--import', 'tsx', 'scripts/ci/search-metadata.cjs'], {
+    stdio: 'inherit',
+  })
   const forms = []
   const unexpected = []
   for (const locale of ['en', 'am']) {

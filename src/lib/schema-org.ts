@@ -11,7 +11,11 @@ import type { GofaCuratedItinerary } from '@/data/gofa-itineraries'
 import type { GofaPracticalFaq } from '@/data/gofa-practical'
 import type { AppLocale } from '@/i18n/routing'
 
-const BASE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'https://visitgofa.com'
+import { SITE_URL } from './search-policy'
+import { isScheduledEvent } from '@/data/gofa-stories-events'
+import { isPublicBusiness } from '@/data/gofa-businesses'
+
+const BASE_URL = SITE_URL ?? ''
 
 const BUSINESS_SCHEMA_TYPE: Record<BusinessType, string> = {
   hotel: 'Hotel',
@@ -19,7 +23,7 @@ const BUSINESS_SCHEMA_TYPE: Record<BusinessType, string> = {
   restaurant: 'Restaurant',
   coffee_house: 'CafeOrCoffeeShop',
   tour_operator: 'TravelAgency',
-  local_guide: 'TouristInformationCenter',
+  local_guide: 'LocalBusiness',
   transport_4x4: 'LocalBusiness',
   dunguze_shop: 'Store',
 }
@@ -34,6 +38,7 @@ export interface BreadcrumbItem {
  * for Next.js `generateMetadata` on any bilingual route.
  */
 export function buildCanonicalAlternates(locale: AppLocale, routePath: string = '') {
+  if (!SITE_URL) return undefined
   const normalizedPath = routePath
     ? routePath.startsWith('/')
       ? routePath
@@ -76,29 +81,6 @@ export function buildBreadcrumbJsonLd(
   }
 }
 
-export function buildTourismOrganizationJsonLd(locale: AppLocale) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'TouristInformationCenter',
-    name:
-      locale === 'am'
-        ? 'ጎፋን ይጎብኙ (VisitGofa.com)'
-        : 'VisitGofa.com — Official Gofa Zone Tourism Portal',
-    url: `${BASE_URL}/${locale}`,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Sawla',
-      addressRegion: 'Gofa Zone, South Ethiopia Regional State',
-      addressCountry: 'ET',
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 6.2994,
-      longitude: 36.8852,
-    },
-  }
-}
-
 export function buildDestinationJsonLd(dest: GofaDestination, locale: AppLocale) {
   return {
     '@context': 'https://schema.org',
@@ -132,13 +114,14 @@ export function buildStoryJsonLd(story: GofaEditorialStory, locale: AppLocale) {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'VisitGofa.com',
-      url: BASE_URL,
+      name: 'VisitGofa',
+      url: SITE_URL,
     },
   }
 }
 
-export function buildEventJsonLd(event: GofaCulturalEvent, locale: AppLocale) {
+export function buildEventJsonLd(event: GofaCulturalEvent, locale: AppLocale, now = new Date()) {
+  if (!isScheduledEvent(event, now)) return null
   return {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -171,6 +154,7 @@ export function buildEventJsonLd(event: GofaCulturalEvent, locale: AppLocale) {
  * Intentionally omits ratings, review counts, and opening hours unless verified.
  */
 export function buildBusinessJsonLd(business: GofaBusiness, locale: AppLocale) {
+  if (!isPublicBusiness(business)) return null
   return {
     '@context': 'https://schema.org',
     '@type': BUSINESS_SCHEMA_TYPE[business.businessType],
@@ -209,9 +193,11 @@ export function buildBusinessJsonLd(business: GofaBusiness, locale: AppLocale) {
  * Explicitly annotates recordType and verificationStatus and never fabricates ratings or opening hours.
  */
 export function buildDirectoryItemListJsonLd(
-  businesses: GofaBusiness[],
+  listings: GofaBusiness[],
   locale: AppLocale,
 ) {
+  const businesses = listings.filter(isPublicBusiness)
+  if (!businesses.length) return null
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -338,8 +324,6 @@ export function buildItineraryListJsonLd(
   }
 }
 
-export const SITE_URL = BASE_URL
-export { BASE_URL }
 
 /**
  * Generates Schema.org WebSite JSON-LD with SearchAction pointing to the
@@ -351,11 +335,11 @@ export function buildWebSiteSearchActionJsonLd(locale: AppLocale) {
     '@type': 'WebSite',
     name:
       locale === 'am'
-        ? 'ጎፋን ይጎብኙ (VisitGofa.com)'
-        : 'VisitGofa.com — Official Gofa Zone Tourism Portal',
+        ? 'VisitGofa — የጎፋ ዞን የጉዞ መመሪያ'
+        : 'VisitGofa — Gofa Zone travel guide',
     url: `${BASE_URL}/${locale}`,
     inLanguage: locale,
-    potentialAction: {
+    potentialAction: SITE_URL && {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',

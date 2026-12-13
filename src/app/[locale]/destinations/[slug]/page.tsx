@@ -37,10 +37,10 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const destination = getDestinationBySlug(slug)
   if (!destination) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
   return {
-    title: `${tField(destination.title, typedLocale)} | VisitGofa.com`,
+    title: `${tField(destination.title, typedLocale)} | VisitGofa`,
     description: tField(destination.summary, typedLocale),
     alternates: buildCanonicalAlternates(
       typedLocale,
