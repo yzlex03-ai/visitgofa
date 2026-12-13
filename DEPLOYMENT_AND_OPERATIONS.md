@@ -54,7 +54,7 @@
 ## 5. Self-Hostable Coolify & Docker Production Deployment
 1. In Coolify (or any Docker VPS), select **Docker Compose** deployment pointing to `docker-compose.production.yml`.
 2. Configure `POSTGRES_PASSWORD`, `DATABASE_URI`, `PAYLOAD_SECRET`, and `NEXT_PUBLIC_SERVER_URL` in Coolify's environment secrets panel.
-3. Coolify checks `GET /api/health` (`http://127.0.0.1:3000/api/health`). A 200 verifies the in-memory corpus and benchmark checks, **not** a database connection, CMS availability, or a live assistant run. Test those separately in staging.
+3. Coolify checks `GET /api/health` (`http://127.0.0.1:3000/api/health`). A 200 shows the application process is serving requests. Use `GET /api/ready` separately for a bounded, read-only PostgreSQL and baseline CMS schema check. A 503 from readiness must not trigger a restart. Bilingual corpus checks belong in CI; neither endpoint proves that the live assistant can answer a question.
 4. **Rollback Procedure**: In Coolify, select the previous verified image tag or extract the previous verified Google Drive sprint archive (`visitgofa-YYYY-MM-DD-sprint-HH00-*.zip`) and redeploy.
 
 ## 6. CMS Administration, Editorial Governance & RBAC Guide

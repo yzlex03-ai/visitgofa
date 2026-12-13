@@ -183,3 +183,8 @@ jobs:
             CHECK (target_collection <> 'guide-booking-requests' OR metadata->>'partySize' IS DISTINCT FROM '29');
           SQL
           pnpm exec tsx scripts/verify-guide-requests.ts
+          pnpm exec tsx scripts/verify-health-and-corpus.ts
+          docker exec -i "$name" psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d visitgofa_ci <<'SQL'
+          ALTER TABLE public.categories RENAME TO categories_ci_unavailable;
+          SQL
+          pnpm exec tsx scripts/verify-health-and-corpus.ts --missing-schema
