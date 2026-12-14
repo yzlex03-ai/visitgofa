@@ -960,7 +960,11 @@ export function generateGroundedTravelResponse(params: {
       ? 'ወቅታዊ መረጃውን ማረጋገጥ አልችልም። ከመጓዝዎ በፊት በአካባቢው ያረጋግጡ።'
       : 'I cannot verify current details. Check locally before you travel.')
   }
-  if (evidence.directoryMiss) {
+  if (evidence.clarifyTown) {
+    lines.push(am
+      ? 'አገልግሎቱን በየትኛው ከተማ ይፈልጋሉ? በሙከራ ማውጫው ውስጥ ለመፈለግ የአንድ ከተማ ስም ይጻፉ።'
+      : 'Which town do you want the service in? Please name one town so I can check the demo directory.')
+  } else if (evidence.directoryMiss) {
     lines.push(am
       ? 'በሙከራ ማውጫው ውስጥ ለጥያቄዎ ተዛማጅ መዝገብ የለም። አገልግሎቱ በአካባቢው መኖሩን ወይም ዋጋውን ማረጋገጥ አልችልም።'
       : 'The demo directory has no matching listing. I cannot verify local availability or prices.')

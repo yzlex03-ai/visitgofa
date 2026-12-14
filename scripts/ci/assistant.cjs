@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const checkDirectoryChat = require('./directory-chat.cjs')
 
 module.exports = async function checkAssistant(context, origin, locale) {
   const am = locale === 'am'
@@ -13,6 +14,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(suite.allPassed, true)
   console.log('Executed', suite.totalCases, 'assistant benchmark cases via HTTP')
 
+  await checkDirectoryChat(origin, locale)
   const page = await context.newPage()
   const route = origin + '/' + locale + '/assistant'
   const opened = await page.goto(route, { waitUntil: 'networkidle' })
@@ -76,6 +78,10 @@ module.exports = async function checkAssistant(context, origin, locale) {
     '/directory/sample-bulki-highland-guesthouse', am ? /የሙከራ መዝገቦች/ : /sample listings/)
   assert.equal(bulki.citations.length, 1)
   assert.ok(bulki.disclosures.sampleRecordsReferenced && bulki.disclosures.sampleRecordsNotice)
+  const coffee = await ask(am ? 'በኦይዳ ቡና ቤት አለ?' : 'Are there any coffee houses in Oyda?',
+    '/directory/sample-oyda-buna-house', am ? /የሙከራ መዝገቦች/ : /sample listings/)
+  assert.deepEqual(coffee.citations.map(c => c.slug), ['sample-oyda-buna-house'])
+  assert.ok(coffee.disclosures.sampleRecordsNotice)
   const trip = await ask(am ? 'ለጎፋ የሰባት ቀናት በጀት ስንት ነው?' : 'Estimate a seven-day Gofa trip budget',
     '/plan/seven-day-', am ? /ግምት/ : /not a quote/)
   assert.equal(trip.budgetEstimate.inputs.durationDays, 7)
@@ -133,7 +139,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(await answer.count(), 0)
   assert.equal(await links.count(), 0)
   await page.close()
-  assert.equal(submissions, am ? 11 : 9)
+  assert.equal(submissions, am ? 12 : 10)
   console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')
 }

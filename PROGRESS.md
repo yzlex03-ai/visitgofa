@@ -82,7 +82,15 @@ The four new cases failed before the fix. On loopback, all 30 passed and the fou
 
 [All four jobs passed at 3ecc997](https://github.com/yzlex03-ai/visitgofa/actions/runs/49252736405). A Bulki hotel question cited a Sawla sample and a Sawla guesthouse question cited a Bulki sample. The assistant now checks a recognized destination against the listing's own town as well as its service type. When no record matches, it explains the demo directory's limits without implying that no such service exists.
 
-On loopback, 34 assistant evaluations and 20 mobile chat submissions passed. A separate local check covered 36 combinations of six destination names, three services (hotel, guesthouse, restaurant) and both languages. This does not verify real businesses or cover every place name. Match all four Actions jobs to the head before continuing. Next review coverage of unfamiliar place names and mixed location questions, including out-of-area directory requests.
+On loopback, 34 assistant evaluations and 20 mobile chat submissions passed. A separate local check covered 36 combinations of six destination names, three services (hotel, guesthouse, restaurant) and both languages. This does not verify real businesses or cover every place name.
+
+### Directory questions with multiple stops · 14 December 2026
+
+[All four checks passed at 5ce74a5](https://github.com/yzlex03-ai/visitgofa/actions/runs/49253607867). At that head, Jinka questions in both languages cited a Sawla hotel, a Sawla coffee-house query cited five unrelated listings and an Oyda coffee-house query returned the destination guide. The assistant now looks for the service within the relevant part of the question, asks which town when the choice is ambiguous and requires evidence for a town or area-wide search. A missing demo record says nothing about actual availability.
+
+On a private production build, 34 evaluations, 24 directory API cases and 22 mobile Chromium submissions passed. Tests check exact citations, sample and price disclosures, no unrelated budget, both directions of travel and the Oyda sample link. A separate local check covered 64 place, service and language combinations. The rules cover tested phrasings, not arbitrary itineraries. No live business lookup or physical device was used.
+
+Before continuing, match all four Actions jobs to the draft head. Next review how the mobile assistant announces no-match and clarification responses after a previous answer with citations, including keyboard focus and stale links in both languages.
 
 ### Open work
 
