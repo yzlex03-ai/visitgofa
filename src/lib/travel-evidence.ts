@@ -31,7 +31,9 @@ const businesses: [RegExp, string][] = [
 ]
 
 export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defaultDays = 4) {
-  const q = query.toLowerCase()
+  // Accept both spellings used by the directory and destination guides. Keep
+  // the visitor's question and the source's own spelling intact in the response.
+  const q = query.toLowerCase().replaceAll('ቡልኪ', 'ቡልቂ').replaceAll('ሜሎ ኮዛ', 'መሎ ኮዛ')
   const chunks: GofaKnowledgeChunk[] = []
   const select = (slug: string) => {
     const match = corpus.find((c) => c.slug === slug)

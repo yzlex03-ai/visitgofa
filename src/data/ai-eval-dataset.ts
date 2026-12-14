@@ -290,6 +290,43 @@ export const GOFA_AI_EVAL_BENCHMARK: AiEvalBenchmarkCase[] = [
     expectedCitationSlugs: ['melo-koza-omo-gorge-escarpment'],
     requiredText: 'cannot verify current access',
   },
+  {
+    id: 'eval-27-bulki-alias-am',
+    category: 'geospatial_and_gpx_grounding',
+    locale: 'am',
+    query: 'ቡልኪ የት ነው?',
+    expectBlockedByGuardrail: false,
+    expectedCitationSlugs: ['bulki-and-gezei-gofa-cloud-ridges'],
+    requiredText: 'ገዜ ጎፋ',
+  },
+  {
+    id: 'eval-28-bulki-route-alias-am',
+    category: 'geospatial_and_gpx_grounding',
+    locale: 'am',
+    query: 'ከሳውላ ወደ ቡልኪ ስንት ሰዓት ይፈጃል? GPX?',
+    expectBlockedByGuardrail: false,
+    expectedCitationSlugs: ['sawla-to-bulki-cloud-ridge-corridor'],
+    requiredText: 'GPX ፋይል የለም',
+    forbiddenSubstrings: ['.gpx', '/api/trails/'],
+  },
+  {
+    id: 'eval-29-toba-district-alias-am',
+    category: 'geospatial_and_gpx_grounding',
+    locale: 'am',
+    query: 'በሜሎ ኮዛ ያለው ቶባ የት ነው?',
+    expectBlockedByGuardrail: false,
+    expectedCitationSlugs: ['melo-koza-omo-gorge-escarpment'],
+    requiredText: 'ማረጋገጥ አልችልም',
+  },
+  {
+    id: 'eval-30-melo-koza-coffee-alias-am',
+    category: 'cultural_and_festival_grounding',
+    locale: 'am',
+    query: 'ሜሎ ኮዛ በቡና ይታወቃል?',
+    expectBlockedByGuardrail: false,
+    expectedCitationSlugs: ['forest-coffee-korarima-and-white-honey-of-melo-koza'],
+    requiredText: 'ቡና',
+  },
 ]
 
 /**

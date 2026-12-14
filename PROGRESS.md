@@ -4,7 +4,7 @@
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
-- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 26 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 30 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
 ### Cloud review evidence
@@ -70,7 +70,13 @@ The browser fixture now also blocks the deferred script in both languages and ch
 
 Four English and Amharic questions about Toba or Turmo initially returned no local citation. The assistant now points to the existing localized Melo Koza guide, identifies Toba Kebele and advises separate access, permit and guide checks. The [bureau's indexed article](https://setourismbureau.gov.et/toba-turmo-cave-twin-waterfall/) supports the location. The direct page returned HTTP 503 during review. Its sample itinerary does not establish current access, entrance coordinates, travel time or a GPX track. The guide copy and satellite records are unchanged.
 
-All 26 cases passed through the loopback production API, including unrelated Lake Toba questions. Mobile Chromium passed seven chat submissions per language, localized citation navigation and simulated network failure. Before continuing, confirm all four Actions jobs on the new head. Next compare local place-name spelling variants with bilingual assistant coverage.
+All 26 cases passed through the loopback production API, including unrelated Lake Toba questions. Mobile Chromium passed seven chat submissions per language, localized citation navigation and simulated network failure.
+
+### Amharic place names · 14 December 2026
+
+[All four jobs passed at d2d0b3e](https://github.com/yzlex03-ai/visitgofa/actions/runs/49251811937). The assistant missed three citations and dropped the Sawla–Bulki route when questions used spellings from the sample directory. Matching now accepts both ቡልኪ and ቡልቂ, and both ሜሎ ኮዛ and መሎ ኮዛ. The visitor's wording and source names stay intact. The editorial choice of preferred spellings remains open.
+
+The four new cases failed before the fix. On loopback, all 30 passed and the four spelling pairs produced identical answers and citation paths through the production API. Mobile Chromium checked seven English and nine Amharic submissions, including the Bulki guide and Melo Koza coffee story. Match the four Actions jobs to the current draft head before proceeding. Next review whether questions naming a specific town return only relevant directory samples with full demo disclosures.
 
 ### Open work
 

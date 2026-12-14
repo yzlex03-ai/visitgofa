@@ -6,7 +6,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   const response = await fetch(api + '?eval=true&locale=' + locale)
   assert.equal(response.status, 200)
   const { evaluationSuite: suite, starterPrompts } = await response.json()
-  assert.ok(suite.totalCases >= 26)
+  assert.ok(suite.totalCases >= 30)
   assert.equal(suite.results.length, suite.totalCases)
   assert.deepEqual(suite.results.filter(r => !r.passed), [])
   assert.equal(suite.passedCases, suite.totalCases)
@@ -22,6 +22,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   const answer = page.getByTestId('assistant-answer')
   const links = page.locator('main [aria-live=polite] article a')
   const seen = new Set()
+  let submissions = 0
   async function ask(message, firstPath, required, starter = false) {
     if (!starter) await input.fill(message)
     const pending = page.waitForResponse(r => r.url() === api && r.request().method() === 'POST')
@@ -30,6 +31,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
     const res = await pending
     assert.equal(res.status(), 200, message)
     const data = await res.json()
+    submissions++
     assert.equal(data.locale, locale)
     assert.equal(data.query, message)
     assert.match(data.answer, required)
@@ -63,6 +65,10 @@ module.exports = async function checkAssistant(context, origin, locale) {
     return data
   }
 
+  if (am) {
+    await ask('ቡልኪ የት ነው?', '/destinations/bulki-and-gezei-gofa-cloud-ridges', /ገዜ ጎፋ/)
+    await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/stories/forest-coffee-korarima-and-white-honey-of-melo-koza', /ቡና/)
+  }
   const trip = await ask(am ? 'ለጎፋ የሰባት ቀናት በጀት ስንት ነው?' : 'Estimate a seven-day Gofa trip budget',
     '/plan/seven-day-', am ? /ግምት/ : /not a quote/)
   assert.equal(trip.budgetEstimate.inputs.durationDays, 7)
@@ -120,6 +126,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(await answer.count(), 0)
   assert.equal(await links.count(), 0)
   await page.close()
-  console.log(locale, 'mobile assistant passed, seven real chat answers,', seen.size,
+  assert.equal(submissions, am ? 9 : 7)
+  console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')
 }
