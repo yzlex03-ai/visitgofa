@@ -311,6 +311,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       const title = tField(dest.title, locale)
       const summary = tField(dest.summary, locale)
       const woreda = tField(dest.woreda, locale)
+      const story = dest.story.map(paragraph => tField(paragraph, locale)).join(' ')
       const highlights = dest.highlights.map((h) => tField(h, locale)).join(' | ')
       const activities = dest.activities.map((a) => tField(a, locale)).join(' | ')
       const tips = dest.practicalTips.map((p) => tField(p, locale)).join(' | ')
@@ -322,7 +323,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${woreda}). ${summary} Highlights: ${highlights}. Activities: ${activities}. Tips: ${tips}`,
+        contentText: `${title} (${woreda}). ${summary} ${story} Highlights: ${highlights}. Activities: ${activities}. Tips: ${tips}`,
         canonicalPath: `/${locale}/destinations/${dest.slug}`,
         recordType: 'editorial_verified',
         verificationStatus: 'source_reviewed',

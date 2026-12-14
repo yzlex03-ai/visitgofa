@@ -272,12 +272,12 @@ export function GofaAiAssistant({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 [overflow-wrap:anywhere]">
       {/* Mode Switcher Tabs */}
       <div
         role="tablist"
         aria-label={labels.modeLabel}
-        className="grid grid-cols-2 gap-3 border-b border-gofa-hair pb-4 sm:flex"
+        className="flex flex-wrap gap-3 border-b border-gofa-hair pb-4"
       >
         {modes.map((mode, index) => (
           <button
@@ -291,7 +291,7 @@ export function GofaAiAssistant({
             onFocus={revealTab}
             onKeyDown={event => onTabKeyDown(event, index)}
             onClick={() => setActiveTab(mode)}
-            className={`scroll-mt-36 scroll-mb-12 border px-2 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald sm:px-5 ${
+            className={`min-w-0 flex-[1_1_8rem] scroll-mt-36 scroll-mb-12 border sm:flex-none px-2 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald sm:px-5 ${
               activeTab === mode
                 ? 'border-gofa-forest bg-gofa-forest text-white'
                 : 'border-gofa-hair bg-gofa-paper text-gofa-ink hover:border-gofa-emerald'
@@ -310,11 +310,11 @@ export function GofaAiAssistant({
         tabIndex={0}
         className="scroll-mt-36 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald"
       >
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left Column: Starter Prompts, Trip Context & Question Form */}
           <div className="space-y-8 lg:col-span-5">
             {/* Starter Prompts */}
-            <div className="border border-gofa-hair bg-gofa-paper p-6">
+            <div className="border border-gofa-hair bg-gofa-paper p-[min(1.5rem,5vw)]">
               <h2 className="font-display text-xl font-normal text-gofa-ink">
                 {labels.starterPromptsHeading}
               </h2>
@@ -339,7 +339,7 @@ export function GofaAiAssistant({
             {/* Trip Context & Chat Input Form */}
             <form
               onSubmit={handleFormSubmit}
-              className="space-y-5 border border-gofa-hair bg-gofa-mist/60 p-6"
+              className="space-y-5 border border-gofa-hair bg-gofa-mist/60 p-[min(1.5rem,5vw)]"
             >
               <h3 className="text-xs font-semibold uppercase tracking-wider text-gofa-forest">
                 {labels.tripContextHeading}
@@ -454,7 +454,7 @@ export function GofaAiAssistant({
           >
             {assistantResponse && (
               <>
-                <section className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8">
+                <section className="border border-gofa-hair bg-gofa-paper p-[min(1.5rem,5vw)] sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair pb-4">
                     <h2
                       ref={resultHeading}
@@ -475,7 +475,7 @@ export function GofaAiAssistant({
 
                   {/* Optional Dynamic Trip Budget Breakdown */}
                   {assistantResponse.budgetEstimate && (
-                    <div className="mt-8 border border-gofa-hair bg-gofa-mist/50 p-5">
+                    <div className="mt-8 border border-gofa-hair bg-gofa-mist/50 p-[min(1.25rem,4vw)]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-display text-lg font-normal text-gofa-forest">
                           {labels.budgetCardHeading} (
@@ -489,8 +489,8 @@ export function GofaAiAssistant({
                         </span>
                       </div>
 
-                      <div className="mt-4 grid gap-4 border-b border-gofa-hair pb-4 sm:grid-cols-2">
-                        <div className="border border-gofa-hair bg-gofa-paper p-3.5">
+                      <div className="mt-4 grid grid-cols-1 gap-4 border-b border-gofa-hair pb-4 sm:grid-cols-2">
+                        <div className="border border-gofa-hair bg-gofa-paper p-[min(0.875rem,3vw)]">
                           <span className="text-xs text-gofa-slate">
                             {labels.perPersonLabel}
                           </span>
@@ -502,7 +502,7 @@ export function GofaAiAssistant({
                             ≈ USD ${assistantResponse.budgetEstimate.perPersonUsd}
                           </p>
                         </div>
-                        <div className="border border-gofa-hair bg-gofa-paper p-3.5">
+                        <div className="border border-gofa-hair bg-gofa-paper p-[min(0.875rem,3vw)]">
                           <span className="text-xs text-gofa-slate">
                             {labels.groupTotalLabel}
                           </span>
@@ -516,7 +516,7 @@ export function GofaAiAssistant({
                         </div>
                       </div>
 
-                      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                      <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-3 text-xs">
                         <div>
                           <dt className="text-gofa-slate">{labels.accommodationLabel}</dt>
                           <dd className="mt-0.5 font-mono font-semibold text-gofa-ink">
@@ -551,7 +551,7 @@ export function GofaAiAssistant({
                 </section>
 
                 {assistantResponse.citations.length > 0 && (
-                  <section className="border border-gofa-hair bg-gofa-paper p-6">
+                  <section className="border border-gofa-hair bg-gofa-paper p-[min(1.5rem,5vw)]">
                     <h3 className="font-display text-xl font-normal text-gofa-ink">
                       {labels.citationsHeading} ({assistantResponse.citations.length})
                     </h3>
@@ -559,7 +559,7 @@ export function GofaAiAssistant({
                       {labels.citationsSub}
                     </p>
 
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {assistantResponse.citations.map((cit) => {
                         const badge = getProvenanceBadgeStyle(cit.recordType)
                         return (
@@ -624,8 +624,8 @@ export function GofaAiAssistant({
         hidden={activeTab !== 'search'}
       >
         <div className="space-y-8">
-          <div className="border border-gofa-hair bg-gofa-mist/60 p-6">
-            <div className="grid gap-6 md:grid-cols-12">
+          <div className="border border-gofa-hair bg-gofa-mist/60 p-[min(1.5rem,5vw)]">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
               <div className="md:col-span-7">
                 <label
                   htmlFor="gofa-unified-search-input"
@@ -639,7 +639,7 @@ export function GofaAiAssistant({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={labels.searchInputPlaceholder}
-                  className="mt-2 w-full scroll-mt-36 border border-gofa-hair bg-gofa-paper px-4 py-3 text-sm text-gofa-ink focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-emerald"
+                  className="mt-2 min-w-0 w-full scroll-mt-36 border border-gofa-hair bg-gofa-paper px-4 py-3 text-sm text-gofa-ink focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-emerald"
                 />
               </div>
 
@@ -656,8 +656,8 @@ export function GofaAiAssistant({
                       onClick={() => setSelectedEntityType(type)}
                       className={
                         selectedEntityType === type
-                          ? 'bg-gofa-forest px-2.5 py-1.5 text-xs font-semibold text-white'
-                          : 'border border-gofa-hair bg-gofa-paper px-2.5 py-1.5 text-xs text-gofa-ink hover:border-gofa-emerald'
+                          ? 'max-w-full bg-gofa-forest px-2.5 py-1.5 text-xs font-semibold text-white'
+                          : 'max-w-full border border-gofa-hair bg-gofa-paper px-2.5 py-1.5 text-xs text-gofa-ink hover:border-gofa-emerald'
                       }
                     >
                       {getEntityTypeLabel(type)}
@@ -678,17 +678,17 @@ export function GofaAiAssistant({
           </div>
 
           {liveSearchResults.length === 0 ? (
-            <div className="border border-gofa-hair bg-gofa-paper p-10 text-center text-sm text-gofa-slate">
+            <div className="border border-gofa-hair bg-gofa-paper p-[min(2.5rem,6vw)] text-center text-sm text-gofa-slate">
               {labels.noSearchResults}
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {liveSearchResults.map(({ chunk }) => {
                 const badge = getProvenanceBadgeStyle(chunk.recordType)
                 return (
                   <article
                     key={chunk.id}
-                    className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6 transition-colors hover:border-gofa-emerald"
+                    className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-[min(1.5rem,5vw)] transition-colors hover:border-gofa-emerald"
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

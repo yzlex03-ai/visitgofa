@@ -149,6 +149,7 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
   }))
   await key('Shift+Tab')
   await selected(assistant, labels.tabAssistant)
+  // Check the Sawla link before exercising another query at enlarged text.
   await search.tap()
   const link = results.first().getByRole('link')
   const target = new URL(await link.getAttribute('href'), origin)
@@ -156,6 +157,63 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
   await page.waitForURL(target.href)
   await page.locator('main h1').waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
+  await page.goto(origin + '/' + locale + '/assistant', { waitUntil: 'networkidle' })
+  await checkSearchReflow(page, labels, am)
+  console.log(locale, '200% text, destination story, empty and restored filter results passed')
   await page.close()
   console.log(locale, 'homepage starter, keyboard tabs, delayed reply,', names.size, 'named search links and navigation passed')
+}
+
+// A name found only in the destination story should survive a filter round trip.
+async function checkSearchReflow(page, labels, am) {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '200%'
+    await document.fonts.ready
+  })
+  const panel = page.getByRole('tabpanel')
+  const fits = async () => {
+    assert.ok(await panel.evaluate(el =>
+      document.documentElement.scrollWidth <= innerWidth && el.scrollWidth <= el.clientWidth &&
+      [...document.querySelectorAll('main [role=tab],main [role=group] button')]
+        .every(button => button.scrollWidth <= button.clientWidth)))
+  }
+  await fits()
+  await page.getByRole('tab', { name: labels.tabSearch }).tap()
+  const box = panel.getByRole('searchbox')
+  const filters = panel.getByRole('group', { name: labels.filterEntityTypeLabel })
+  const all = filters.getByRole('button', { name: labels.typeAll, exact: true })
+  const business = filters.getByRole('button', { name: labels.typeBusiness, exact: true })
+  const query = am ? 'ቱርሞ' : 'Turmo'
+  const source = panel.locator('article a')
+  const count = panel.getByRole('status').locator('strong')
+  await box.fill(query)
+  await source.first().waitFor()
+  const path = await source.first().getAttribute('href')
+  assert.equal(path, '/' + (am ? 'am' : 'en') + '/destinations/melo-koza-omo-gorge-escarpment')
+  const initial = await source.count()
+  assert.equal(await count.innerText(), String(initial))
+  await fits()
+  await box.press('Tab')
+  const focused = el => el === document.activeElement
+  assert.ok(await all.evaluate(focused))
+  for (let i = 0; i < 10 && !await business.evaluate(focused); i++) await page.keyboard.press('Tab')
+  assert.ok(await business.evaluate(focused))
+  await page.keyboard.press('Space')
+  await panel.getByText(labels.noSearchResults).waitFor()
+  assert.equal(await count.innerText(), '0')
+  assert.equal(await source.count(), 0)
+  assert.ok(await business.evaluate(focused))
+  assert.equal(await business.getAttribute('aria-pressed'), 'true')
+  await fits()
+  for (let i = 0; i < 10 && !await all.evaluate(focused); i++) await page.keyboard.press('Shift+Tab')
+  assert.ok(await all.evaluate(focused))
+  await page.keyboard.press('Enter')
+  await source.first().waitFor()
+  assert.ok(await all.evaluate(focused))
+  assert.equal(await box.inputValue(), query)
+  assert.equal(await source.count(), initial)
+  assert.equal(await source.first().getAttribute('href'), path)
+  assert.equal(await count.innerText(), String(initial))
+  await fits()
 }

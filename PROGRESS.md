@@ -102,7 +102,13 @@ In Chromium mobile emulation, the no-match response cleared previous links, the 
 
 On loopback in both languages, a non-default homepage question opened in Assistant. A held response from the production API left Search focused with its query, scroll and 18 Sawla results unchanged. Switching back showed the completed answer. Chromium checks covered 320, 390 and 1280 CSS pixels, including reduced motion and focus below the sticky header. The corpus had 44 unique titles per language and all 29 distinct paths per language returned localized pages. Both private and synthetic release metadata passed. No physical device or screen-reader test.
 
-Match all four Actions jobs to the current head before continuing. Next review keyboard focus and status feedback when filtering Search to zero results and restoring the list, especially at narrow widths with enlarged text.
+### Enlarged text and guide search · 15 December 2026
+
+[All four jobs passed at c643552](https://github.com/yzlex03-ai/visitgofa/actions/runs/49393900553). At 320 CSS pixels with 200% text, Search needed 382 pixels in English and 324 in Amharic. The tabs now wrap, the grids can shrink and nested card padding leaves space for results and estimates. Both modes fit the viewport in the loopback check.
+
+The search corpus skipped destination story paragraphs. Searching for Turmo or ቱርሞ now finds the existing Melo Koza guide without modifying its access warnings. In both languages, Space on the business filter removed the guide and showed a localized empty state with count zero. Enter on All restored it with the same query. Focus stayed on each chosen filter. This is browser evidence only.
+
+Match the four Actions jobs to the head before editing. Next review whether search results for price and contact questions consistently distinguish sample directory records from estimates and sourced guides, without adding unverified information.
 
 ### Open work
 
