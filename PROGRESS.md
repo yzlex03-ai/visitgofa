@@ -4,7 +4,7 @@
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
-- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 30 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 34 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
 ### Cloud review evidence
@@ -76,7 +76,13 @@ All 26 cases passed through the loopback production API, including unrelated Lak
 
 [All four jobs passed at d2d0b3e](https://github.com/yzlex03-ai/visitgofa/actions/runs/49251811937). The assistant missed three citations and dropped the Sawla–Bulki route when questions used spellings from the sample directory. Matching now accepts both ቡልኪ and ቡልቂ, and both ሜሎ ኮዛ and መሎ ኮዛ. The visitor's wording and source names stay intact. The editorial choice of preferred spellings remains open.
 
-The four new cases failed before the fix. On loopback, all 30 passed and the four spelling pairs produced identical answers and citation paths through the production API. Mobile Chromium checked seven English and nine Amharic submissions, including the Bulki guide and Melo Koza coffee story. Match the four Actions jobs to the current draft head before proceeding. Next review whether questions naming a specific town return only relevant directory samples with full demo disclosures.
+The four new cases failed before the fix. On loopback, all 30 passed and the four spelling pairs produced identical answers and citation paths through the production API. Mobile Chromium checked seven English and nine Amharic submissions, including the Bulki guide and Melo Koza coffee story.
+
+### Directory answers by town · 14 December 2026
+
+[All four jobs passed at 3ecc997](https://github.com/yzlex03-ai/visitgofa/actions/runs/49252736405). A Bulki hotel question cited a Sawla sample and a Sawla guesthouse question cited a Bulki sample. The assistant now checks a recognized destination against the listing's own town as well as its service type. When no record matches, it explains the demo directory's limits without implying that no such service exists.
+
+On loopback, 34 assistant evaluations and 20 mobile chat submissions passed. A separate local check covered 36 combinations of six destination names, three services (hotel, guesthouse, restaurant) and both languages. This does not verify real businesses or cover every place name. Match all four Actions jobs to the head before continuing. Next review coverage of unfamiliar place names and mixed location questions, including out-of-area directory requests.
 
 ### Open work
 

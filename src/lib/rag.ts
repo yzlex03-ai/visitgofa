@@ -960,7 +960,11 @@ export function generateGroundedTravelResponse(params: {
       ? 'ወቅታዊ መረጃውን ማረጋገጥ አልችልም። ከመጓዝዎ በፊት በአካባቢው ያረጋግጡ።'
       : 'I cannot verify current details. Check locally before you travel.')
   }
-  if (!topChunks.length) {
+  if (evidence.directoryMiss) {
+    lines.push(am
+      ? 'በሙከራ ማውጫው ውስጥ ለጥያቄዎ ተዛማጅ መዝገብ የለም። አገልግሎቱ በአካባቢው መኖሩን ወይም ዋጋውን ማረጋገጥ አልችልም።'
+      : 'The demo directory has no matching listing. I cannot verify local availability or prices.')
+  } else if (!topChunks.length) {
     lines.push(am
       ? 'ለዚህ ጥያቄ የተረጋገጠ መረጃ የለኝም። ስለ ጎፋ መዳረሻዎች ወይም ስለ ሁለት፣ አራት ወይም ሰባት ቀናት የጉዞ ዕቅድ ይጠይቁ።'
       : 'I have no reliable VisitGofa source for that question. Try a Gofa destination or a two, four or seven day itinerary.')

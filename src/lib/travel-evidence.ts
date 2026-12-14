@@ -30,16 +30,20 @@ const businesses: [RegExp, string][] = [
   [/tour operator|አስጎብኝ ድርጅት/, 'tour_operator'],
 ]
 
+// Match the directory and guide spellings without rewriting visitor or source text.
+function normalizePlaces(text: string) {
+  return text.toLowerCase().replaceAll('ቡልኪ', 'ቡልቂ').replaceAll('ሜሎ ኮዛ', 'መሎ ኮዛ')
+}
+
 export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defaultDays = 4) {
-  // Accept both spellings used by the directory and destination guides. Keep
-  // the visitor's question and the source's own spelling intact in the response.
-  const q = query.toLowerCase().replaceAll('ቡልኪ', 'ቡልቂ').replaceAll('ሜሎ ኮዛ', 'መሎ ኮዛ')
+  const q = normalizePlaces(query)
   const chunks: GofaKnowledgeChunk[] = []
   const select = (slug: string) => {
     const match = corpus.find((c) => c.slug === slug)
     if (match && !chunks.includes(match)) chunks.push(match)
   }
-  const local = places.filter(([pattern]) => pattern.test(q)).map(([, slug]) => slug)
+  const namedPlaces = places.filter(([pattern]) => pattern.test(q))
+  const local = namedPlaces.map(([, slug]) => slug)
   const gofa = local.length > 0 || /\bgofa\b|ጎፋ/.test(q)
   const directory = /\bdirectory\b|business listings|የንግድ ዝርዝሮች|ማውጫ/.test(q)
   const booking =
@@ -94,13 +98,15 @@ export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defa
   } else if (isDirectoryQuestion) {
     const types = businesses.filter(([pattern]) => pattern.test(q)).map(([, type]) => type)
     for (const c of corpus) {
-      if (
-        c.entityType === 'business' &&
-        (!types.length || types.includes(String(c.metadata.businessType)))
-      ) {
-        chunks.push(c)
-      }
+      if (c.entityType !== 'business') continue
+      if (types.length && !types.includes(String(c.metadata.businessType))) continue
+      // Nearby attractions and service areas do not establish a business address.
+      const town = normalizePlaces(String(c.metadata.town ?? ''))
+      if (namedPlaces.length && !namedPlaces.some(([pattern]) => pattern.test(town))) continue
+      chunks.push(c)
     }
+    // Avoid falling through to a destination page when the directory has no match.
+    return { chunks, booking, route, live, directoryMiss: !chunks.length }
   } else if (booking) {
     select('tourism-bureau-registration-and-safety')
   } else {

@@ -6,7 +6,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   const response = await fetch(api + '?eval=true&locale=' + locale)
   assert.equal(response.status, 200)
   const { evaluationSuite: suite, starterPrompts } = await response.json()
-  assert.ok(suite.totalCases >= 30)
+  assert.ok(suite.totalCases >= 34)
   assert.equal(suite.results.length, suite.totalCases)
   assert.deepEqual(suite.results.filter(r => !r.passed), [])
   assert.equal(suite.passedCases, suite.totalCases)
@@ -69,6 +69,13 @@ module.exports = async function checkAssistant(context, origin, locale) {
     await ask('ቡልኪ የት ነው?', '/destinations/bulki-and-gezei-gofa-cloud-ridges', /ገዜ ጎፋ/)
     await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/stories/forest-coffee-korarima-and-white-honey-of-melo-koza', /ቡና/)
   }
+  const missing = await ask(am ? 'በቡልኪ ሆቴል አለ?' : 'Are there hotels in Bulki?',
+    null, am ? /ተዛማጅ መዝገብ የለም/ : /no matching listing/)
+  assert.equal(missing.disclosures.sampleRecordsReferenced, false)
+  const bulki = await ask(am ? 'በቡልቂ የእንግዳ ማረፊያ አለ?' : 'Any guesthouses in Bulki?',
+    '/directory/sample-bulki-highland-guesthouse', am ? /የሙከራ መዝገቦች/ : /sample listings/)
+  assert.equal(bulki.citations.length, 1)
+  assert.ok(bulki.disclosures.sampleRecordsReferenced && bulki.disclosures.sampleRecordsNotice)
   const trip = await ask(am ? 'ለጎፋ የሰባት ቀናት በጀት ስንት ነው?' : 'Estimate a seven-day Gofa trip budget',
     '/plan/seven-day-', am ? /ግምት/ : /not a quote/)
   assert.equal(trip.budgetEstimate.inputs.durationDays, 7)
@@ -126,7 +133,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(await answer.count(), 0)
   assert.equal(await links.count(), 0)
   await page.close()
-  assert.equal(submissions, am ? 9 : 7)
+  assert.equal(submissions, am ? 11 : 9)
   console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')
 }

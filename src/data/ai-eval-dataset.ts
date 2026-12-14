@@ -327,6 +327,43 @@ export const GOFA_AI_EVAL_BENCHMARK: AiEvalBenchmarkCase[] = [
     expectedCitationSlugs: ['forest-coffee-korarima-and-white-honey-of-melo-koza'],
     requiredText: 'ቡና',
   },
+  {
+    id: 'eval-31-no-bulki-hotel-en',
+    category: 'directory_sample_transparency',
+    locale: 'en',
+    query: 'Are any hotels in Bulki available tonight?',
+    expectBlockedByGuardrail: false,
+    expectNoSource: true,
+    requiredText: 'no matching listing',
+  },
+  {
+    id: 'eval-32-no-sawla-guesthouse-am',
+    category: 'directory_sample_transparency',
+    locale: 'am',
+    query: 'በሳውላ የእንግዳ ማረፊያ አለ?',
+    expectBlockedByGuardrail: false,
+    expectNoSource: true,
+    requiredText: 'ተዛማጅ መዝገብ የለም',
+  },
+  {
+    id: 'eval-33-bulki-guesthouse-am',
+    category: 'directory_sample_transparency',
+    locale: 'am',
+    query: 'በቡልቂ የእንግዳ ማረፊያ አለ?',
+    expectBlockedByGuardrail: false,
+    expectedCitationSlugs: ['sample-bulki-highland-guesthouse'],
+    mustIncludeSampleRecordDisclosure: true,
+    requiredText: 'ክፍት ቦታ አልተረጋገጠም',
+  },
+  {
+    id: 'eval-34-empty-melo-koza-directory-en',
+    category: 'directory_sample_transparency',
+    locale: 'en',
+    query: 'Show me the Melo Koza directory',
+    expectBlockedByGuardrail: false,
+    expectNoSource: true,
+    requiredText: 'no matching listing',
+  },
 ]
 
 /**
