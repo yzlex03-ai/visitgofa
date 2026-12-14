@@ -139,7 +139,67 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(await answer.count(), 0)
   assert.equal(await links.count(), 0)
   await page.close()
+  await checkKeyboard(context, route, api, locale)
   assert.equal(submissions, am ? 12 : 10)
   console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')
+}
+
+// Check a directory miss after a cited answer, then move back to the
+// question during a delayed response. Both answers come from the production API.
+async function checkKeyboard(context, route, api, locale) {
+  const am = locale === 'am'
+  const page = await context.newPage()
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': am ? '192.0.2.22' : '192.0.2.21' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto(route, { waitUntil: 'networkidle' })
+  const input = page.locator('#gofa-assistant-question')
+  const submit = page.locator('main form button[type=submit]')
+  const panel = page.locator('main [aria-live=polite]')
+  const answer = page.getByTestId('assistant-answer')
+  const focused = el => el === document.activeElement
+  assert.ok(await panel.locator('article a').count())
+  await input.fill(am ? 'ጂንካ የሆቴል ማውጫ' : 'Jinka hotel directory')
+  await input.press('Tab')
+  assert.ok(await submit.evaluate(focused))
+  await page.keyboard.press('Enter')
+  await panel.locator('h2:focus').waitFor()
+  assert.match(await answer.innerText(), am ? /ተዛማጅ መዝገብ የለም/ : /no matching listing/)
+  assert.equal(await panel.locator('article a').count(), 0)
+  assert.equal(await panel.getAttribute('aria-busy'), 'false')
+  assert.ok(await panel.locator('h2').evaluate(el => {
+    const bounds = el.getBoundingClientRect()
+    return bounds.top >= document.querySelector('header').getBoundingClientRect().bottom && bounds.bottom <= innerHeight
+  }))
+  await page.keyboard.press('Shift+Tab')
+  assert.ok(await submit.evaluate(focused))
+  await page.keyboard.press('Shift+Tab')
+  assert.ok(await input.evaluate(focused))
+
+  let release
+  const wait = new Promise(resolve => { release = resolve })
+  let calls = 0
+  await page.route(api, async request => {
+    calls++
+    await wait
+    await request.continue()
+  })
+  await input.fill(am ? 'በሳውላ ወይስ በቡልቂ ሆቴል አለ?' : 'Hotels in Sawla or Bulki?')
+  await input.press('Tab')
+  await page.keyboard.press('Enter')
+  try {
+    await page.locator('main form button[type=submit][aria-disabled=true]').waitFor()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Shift+Tab')
+    assert.ok(await input.evaluate(focused))
+  } finally {
+    release()
+  }
+  await answer.waitFor()
+  assert.match(await answer.innerText(), am ? /በየትኛው ከተማ/ : /Which town/)
+  assert.equal(calls, 1)
+  assert.ok(await input.evaluate(focused))
+  assert.equal(await panel.locator('article a').count(), 0)
+  await page.close()
+  console.log(locale, 'keyboard result focus, stale links, duplicate submit and delayed clarification passed')
 }

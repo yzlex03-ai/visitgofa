@@ -90,7 +90,13 @@ On loopback, 34 assistant evaluations and 20 mobile chat submissions passed. A s
 
 On a private production build, 34 evaluations, 24 directory API cases and 22 mobile Chromium submissions passed. Tests check exact citations, sample and price disclosures, no unrelated budget, both directions of travel and the Oyda sample link. A separate local check covered 64 place, service and language combinations. The rules cover tested phrasings, not arbitrary itineraries. No live business lookup or physical device was used.
 
-Before continuing, match all four Actions jobs to the draft head. Next review how the mobile assistant announces no-match and clarification responses after a previous answer with citations, including keyboard focus and stale links in both languages.
+### Assistant keyboard navigation · 14 December 2026
+
+[All four jobs passed at ed4885c](https://github.com/yzlex03-ai/visitgofa/actions/runs/49317979882). On both 320-pixel assistant pages, submitting by keyboard moved focus to the document body when the button became disabled. A keyboard submission now focuses the answer heading if the visitor stayed on the button. Moving back to the question while a reply is pending preserves focus there.
+
+In Chromium mobile emulation, the no-match response cleared previous links, the heading stayed visible below the header, and reverse Tab navigation returned to the form. Delaying the real loopback request let the check verify that pressing Enter twice issued only one request. Both languages passed. Physical keyboards and screen readers remain untested.
+
+Match all four Actions jobs to the head before continuing. Next check keyboard and localized accessible names when switching between the assistant and knowledge search, including a pending answer.
 
 ### Open work
 

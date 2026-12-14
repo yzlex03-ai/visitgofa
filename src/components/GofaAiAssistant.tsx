@@ -112,8 +112,15 @@ export function GofaAiAssistant({
     useState<GroundedAssistantResponse | null>(defaultInitialResponse)
 
   const resultPanel = useRef<HTMLDivElement>(null)
+  const resultHeading = useRef<HTMLHeadingElement>(null)
+  const requestFocus = useRef<Element | null>(null)
   useEffect(() => {
     if (assistantResponse && assistantResponse !== defaultInitialResponse) {
+      // Leave the visitor in place if they moved on while waiting for the reply.
+      if (document.activeElement !== requestFocus.current) return
+      if (requestFocus.current?.matches('button:focus-visible')) {
+        resultHeading.current?.focus({ preventScroll: true })
+      }
       resultPanel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
   }, [assistantResponse, defaultInitialResponse])
@@ -181,7 +188,10 @@ export function GofaAiAssistant({
 
   const runAssistantQuery = async (customMessage?: string) => {
     const targetMessage = (customMessage ?? questionInput).trim()
-    if (targetMessage.length < 2) return
+    if (isLoading || targetMessage.length < 2) return
+
+    // Native disabled would blur the invoking button before the answer arrives.
+    requestFocus.current = document.activeElement
 
     setAssistantResponse(null)
     setIsLoading(true)
@@ -223,6 +233,7 @@ export function GofaAiAssistant({
   }
 
   const handleSelectStarterPrompt = async (promptText: string) => {
+    if (isLoading) return
     setQuestionInput(promptText)
     await runAssistantQuery(promptText)
   }
@@ -279,10 +290,10 @@ export function GofaAiAssistant({
                 {GOFA_ASSISTANT_STARTER_PROMPTS.map((item) => (
                   <button
                     key={item.id}
-                    disabled={isLoading}
+                    aria-disabled={isLoading}
                     type="button"
                     onClick={() => handleSelectStarterPrompt(item.prompt[locale])}
-                    className="block w-full border border-gofa-hair bg-gofa-mist/50 px-3.5 py-2.5 text-left text-xs leading-relaxed text-gofa-ink transition-colors hover:border-gofa-emerald hover:bg-gofa-mist"
+                    className="block w-full border border-gofa-hair bg-gofa-mist/50 px-3.5 py-2.5 text-left text-xs leading-relaxed text-gofa-ink transition-colors hover:border-gofa-emerald hover:bg-gofa-mist aria-disabled:opacity-60"
                   >
                     {item.prompt[locale]}
                   </button>
@@ -390,8 +401,9 @@ export function GofaAiAssistant({
 
               <button
                 type="submit"
-                disabled={isLoading || questionInput.trim().length < 2}
-                className="w-full bg-gofa-emerald py-3 text-xs font-semibold text-white transition-colors hover:bg-gofa-forest disabled:opacity-60"
+                disabled={questionInput.trim().length < 2}
+                aria-disabled={isLoading}
+                className="w-full bg-gofa-emerald py-3 text-xs font-semibold text-white transition-colors hover:bg-gofa-forest disabled:opacity-60 aria-disabled:opacity-60"
               >
                 {isLoading ? labels.askingButton : labels.askButton}
               </button>
@@ -409,7 +421,11 @@ export function GofaAiAssistant({
               <>
                 <section className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair pb-4">
-                    <h2 className="font-display text-2xl font-normal text-gofa-ink">
+                    <h2
+                      ref={resultHeading}
+                      tabIndex={-1}
+                      className="font-display text-2xl font-normal text-gofa-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald"
+                    >
                       {labels.responseHeading}
                     </h2>
                   </div>
