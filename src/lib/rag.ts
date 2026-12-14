@@ -966,7 +966,13 @@ export function generateGroundedTravelResponse(params: {
       : 'I have no reliable VisitGofa source for that question. Try a Gofa destination or a two, four or seven day itinerary.')
   }
   for (const chunk of topChunks) {
-    lines.push([chunk.summary, chunk.metadata.tips].filter(Boolean).join(' '))
+    if (evidence.tobaSite) {
+      lines.push(am
+        ? 'የቱርሞ ዋሻና መንታ ፏፏቴ በመሎ ኮዛ ወረዳ፣ በቶባ ቀበሌ ይገኛሉ። አሁን ለጉብኝት ክፍት መሆናቸውንና ትክክለኛውን የመግቢያ ቦታ ማረጋገጥ አልችልም። ለእያንዳንዱ ቦታ የመግቢያ ሁኔታን፣ ፈቃድንና የአስጎብኚ ዝግጅትን ከወረዳው ቱሪዝም ጽሕፈት ቤት ጋር በተናጠል ያረጋግጡ።'
+        : 'Turmo Cave and the twin waterfall are in Toba Kebele, Melo Koza district. I cannot verify current access or either entrance location. Check access, permits and guide arrangements separately for each site with the district tourism office.')
+    } else {
+      lines.push([chunk.summary, chunk.metadata.tips].filter(Boolean).join(' '))
+    }
   }
   if (budgetEstimate) {
     const { durationDays, partySize } = budgetEstimate.inputs

@@ -2,11 +2,12 @@ import type { GofaKnowledgeChunk } from './rag'
 
 // Free-text search can suggest loosely related pages. An answer needs positive
 // evidence for its topic, even when the form also supplies a default trip length.
+const meloKoza = 'melo-koza-omo-gorge-escarpment'
 const places: [RegExp, string][] = [
   [/\bmaze\b|hartebeest|ማዜ|ቆርኪ/, 'maze-valley-wildlife-corridor-zala'],
   [/\b(?:bulki|geze[i]? gofa)\b|ቡልቂ|ገዜ ጎፋ/, 'bulki-and-gezei-gofa-cloud-ridges'],
   [/\boyda\b|ኦይዳ/, 'oyda-cultural-villages-and-terraces'],
-  [/\bmelo[ -]?koza\b|መሎ ኮዛ/, 'melo-koza-omo-gorge-escarpment'],
+  [/\bmelo[ -]?koza\b|መሎ ኮዛ/, meloKoza],
   [/\blote\b|royal court|ሎቴ|ንጉሣዊ/, 'ancient-gofa-royal-hilltop-heritage'],
   [/\bsawla\b|ሳውላ/, 'sawla-highland-skyline-and-market'],
 ]
@@ -68,6 +69,15 @@ export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defa
     (plan || budget || (!!duration && gofa)) &&
     (!route || (plan && !/gpx|distance|how far|how long|ርቀት|ሰዓት/.test(q))) &&
     !booking && !isDirectoryQuestion
+
+  // The district guide is the source for both sites. Toba alone is ambiguous.
+  const toba = /\btoba\b|ቶባ/.test(q) && !/\b(?:lake|indonesia)\b|ሐይቅ|ሀይቅ|ኢንዶኔዥያ/.test(q)
+  const tobaSite = /\bturmo\b|ቱርሞ/.test(q) ||
+    (toba && (local.includes(meloKoza) || /\b(?:kebele|waterfalls?|cave)\b|ቀበሌ|ፏፏቴ|ዋሻ/.test(q)))
+  if (tobaSite && !isDirectoryQuestion) {
+    select(meloKoza)
+    return { chunks, booking, route, tobaSite }
+  }
 
   if (wantsPlan) {
     const itinerary = corpus.find(

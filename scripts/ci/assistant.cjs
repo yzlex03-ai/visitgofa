@@ -6,7 +6,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   const response = await fetch(api + '?eval=true&locale=' + locale)
   assert.equal(response.status, 200)
   const { evaluationSuite: suite, starterPrompts } = await response.json()
-  assert.ok(suite.totalCases >= 20)
+  assert.ok(suite.totalCases >= 26)
   assert.equal(suite.results.length, suite.totalCases)
   assert.deepEqual(suite.results.filter(r => !r.passed), [])
   assert.equal(suite.passedCases, suite.totalCases)
@@ -85,6 +85,31 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await page.locator('main h1').waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
 
+  // Ask without naming the district, then follow the citation to its published evidence.
+  await page.goto(route, { waitUntil: 'networkidle' })
+  const toba = await ask(
+    am ? 'የቱርሞ ዋሻ የት ነው? ዛሬ መጎብኘት እችላለሁ? GPX አለ?' :
+      'Where is the twin waterfall in Toba? Can I visit today and get a GPX?',
+    '/destinations/melo-koza-omo-gorge-escarpment',
+    am ? /መሎ ኮዛ.*ቶባ ቀበሌ/ : /Toba Kebele, Melo Koza/,
+  )
+  assert.match(toba.answer, am ? /ማረጋገጥ አልችልም/ : /cannot verify current access/)
+  assert.match(toba.answer, am ? /ፈቃድ.*አስጎብኚ.*በተናጠል/ : /permits.*guide arrangements.*separately/)
+  assert.match(toba.answer, am ? /GPX ፋይል የለም/ : /No verified GPX download/)
+  assert.doesNotMatch(toba.answer, /\d|open today|ክፍት ነው/i)
+  await links.first().tap()
+  await page.waitForURL(origin + toba.citations[0].canonicalPath)
+  const guide = page.locator('main')
+  await guide.locator('h1').waitFor()
+  assert.match(await guide.locator('h1').innerText(), am ? /መሎ ኮዛ.*ቶባ/ : /Melo Koza.*Toba/)
+  const copy = await guide.innerText()
+  assert.match(copy, am ? /ቶባ ቀበሌ.*ቱርሞ ዋሻ.*መንታ ፏፏቴ/ : /Turmo Cave.*twin waterfall.*Toba kebele/i)
+  assert.match(copy, am ? /የእያንዳንዱን ቦታ.*ይጠይቁ/ : /access to each site separately/)
+  assert.match(copy, am ? /የዋሻውን አቅጣጫ.*አይጠቀሙበት/ : /cannot be used to find the cave/)
+  const source = 'https://setourismbureau.gov.et/toba-turmo-cave-twin-waterfall/'
+  assert.ok(await guide.locator('section[aria-labelledby=sources] a[href="' + source + '"]').isVisible())
+  console.log(locale, 'Toba location, access caution and linked district guide passed')
+
   // A failed call must not leave the preceding budget visible or generate a new answer.
   await page.goto(route, { waitUntil: 'networkidle' })
   await answer.waitFor()
@@ -95,6 +120,6 @@ module.exports = async function checkAssistant(context, origin, locale) {
   assert.equal(await answer.count(), 0)
   assert.equal(await links.count(), 0)
   await page.close()
-  console.log(locale, 'mobile assistant passed, six real chat answers,', seen.size,
+  console.log(locale, 'mobile assistant passed, seven real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')
 }

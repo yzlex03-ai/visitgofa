@@ -4,7 +4,7 @@
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
-- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 20 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 26 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
 ### Cloud review evidence
@@ -65,6 +65,12 @@ The offline browser check at 390 CSS pixels pans the map, tabs through 13 pins a
 [All four jobs passed at 070448f](https://github.com/yzlex03-ai/visitgofa/actions/runs/49204288632). On loopback at 320 × 640, both map pages transferred 396 KiB of encoded first-party JavaScript before the map was visible. Deferring MapLibre reduced that to 129 KiB until scroll. The total still reached 396 KiB after scrolling or with the map initially visible at 390 × 844. Home measured 105 KiB and the planner 129–130 KiB.
 
 The browser fixture now also blocks the deferred script in both languages and checks status, focus, text selection and guide navigation. With a delayed script, Maze selected before load stayed centered after load. Separately, real Liberty tiles loaded in mobile Chromium emulation with Latin-script labels, attribution, zoom levels 9 and 10, service pin toggles and keyboard selection. No physical device check.
+
+### Toba location and access · 14 December 2026
+
+Four English and Amharic questions about Toba or Turmo initially returned no local citation. The assistant now points to the existing localized Melo Koza guide, identifies Toba Kebele and advises separate access, permit and guide checks. The [bureau's indexed article](https://setourismbureau.gov.et/toba-turmo-cave-twin-waterfall/) supports the location. The direct page returned HTTP 503 during review. Its sample itinerary does not establish current access, entrance coordinates, travel time or a GPX track. The guide copy and satellite records are unchanged.
+
+All 26 cases passed through the loopback production API, including unrelated Lake Toba questions. Mobile Chromium passed seven chat submissions per language, localized citation navigation and simulated network failure. Before continuing, confirm all four Actions jobs on the new head. Next compare local place-name spelling variants with bilingual assistant coverage.
 
 ### Open work
 
