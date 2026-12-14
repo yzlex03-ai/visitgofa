@@ -60,7 +60,11 @@ At that checkpoint pressing Enter on the Maze pin moved focus to the page body. 
 
 The offline browser check at 390 CSS pixels pans the map, tabs through 13 pins and verifies each focused pin is visible and unobstructed with one tile unavailable. Forward and reverse traversal also passed at 320 and 1280 CSS pixels on loopback in both languages. A separate live Liberty check verified Latin-script labels, attribution, zoom levels 9 and 10, eight restored service links and focus moving to Melo Koza while Maze stayed selected. These are browser emulation results. Physical devices and assistive technology remain untested.
 
-Before continuing, match all four jobs to the draft head. Next measure mobile load cost on the home, map and planner routes, including script transfer before interaction. Keep live provider traffic separate from the offline CI suite.
+### Mobile map loading · 14 December 2026
+
+[All four jobs passed at 070448f](https://github.com/yzlex03-ai/visitgofa/actions/runs/49204288632). On loopback at 320 × 640, both map pages transferred 396 KiB of encoded first-party JavaScript before the map was visible. Deferring MapLibre reduced that to 129 KiB until scroll. The total still reached 396 KiB after scrolling or with the map initially visible at 390 × 844. Home measured 105 KiB and the planner 129–130 KiB.
+
+The browser fixture now also blocks the deferred script in both languages and checks status, focus, text selection and guide navigation. With a delayed script, Maze selected before load stayed centered after load. Separately, real Liberty tiles loaded in mobile Chromium emulation with Latin-script labels, attribution, zoom levels 9 and 10, service pin toggles and keyboard selection. No physical device check.
 
 ### Open work
 

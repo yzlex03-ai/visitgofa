@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import maplibregl from 'maplibre-gl'
+import type MapLibre from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {
   GOFA_CATEGORIES,
@@ -54,11 +54,12 @@ const CATEGORY_COLORS: Record<CategorySlug, string> = {
 }
 
 function addPin(
-  map: maplibregl.Map,
+  renderer: typeof MapLibre,
+  map: MapLibre.Map,
   element: HTMLElement,
   coordinates: { lng: number; lat: number },
 ) {
-  const marker = new maplibregl.Marker({ element })
+  const marker = new renderer.Marker({ element })
     .setLngLat(coordinates)
     .addTo(map)
 
@@ -98,11 +99,12 @@ export function GofaMapExplorer({
   initialSlug?: string
 }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
-  const mapInstanceRef = useRef<maplibregl.Map | null>(null)
-  const markersRef = useRef(new Map<string, maplibregl.Marker>())
-  const businessMarkersRef = useRef<maplibregl.Marker[]>([])
+  const mapInstanceRef = useRef<MapLibre.Map | null>(null)
+  const markersRef = useRef(new Map<string, MapLibre.Marker>())
+  const businessMarkersRef = useRef<MapLibre.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
+  const [renderer, setRenderer] = useState<typeof MapLibre | null>(null)
   const [mapUnavailable, setMapUnavailable] = useState(false)
   const [showTrails, setShowTrails] = useState(false)
   const [trailsReady, setTrailsReady] = useState(false)
@@ -160,19 +162,49 @@ export function GofaMapExplorer({
     )
   }, [selectedDestination])
 
+  // Keep the text picker usable without downloading WebGL code below the fold.
+  useEffect(() => {
+    const viewport = mapContainerRef.current
+    if (!viewport) return
+    let active = true
+    const load = async () => {
+      try {
+        const library = await import('maplibre-gl')
+        if (active) setRenderer(library.default)
+      } catch {
+        if (active) setMapUnavailable(true)
+      }
+    }
+    let observer: IntersectionObserver | undefined
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer?.disconnect()
+        void load()
+      })
+      observer.observe(viewport)
+    } else {
+      void load()
+    }
+    return () => {
+      active = false
+      observer?.disconnect()
+    }
+  }, [])
+
   // Initialize MapLibre GL JS with OpenFreeMap vector tiles
   useEffect(() => {
-    if (mapUnavailable || !mapContainerRef.current || mapInstanceRef.current) return
+    if (!renderer || mapUnavailable || !mapContainerRef.current || mapInstanceRef.current) return
 
     const styleUrl =
       process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
       'https://tiles.openfreemap.org/styles/liberty'
 
-    const initialArea = MAPPED_DESTINATIONS.find(area => area.slug === initialSlug)
-      ?? MAPPED_DESTINATIONS[0]
-    let map: maplibregl.Map
+    // A visitor may have changed the selection while the module was loading.
+    const initialArea = selectedDestination
+    let map: MapLibre.Map
     try {
-      map = new maplibregl.Map({
+      map = new renderer.Map({
         container: mapContainerRef.current,
         style: styleUrl,
         center: [initialArea.coordinates.lng, initialArea.coordinates.lat],
@@ -195,11 +227,11 @@ export function GofaMapExplorer({
     map.once('styledata', () => map.off('error', onStyleError))
 
     map.addControl(
-      new maplibregl.NavigationControl({ visualizePitch: true }),
+      new renderer.NavigationControl({ visualizePitch: true }),
       'top-right',
     )
     map.addControl(
-      new maplibregl.AttributionControl({ compact: true }),
+      new renderer.AttributionControl({ compact: true }),
       'bottom-right',
     )
 
@@ -237,7 +269,7 @@ export function GofaMapExplorer({
       map.remove()
       mapInstanceRef.current = null
     }
-  }, [mapUnavailable])
+  }, [renderer, mapUnavailable])
 
   // Toggle trail layer visibility
   useEffect(() => {
@@ -255,7 +287,7 @@ export function GofaMapExplorer({
   // Sync destination markers
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map) return
+    if (!map || !renderer) return
 
     markersRef.current.forEach((m) => m.remove())
     markersRef.current.clear()
@@ -282,21 +314,21 @@ export function GofaMapExplorer({
         })
       })
 
-      markersRef.current.set(dest.slug, addPin(map, el, dest.coordinates))
+      markersRef.current.set(dest.slug, addPin(renderer, map, el, dest.coordinates))
     })
-  }, [filteredDestinations, locale])
+  }, [renderer, filteredDestinations, locale])
 
   // Keep each button mounted so keyboard focus survives a selection change.
   useEffect(() => {
     markersRef.current.forEach((marker, slug) => {
       marker.getElement().setAttribute('aria-pressed', String(slug === selectedDestination.slug))
     })
-  }, [filteredDestinations, locale, selectedDestination.slug])
+  }, [renderer, filteredDestinations, locale, selectedDestination.slug])
 
   // Sync local business directory markers (square pins distinguished from circular destination pins)
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map) return
+    if (!map || !renderer) return
 
     businessMarkersRef.current.forEach((m) => m.remove())
     businessMarkersRef.current = []
@@ -328,9 +360,9 @@ export function GofaMapExplorer({
       el.title = `${tField(biz.name, locale)} — ${statusText}`
       el.setAttribute('aria-label', `${tField(biz.name, locale)} (${statusText})`)
 
-      businessMarkersRef.current.push(addPin(map, el, biz.coordinates))
+      businessMarkersRef.current.push(addPin(renderer, map, el, biz.coordinates))
     })
-  }, [showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
+  }, [renderer, showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
 
   const handleFlyToDestination = (dest: MappedDestination) => {
     setSelectedSlug(dest.slug)
@@ -411,6 +443,8 @@ export function GofaMapExplorer({
           <div
             hidden={mapUnavailable}
             ref={mapContainerRef}
+            data-testid="map-viewport"
+            aria-busy={!trailsReady}
             className="h-[520px] w-full"
             aria-label={labels.heading}
           />

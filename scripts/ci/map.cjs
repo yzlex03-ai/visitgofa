@@ -86,6 +86,7 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
   assert.equal(response.status(), 200)
   assert.equal(page.url(), url.href)
   assert.equal(await page.locator('main h1').textContent(), labels.heading)
+  await page.getByTestId('map-viewport').scrollIntoViewIfNeeded()
   const map = page.locator('.maplibregl-canvas')
   await map.waitFor()
   await map.scrollIntoViewIfNeeded()
@@ -170,7 +171,25 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
 async function checkFallback(page, url, labels, mode) {
   const choices = page.getByRole('group', { name: labels.flyTo })
   const first = choices.getByRole('button').first()
-  if (mode === 'no-webgl') {
+  const viewport = page.getByTestId('map-viewport')
+  if (mode === 'blocked-renderer') {
+    // A short screen should get the picker without fetching the large renderer.
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.goto(url.href, { waitUntil: 'networkidle' })
+    assert.ok(await viewport.evaluate(el => el.getBoundingClientRect().top >= innerHeight))
+    assert.equal(await page.locator('.maplibregl-canvas').count(), 0)
+    assert.equal(await choices.getByRole('button').count(), 5)
+    let blocked = false
+    await page.route('**/*.js', async route => {
+      blocked = true
+      await first.focus()
+      await route.abort('blockedbyclient')
+    })
+    await viewport.scrollIntoViewIfNeeded()
+    await page.getByRole('status').filter({ hasText: labels.unavailable }).waitFor()
+    assert.ok(blocked, 'Expected a deferred renderer request')
+    await page.unroute('**/*.js')
+  } else if (mode === 'no-webgl') {
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -192,6 +211,9 @@ async function checkFallback(page, url, labels, mode) {
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
   }
 
+  if (mode !== 'blocked-renderer') {
+    await viewport.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  }
   const status = page.getByRole('status').filter({ hasText: labels.unavailable })
   await status.waitFor()
   if (mode === 'no-webgl') assert.ok(await page.evaluate(() => window.deniedWebGL))
@@ -220,7 +242,7 @@ async function checkFallback(page, url, labels, mode) {
 
 module.exports = async function checkMap(page, url, labels) {
   await checkRenderedMap(page, url, labels)
-  for (const mode of ['blocked-style', 'no-webgl', 'one-tile']) {
+  for (const mode of ['blocked-style', 'no-webgl', 'one-tile', 'blocked-renderer']) {
     const probe = await page.context().newPage()
     const errors = []
     probe.on('pageerror', error => errors.push(error.message))
