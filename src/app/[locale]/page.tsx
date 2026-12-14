@@ -10,7 +10,7 @@ import { GOFA_ASSISTANT_STARTER_PROMPTS } from '@/lib/rag'
 import { DestinationCard } from '@/components/DestinationCard'
 import {
   buildCanonicalAlternates,
-  buildWebSiteSearchActionJsonLd,
+  buildWebSiteJsonLd,
 } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -39,7 +39,7 @@ export default async function HomePage({
   const typedLocale = locale as AppLocale
   const tHome = await getTranslations('Home')
   const tCat = await getTranslations('Categories')
-  const webSiteJsonLd = buildWebSiteSearchActionJsonLd(typedLocale)
+  const webSiteJsonLd = buildWebSiteJsonLd(typedLocale)
 
   return (
     <main>

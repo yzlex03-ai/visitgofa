@@ -7,7 +7,7 @@
  *  - Gate B: JSON validity across all .json files
  *  - Gate C: Payload collection registration (12 collections including PracticalGuides, GuideBookingRequests & AuditLogs), API endpoints (10 routes including /api/practical, /api/guides/book & /api/health), pgvector schema in docker/init-db.sql, RAG knowledge engine (localized records with /practical canonical paths), practical guides/packing/FAQ dataset integrity, GuideBookingRequestForm.tsx + UmamiAnalytics.tsx UI integration, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, public/preview-showcase.html, & bilingual AI Anti-Hallucination Evaluation Dataset
  *  - Gate D: 100% English/Amharic key parity + TS/TSX translation call resolution + 14 Amharic linguistic review flags
- *  - Gate E: Schema.org JSON-LD (including WebSite SearchAction & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
+ *  - Gate E: Schema.org JSON-LD (including WebSite & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
  *  - Gate G: Security (sanitizer, rate-limiter, honeypot, prompt-injection guardrails, immutable AuditLogs RBAC, unconfirmed GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security & low-bandwidth caching headers in next.config.mjs, zero secrets)
  */
 
@@ -365,7 +365,7 @@ for (const fn of [
   'buildDirectoryItemListJsonLd',
   'buildItineraryJsonLd',
   'buildItineraryListJsonLd',
-  'buildWebSiteSearchActionJsonLd',
+  'buildWebSiteJsonLd',
   'buildPracticalFaqJsonLd',
 ]) {
   assert(schemaSrc.includes(fn), `Missing Schema.org helper ${fn} in src/lib/schema-org.ts`)

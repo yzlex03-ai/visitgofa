@@ -96,7 +96,13 @@ On a private production build, 34 evaluations, 24 directory API cases and 22 mob
 
 In Chromium mobile emulation, the no-match response cleared previous links, the heading stayed visible below the header, and reverse Tab navigation returned to the form. Delaying the real loopback request let the check verify that pressing Enter twice issued only one request. Both languages passed. Physical keyboards and screen readers remain untested.
 
-Match all four Actions jobs to the head before continuing. Next check keyboard and localized accessible names when switching between the assistant and knowledge search, including a pending answer.
+### Assistant and Search tabs · 15 December 2026
+
+[All four jobs passed at b2606ad](https://github.com/yzlex03-ai/visitgofa/actions/runs/49319192482). The homepage starter questions opened Assistant correctly but both tabs were in the Tab sequence, arrows did nothing and the group name stayed in English. The [W3C tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) now uses automatic activation with one tab stop, arrow wrapping, Home and End, localized names and linked panels. Search links name their source. The UI omits internal ranking scores. The question URL still opens Assistant. WebSite markup no longer describes it as a SearchAction.
+
+On loopback in both languages, a non-default homepage question opened in Assistant. A held response from the production API left Search focused with its query, scroll and 18 Sawla results unchanged. Switching back showed the completed answer. Chromium checks covered 320, 390 and 1280 CSS pixels, including reduced motion and focus below the sticky header. The corpus had 44 unique titles per language and all 29 distinct paths per language returned localized pages. Both private and synthetic release metadata passed. No physical device or screen-reader test.
+
+Match all four Actions jobs to the current head before continuing. Next review keyboard focus and status feedback when filtering Search to zero results and restoring the list, especially at narrow widths with enlarged text.
 
 ### Open work
 

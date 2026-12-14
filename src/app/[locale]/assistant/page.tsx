@@ -4,7 +4,7 @@ import { GofaAiAssistant } from '@/components/GofaAiAssistant'
 import {
   buildBreadcrumbJsonLd,
   buildCanonicalAlternates,
-  buildWebSiteSearchActionJsonLd,
+  buildWebSiteJsonLd,
 } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -41,14 +41,14 @@ export default async function AiAssistantPage({
     { name: tBrand('name'), path: '' },
     { name: tNav('assistant'), path: '/assistant' },
   ])
-  const webSiteSearchJsonLd = buildWebSiteSearchActionJsonLd(typedLocale)
+  const webSiteJsonLd = buildWebSiteJsonLd(typedLocale)
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([breadcrumbJsonLd, webSiteSearchJsonLd]),
+          __html: JSON.stringify([breadcrumbJsonLd, webSiteJsonLd]),
         }}
       />
 
@@ -78,6 +78,7 @@ export default async function AiAssistantPage({
           locale={typedLocale}
           initialQuery={typeof q === 'string' ? q.slice(0, 600) : ''}
           labels={{
+            modeLabel: tAssistant('modeLabel'),
             tabAssistant: tAssistant('tabAssistant'),
             tabSearch: tAssistant('tabSearch'),
             starterPromptsHeading: tAssistant('starterPromptsHeading'),

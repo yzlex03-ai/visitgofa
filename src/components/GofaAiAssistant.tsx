@@ -13,6 +13,7 @@ import {
 import type { AppLocale } from '@/i18n/routing'
 
 export interface AiAssistantLabels {
+  modeLabel: string
   tabAssistant: string
   tabSearch: string
   starterPromptsHeading: string
@@ -60,6 +61,9 @@ export interface AiAssistantLabels {
   badgeSample: string
 }
 
+const modes = ['assistant', 'search'] as const
+type Mode = (typeof modes)[number]
+
 const ENTITY_TYPE_ORDER: Array<KnowledgeEntityType | 'all'> = [
   'all',
   'destination',
@@ -82,7 +86,35 @@ export function GofaAiAssistant({
   labels: AiAssistantLabels
   initialQuery?: string
 }) {
-  const [activeTab, setActiveTab] = useState<'assistant' | 'search'>('assistant')
+  const [activeTab, setActiveTab] = useState<Mode>('assistant')
+  const id = React.useId()
+
+  function revealTab(event: React.FocusEvent<HTMLButtonElement>) {
+    const tab = event.currentTarget
+    // Check after native focus scrolling, including the sticky header at wider widths.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== tab || !tab.matches(':focus-visible')) return
+      const top = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
+      const bounds = tab.getBoundingClientRect()
+      if (bounds.top < top + 8 || bounds.bottom > window.innerHeight - 8) {
+        tab.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }
+    })
+  }
+
+  function onTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + modes.length - 1) % modes.length; break
+      case 'ArrowRight': next = (index + 1) % modes.length; break
+      case 'Home': next = 0; break
+      case 'End': next = modes.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    setActiveTab(modes[next])
+    document.getElementById(`${id}-tab-${modes[next]}`)?.focus()
+  }
 
   // AI Assistant state
   const [durationDays, setDurationDays] = useState<number>(4)
@@ -117,13 +149,13 @@ export function GofaAiAssistant({
   useEffect(() => {
     if (assistantResponse && assistantResponse !== defaultInitialResponse) {
       // Leave the visitor in place if they moved on while waiting for the reply.
-      if (document.activeElement !== requestFocus.current) return
+      if (activeTab !== 'assistant' || document.activeElement !== requestFocus.current) return
       if (requestFocus.current?.matches('button:focus-visible')) {
         resultHeading.current?.focus({ preventScroll: true })
       }
       resultPanel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     }
-  }, [assistantResponse, defaultInitialResponse])
+  }, [activeTab, assistantResponse, defaultInitialResponse])
 
   // Unified Search state
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery)
@@ -132,13 +164,14 @@ export function GofaAiAssistant({
   >('all')
 
   const liveSearchResults = useMemo(() => {
+    if (activeTab !== 'search') return []
     return searchGofaKnowledge({
       query: searchQuery,
       locale,
       entityType: selectedEntityType,
       limit: 18,
     })
-  }, [searchQuery, locale, selectedEntityType])
+  }, [activeTab, searchQuery, locale, selectedEntityType])
 
   const getEntityTypeLabel = (type: KnowledgeEntityType | 'all'): string => {
     switch (type) {
@@ -243,38 +276,40 @@ export function GofaAiAssistant({
       {/* Mode Switcher Tabs */}
       <div
         role="tablist"
-        aria-label="AI Assistant and Unified Knowledge Search Mode"
-        className="flex flex-wrap gap-3 border-b border-gofa-hair pb-4"
+        aria-label={labels.modeLabel}
+        className="grid grid-cols-2 gap-3 border-b border-gofa-hair pb-4 sm:flex"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'assistant'}
-          onClick={() => setActiveTab('assistant')}
-          className={
-            activeTab === 'assistant'
-              ? 'bg-gofa-forest px-5 py-2.5 text-sm font-semibold text-white'
-              : 'border border-gofa-hair bg-gofa-paper px-5 py-2.5 text-sm font-medium text-gofa-ink hover:border-gofa-emerald'
-          }
-        >
-          {labels.tabAssistant}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'search'}
-          onClick={() => setActiveTab('search')}
-          className={
-            activeTab === 'search'
-              ? 'bg-gofa-forest px-5 py-2.5 text-sm font-semibold text-white'
-              : 'border border-gofa-hair bg-gofa-paper px-5 py-2.5 text-sm font-medium text-gofa-ink hover:border-gofa-emerald'
-          }
-        >
-          {labels.tabSearch}
-        </button>
+        {modes.map((mode, index) => (
+          <button
+            key={mode}
+            id={`${id}-tab-${mode}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === mode}
+            aria-controls={`${id}-panel-${mode}`}
+            tabIndex={activeTab === mode ? 0 : -1}
+            onFocus={revealTab}
+            onKeyDown={event => onTabKeyDown(event, index)}
+            onClick={() => setActiveTab(mode)}
+            className={`scroll-mt-36 scroll-mb-12 border px-2 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald sm:px-5 ${
+              activeTab === mode
+                ? 'border-gofa-forest bg-gofa-forest text-white'
+                : 'border-gofa-hair bg-gofa-paper text-gofa-ink hover:border-gofa-emerald'
+            }`}
+          >
+            {mode === 'assistant' ? labels.tabAssistant : labels.tabSearch}
+          </button>
+        ))}
       </div>
 
-      {activeTab === 'assistant' ? (
+      <div
+        id={`${id}-panel-assistant`}
+        role="tabpanel"
+        aria-labelledby={`${id}-tab-assistant`}
+        hidden={activeTab !== 'assistant'}
+        tabIndex={0}
+        className="scroll-mt-36 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald"
+      >
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Left Column: Starter Prompts, Trip Context & Question Form */}
           <div className="space-y-8 lg:col-span-5">
@@ -580,8 +615,14 @@ export function GofaAiAssistant({
             )}
           </div>
         </div>
-      ) : (
-        /* Unified Cross-Portal Knowledge Search Tab */
+      </div>
+
+      <div
+        id={`${id}-panel-search`}
+        role="tabpanel"
+        aria-labelledby={`${id}-tab-search`}
+        hidden={activeTab !== 'search'}
+      >
         <div className="space-y-8">
           <div className="border border-gofa-hair bg-gofa-mist/60 p-6">
             <div className="grid gap-6 md:grid-cols-12">
@@ -598,7 +639,7 @@ export function GofaAiAssistant({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={labels.searchInputPlaceholder}
-                  className="mt-2 w-full border border-gofa-hair bg-gofa-paper px-4 py-3 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+                  className="mt-2 w-full scroll-mt-36 border border-gofa-hair bg-gofa-paper px-4 py-3 text-sm text-gofa-ink focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-emerald"
                 />
               </div>
 
@@ -606,7 +647,7 @@ export function GofaAiAssistant({
                 <span className="block text-xs font-semibold uppercase tracking-wider text-gofa-forest">
                   {labels.filterEntityTypeLabel}
                 </span>
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div role="group" aria-label={labels.filterEntityTypeLabel} className="mt-2 flex flex-wrap gap-1.5">
                   {ENTITY_TYPE_ORDER.map((type) => (
                     <button
                       key={type}
@@ -627,7 +668,7 @@ export function GofaAiAssistant({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-gofa-slate">
+          <div role="status" className="flex items-center justify-between text-xs text-gofa-slate">
             <span>
               {labels.searchResultsCount}:{' '}
               <strong className="font-mono text-gofa-ink">
@@ -642,7 +683,7 @@ export function GofaAiAssistant({
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {liveSearchResults.map(({ chunk, score }) => {
+              {liveSearchResults.map(({ chunk }) => {
                 const badge = getProvenanceBadgeStyle(chunk.recordType)
                 return (
                   <article
@@ -669,11 +710,9 @@ export function GofaAiAssistant({
                     </div>
 
                     <div className="mt-5 flex items-center justify-between border-t border-gofa-hair pt-3 text-xs">
-                      <span className="font-mono text-[11px] text-gofa-slate">
-                        Score: {score}
-                      </span>
                       <Link
                         href={chunk.canonicalPath}
+                        aria-label={labels.openSourceLink + ' – ' + chunk.title}
                         className="font-semibold text-gofa-forest hover:underline"
                       >
                         {labels.openSourceLink} →
@@ -685,7 +724,7 @@ export function GofaAiAssistant({
             </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

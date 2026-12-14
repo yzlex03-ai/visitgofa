@@ -325,11 +325,8 @@ export function buildItineraryListJsonLd(
 }
 
 
-/**
- * Generates Schema.org WebSite JSON-LD with SearchAction pointing to the
- * bilingual Grounded AI Travel Assistant & Unified Search route (`/[locale]/assistant?q={search_term_string}`).
- */
-export function buildWebSiteSearchActionJsonLd(locale: AppLocale) {
+// The assistant question link opens a conversation, not a site search.
+export function buildWebSiteJsonLd(locale: AppLocale) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -339,14 +336,6 @@ export function buildWebSiteSearchActionJsonLd(locale: AppLocale) {
         : 'VisitGofa — Gofa Zone travel guide',
     url: `${BASE_URL}/${locale}`,
     inLanguage: locale,
-    potentialAction: SITE_URL && {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${BASE_URL}/${locale}/assistant?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   }
 }
 

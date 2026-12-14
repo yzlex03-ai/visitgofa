@@ -82,7 +82,10 @@ async function checkPage(path, sample) {
   } else {
     assert(data.length > 0, path)
   }
-  if (path.length === 3) assert.match(json, /"@type":"WebSite"/)
+  if (path.length === 3 || path.endsWith('/assistant')) {
+    assert.match(json, /"@type":"WebSite"/)
+    assert.doesNotMatch(json, /"@type":"SearchAction"|search_term_string/, path)
+  }
   if (path.includes('/destinations/')) assert.match(json, /TouristDestination.*subjectOf/)
   if (path.includes('/stories/')) assert.match(json, /"@type":"Article"/)
   if (path.endsWith('/practical')) assert.match(json, /"@type":"FAQPage"/)
