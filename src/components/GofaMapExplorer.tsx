@@ -53,6 +53,41 @@ const CATEGORY_COLORS: Record<CategorySlug, string> = {
   experiences: '#92400E',
 }
 
+function addPin(
+  map: maplibregl.Map,
+  element: HTMLElement,
+  coordinates: { lng: number; lat: number },
+) {
+  const marker = new maplibregl.Marker({ element })
+    .setLngLat(coordinates)
+    .addTo(map)
+
+  // MapLibre clips markers outside the viewport but leaves them in the Tab order.
+  // Reveal keyboard focus without selecting a destination or opening a service.
+  element.addEventListener('focus', () => {
+    if (!element.matches(':focus-visible')) return
+    const center = marker.getLngLat()
+    const { x, y } = map.project(center)
+    const container = map.getContainer()
+    // Tab can scroll the clipped container before MapLibre resets it on the next frame.
+    container.scrollTo({ left: 0, top: 0, behavior: 'instant' })
+    const { clientWidth, clientHeight } = container
+    const margin = 16 // selected pin radius plus focus outline and offset
+    if (
+      map.isMoving() || x < margin || y < margin ||
+      x > clientWidth - margin || y > clientHeight - margin
+    ) {
+      map.jumpTo({ center })
+    }
+    // The page itself may have scrolled to the pin's previous position.
+    const rect = element.getBoundingClientRect()
+    if (document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) !== element) {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  })
+  return marker
+}
+
 export function GofaMapExplorer({
   locale,
   labels,
@@ -244,15 +279,10 @@ export function GofaMapExplorer({
         map.flyTo({
           center: [dest.coordinates.lng, dest.coordinates.lat],
           zoom: 11.2,
-          essential: true,
         })
       })
 
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([dest.coordinates.lng, dest.coordinates.lat])
-        .addTo(map)
-
-      markersRef.current.set(dest.slug, marker)
+      markersRef.current.set(dest.slug, addPin(map, el, dest.coordinates))
     })
   }, [filteredDestinations, locale])
 
@@ -298,11 +328,7 @@ export function GofaMapExplorer({
       el.title = `${tField(biz.name, locale)} — ${statusText}`
       el.setAttribute('aria-label', `${tField(biz.name, locale)} (${statusText})`)
 
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([biz.coordinates.lng, biz.coordinates.lat])
-        .addTo(map)
-
-      businessMarkersRef.current.push(marker)
+      businessMarkersRef.current.push(addPin(map, el, biz.coordinates))
     })
   }, [showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
 
@@ -311,7 +337,6 @@ export function GofaMapExplorer({
     mapInstanceRef.current?.flyTo({
       center: [dest.coordinates.lng, dest.coordinates.lat],
       zoom: 11.2,
-      essential: true,
     })
   }
 

@@ -54,7 +54,13 @@ At 320 CSS pixels with 200% root text, the planner, practical and sample hotel p
 
 At that checkpoint pressing Enter on the Maze pin moved focus to the page body. MapLibre also assigned the button role to service links. Pin selection now updates the existing button. In both locales on loopback, Enter kept the visible focus ring on Maze and updated the detail heading and pressed state. Service pins retained link semantics. This passed with fixture tiles, a single 503 tile and a separate live Liberty check. No physical keyboard or screen reader was tested.
 
-Before editing, match the current draft head to all four Actions jobs. Next check reduced-motion behavior and keyboard reachability of offscreen pins after panning, with the text picker available throughout. Keep provider checks separate from the offline fixtures.
+### Reduced motion and offscreen pins · 14 December 2026
+
+[All four jobs passed at 704e1bf](https://github.com/yzlex03-ai/visitgofa/actions/runs/49165062207). In mobile Chromium with reduced motion, the picker and pin still animated. After selecting Maze, 12 of 13 Tab stops fell outside the map in each language. Both selection paths now respect the system preference. A focused pin comes into view without changing the selected guide or following a link.
+
+The offline browser check at 390 CSS pixels pans the map, tabs through 13 pins and verifies each focused pin is visible and unobstructed with one tile unavailable. Forward and reverse traversal also passed at 320 and 1280 CSS pixels on loopback in both languages. A separate live Liberty check verified Latin-script labels, attribution, zoom levels 9 and 10, eight restored service links and focus moving to Melo Koza while Maze stayed selected. These are browser emulation results. Physical devices and assistive technology remain untested.
+
+Before continuing, match all four jobs to the draft head. Next measure mobile load cost on the home, map and planner routes, including script transfer before interaction. Keep live provider traffic separate from the offline CI suite.
 
 ### Open work
 

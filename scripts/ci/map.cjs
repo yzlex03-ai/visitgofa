@@ -2,9 +2,59 @@ const assert = require('node:assert/strict')
 const { setTimeout: delay } = require('node:timers/promises')
 const style = 'https://tiles.openfreemap.org/styles/liberty'
 
+// MapLibre normally jumps instead of animating when reduced motion is enabled.
+// Measure the destination immediately on activation, without waiting for a flight.
+async function checkReducedMotion(page, picker, maze) {
+  const first = picker.getByRole('button').first()
+  const sawla = page.locator('.gofa-map-pin').first()
+  const centered = pin => pin.evaluate(el => {
+    const map = el.closest('.maplibregl-map').getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    return Math.abs(rect.left + rect.width / 2 - map.left - map.width / 2) < 2 &&
+      Math.abs(rect.top + rect.height / 2 - map.top - map.height / 2) < 2
+  })
+  await first.tap()
+  assert.ok(await centered(sawla), 'Text picker animated despite reduced motion')
+  assert.equal(await centered(maze), false)
+  await maze.evaluate(el => el.click())
+  assert.ok(await centered(maze), 'Pin animated despite reduced motion')
+
+  // Pan away, then Tab through both marker types without changing the selection.
+  const canvas = page.locator('.maplibregl-canvas')
+  await canvas.focus()
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await centered(maze), false)
+  const markers = page.locator('.gofa-map-pin, .gofa-business-pin')
+  const count = await markers.count()
+  const seen = new Set()
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab')
+    const name = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el.matches('.gofa-map-pin, .gofa-business-pin')) return null
+      const container = el.closest('.maplibregl-map')
+      if (container.scrollLeft || container.scrollTop) return null
+      const map = container.getBoundingClientRect()
+      const rect = el.getBoundingClientRect()
+      if (rect.left < map.left || rect.right > map.right ||
+          rect.top < map.top || rect.bottom > map.bottom) return null
+      if (document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) !== el) return null
+      return el.getAttribute('aria-label')
+    })
+    assert.ok(name, 'Keyboard focus left the visible map at marker ' + i)
+    seen.add(name)
+  }
+  assert.equal(seen.size, count)
+  assert.equal(await maze.getAttribute('aria-pressed'), 'true')
+  assert.ok(await first.isVisible())
+  console.log(page.url(), 'reduced motion and visible Tab focus passed for', count, 'pins after pan')
+}
+
 // Exercise the real MapLibre renderer without depending on a public tile server.
 // Only the style and tiles are fixtures. The page, WebGL, controls and pins are real.
 async function checkRenderedMap(page, url, labels, failOneTile = false) {
+  // Exercise the second pass with the OS motion preference enabled.
+  if (failOneTile) await page.emulateMedia({ reducedMotion: 'reduce' })
   const tile = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 256
@@ -110,6 +160,7 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
       parseFloat(style.outlineWidth) >= 2 && el.offsetWidth === 22
   }), 'Selected map pin lost focus or its visible indicator')
   console.log(url.pathname, 'keyboard selection retained focus and service pins exposed localized links')
+  if (failOneTile) await checkReducedMotion(page, picker, pin)
   assert.equal(failedTiles, failOneTile ? 1 : 0)
   assert.equal(await page.locator('main [role=status]').innerText(), '')
   assert.ok(await map.isVisible())
