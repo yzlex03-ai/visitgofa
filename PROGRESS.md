@@ -4,7 +4,7 @@
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
-- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 34 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 40 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
 ### Cloud review evidence
@@ -114,7 +114,15 @@ The search corpus skipped destination story paragraphs. Searching for Turmo or �
 
 The loopback production API and mobile Chromium agreed on the Sawla hotel, guide, operator and 4×4 samples. Jinka hotel and 4×4 requests returned no matches. Both languages passed at 320 CSS pixels with 200% text, including the budget and sourced Turmo guide controls. The API also found each of the eight records by its localized name. No business details were independently verified.
 
-Generic lodging searches previously ranked a trail first. The checks cover Sawla and Bulki separately and both samples together for Gofa. Match the four jobs to the head before editing. Next review whether the date and schedule caveats on cultural notes survive a search and a visit to the linked page in both languages.
+Generic lodging searches previously ranked a trail first. The checks cover Sawla and Bulki separately and both samples together for Gofa.
+
+### Cultural notes in Search and chat · 15 December 2026
+
+[All four jobs passed at 63cb9cb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49453465246). On that build, asking when the market was in Sawla returned the town guide. Neither language found the Gofa coffee and honey tasting, and both cited Gazze Maskala for a Meskel question about Addis Ababa.
+
+On loopback, all 40 evaluations passed. Search found the three notes and each localized title. The chat API cited the matching note for each local question and declined the unrelated celebration. In mobile Chromium, following links from chat and Search focused the matching article and showed the date warning below the header in both languages. No schedule, venue or access was verified.
+
+Match the four Actions jobs to the head before editing. Next check whether practical guide citations lead visitors to the relevant advice on mobile. The six guides currently share one page. Preserve the topic filters, packing checklist and demo guide form.
 
 ### Open work
 

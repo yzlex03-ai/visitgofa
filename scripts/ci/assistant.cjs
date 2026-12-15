@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const checkAssistantTabs = require('./assistant-tabs.cjs')
+const checkCulturalNotes = require('./cultural-notes.cjs')
 const checkDirectoryChat = require('./directory-chat.cjs')
 
 module.exports = async function checkAssistant(context, origin, locale) {
@@ -8,7 +9,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   const response = await fetch(api + '?eval=true&locale=' + locale)
   assert.equal(response.status, 200)
   const { evaluationSuite: suite, starterPrompts } = await response.json()
-  assert.ok(suite.totalCases >= 34)
+  assert.ok(suite.totalCases >= 40)
   assert.equal(suite.results.length, suite.totalCases)
   assert.deepEqual(suite.results.filter(r => !r.passed), [])
   assert.equal(suite.passedCases, suite.totalCases)
@@ -142,6 +143,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await page.close()
   await checkKeyboard(context, route, api, locale)
   await checkAssistantTabs(context, origin, locale)
+  await checkCulturalNotes(context, origin, locale)
   assert.equal(submissions, am ? 12 : 10)
   console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
     'localized paths, citation tap and simulated network failure')

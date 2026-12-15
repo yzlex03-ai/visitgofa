@@ -73,7 +73,9 @@ export default async function EventsPage({
         {events.map(({ ev, schedule }) => (
           <article
             key={ev.slug}
-            className="grid gap-6 border border-gofa-hair bg-gofa-paper p-8 md:grid-cols-12"
+            id={ev.slug}
+            tabIndex={-1}
+            className="grid scroll-mt-36 gap-6 border border-gofa-hair bg-gofa-paper p-8 md:grid-cols-12"
           >
             <div className="border-b border-gofa-hair pb-4 md:col-span-4 md:border-b-0 md:border-r md:pb-0 md:pr-6">
               <p className="text-sm font-semibold text-gofa-terracotta">

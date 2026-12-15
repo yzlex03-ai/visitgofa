@@ -1,4 +1,4 @@
-import { searchDirectoryListings, travelEvidence } from './travel-evidence'
+import { searchCulturalNotes, searchDirectoryListings, travelEvidence } from './travel-evidence'
 import {
   GOFA_CATEGORIES,
   GOFA_DESTINATIONS,
@@ -596,8 +596,8 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       const title = tField(ev.title, locale)
       const summary = tField(ev.summary, locale)
       const notice = locale === 'am'
-        ? 'ቀኑንና ቦታውን ከአዘጋጆቹ ያረጋግጡ።'
-        : 'Confirm dates and venues with the organizers.'
+        ? 'ቀኑ አልተረጋገጠም። ቀኑንና ቦታውን ከአዘጋጆቹ ያረጋግጡ።'
+        : 'Dates unconfirmed. Check dates and venues with the organizers.'
       const woreda = tField(ev.woreda, locale)
       chunks.push({
         id: `event:${ev.slug}:${locale}`,
@@ -607,22 +607,10 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary: `${summary} ${notice}`,
         contentText: `${title} (${woreda}). ${summary} ${notice}`,
-        canonicalPath: `/${locale}/events`,
+        canonicalPath: `/${locale}/events#${ev.slug}`,
         recordType: 'cultural_note',
         verificationStatus: 'schedule_not_provided',
-        keywords: [
-          ev.slug,
-          ev.eventType,
-          'gazze',
-          'maskala',
-          'festival',
-          'market',
-          'harvest',
-          'ጋዜ',
-          'መስቀል',
-          'በዓል',
-          'ገበያ',
-        ],
+        keywords: [ev.slug, ev.eventType, 'events', 'በዓላት'],
         metadata: {
           eventType: ev.eventType,
           woreda,
@@ -806,12 +794,16 @@ export function searchGofaKnowledge(params: {
   const listings = entityType === 'all' || entityType === 'business'
     ? searchDirectoryListings(cleanedQuery, corpus)
     : undefined
+  const notes = entityType === 'all' || entityType === 'event'
+    ? searchCulturalNotes(cleanedQuery, corpus)
+    : undefined
+  const matches = listings ?? notes
   const { literal, expanded } = tokenizeSearchQuery(cleanedQuery)
   const scored: KnowledgeSearchResult[] = []
 
-  for (const chunk of listings ?? corpus) {
-    // Expanded planning terms like "day" and "plan" are not evidence for a business.
-    const tokens = chunk.entityType === 'business' ? literal : expanded
+  for (const chunk of matches ?? corpus) {
+    // Broad synonyms like "day" and "market" can match unrelated listings and events.
+    const tokens = chunk.entityType === 'business' || chunk.entityType === 'event' ? literal : expanded
     const titleLower = chunk.title.toLowerCase()
     const summaryLower = chunk.summary.toLowerCase()
     const contentLower = chunk.contentText.toLowerCase()
@@ -852,7 +844,7 @@ export function searchGofaKnowledge(params: {
     }
 
     // A structured category match can have a different spelling in the source.
-    if (score > 0 || listings) {
+    if (score > 0 || matches) {
       scored.push({
         chunk,
         score: Number(score.toFixed(2)),

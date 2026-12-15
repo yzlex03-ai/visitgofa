@@ -102,6 +102,39 @@ export function searchDirectoryListings(query: string, corpus: GofaKnowledgeChun
   if (requestsDirectory(q, true)) return directoryListings(q, corpus, true) ?? []
 }
 
+// Search and chat share the same named notes. A national holiday alone
+// doesn't locate a celebration in Gofa, and a tasting isn't a climate query.
+function culturalNoteSlugs(query: string, browse = false) {
+  const q = normalizePlaces(query)
+  const slugs: string[] = []
+  const sawla = /\bsawla\b|ሳውላ/.test(q)
+  const gofa = /\bgofa\b|ጎፋ/.test(q)
+  if (sawla && /\bmarkets?\b|ገበያ/.test(q)) {
+    slugs.push('sawla-grand-weekly-artisan-and-spice-market')
+  }
+  if ((gofa || /melo[ -]?koza|መሎ ኮዛ/.test(q)) &&
+      /\btastings?\b|ቅምሻ/.test(q) && /\b(?:coffee|honey)\b|ቡና|ማር/.test(q)) {
+    slugs.push('melo-koza-forest-coffee-and-honey-harvest-week')
+  }
+  const meskel = /\bmeskel\b|መስቀል/.test(q)
+  const bareHoliday = browse && /^(?:meskel|መስቀል)$/.test(q)
+  if (/\b(?:gazze|maskala)\b|ጋዜ(?!ጣ)/.test(q) || bareHoliday || (meskel && (gofa || sawla))) {
+    slugs.push('gazze-gofa-cultural-new-year-festival')
+  } else if (meskel && !slugs.length) {
+    // No local context. Don't turn a question about another celebration into
+    // Gofa results through broad festival and market synonyms.
+    return []
+  }
+  return slugs.length ? slugs : undefined
+}
+
+export function searchCulturalNotes(query: string, corpus: GofaKnowledgeChunk[]) {
+  const allNotes = /^(?:(?:gofa )?events|events in gofa|(?:የ?ጎፋ )?በዓላት)$/.test(query)
+  const slugs = culturalNoteSlugs(query, true)
+  if (!allNotes && !slugs) return
+  return corpus.filter(c => c.entityType === 'event' && (allNotes || slugs?.includes(c.slug)))
+}
+
 export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defaultDays = 4) {
   const q = normalizePlaces(query)
   const chunks: GofaKnowledgeChunk[] = []
@@ -178,11 +211,13 @@ export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defa
     if (/\bjinka\b|ጂንካ/.test(q)) select('jinka-to-sawla-maze')
     if (gofa && /airport|አውሮፕላን/.test(q) && !chunks.length)
       select('overland-and-airport-transport-corridors')
-    if (gofa && /season|time of year|ወቅት/.test(q)) select('dry_highland_peak')
-    if (/sawla.*market|ሳውላ.*ገበያ/.test(q)) select('sawla-grand-weekly-artisan-and-spice-market')
-    if (/melo[ -]?koza.*coffee|መሎ ኮዛ.*ቡና/.test(q))
-      select('forest-coffee-korarima-and-white-honey-of-melo-koza')
-    if (/gazze|maskala|meskel|ጋዜ|መስቀል/.test(q)) select('gazze-gofa-cultural-new-year-festival')
+    const notes = culturalNoteSlugs(q) ?? []
+    for (const slug of notes) select(slug)
+    if (!notes.length) {
+      if (gofa && /season|time of year|ወቅት/.test(q)) select('dry_highland_peak')
+      if (/melo[ -]?koza.*coffee|መሎ ኮዛ.*ቡና/.test(q))
+        select('forest-coffee-korarima-and-white-honey-of-melo-koza')
+    }
     if (/dunguze|ዱንጉዜ/.test(q)) select('dunguze-threads-of-identity-in-gofa')
     if (!chunks.length) {
       if (route && local.length > 1) {
