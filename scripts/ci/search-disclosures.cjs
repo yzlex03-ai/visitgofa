@@ -83,6 +83,11 @@ module.exports = async function checkSearchDisclosures(panel, labels, locale, fi
   assert.ok(await cards.first().getByText(labels.badgeEstimate, { exact: true }).isVisible())
   assert.ok(await cards.first().getByText(estimate.disclosure, { exact: true }).isVisible())
 
+  const town = am ? 'ሳውላ ከተማና ገበያ' : 'Sawla town and market'
+  const townResults = await search(town)
+  assert.equal(townResults[0]?.slug, 'sawla-highland-skyline-and-market')
+  await display(town, townResults)
+
   const guide = am ? 'ቱርሞ' : 'Turmo'
   const sources = await search(guide)
   assert.equal(sources[0].verificationStatus, 'source_reviewed')

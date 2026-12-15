@@ -1,3 +1,4 @@
+import type { SeasonalWindowKey } from '@/data/gofa-itineraries'
 import type { GofaKnowledgeChunk } from './rag'
 
 // Free-text search can suggest loosely related pages. An answer needs positive
@@ -135,6 +136,56 @@ export function searchCulturalNotes(query: string, corpus: GofaKnowledgeChunk[])
   return corpus.filter(c => c.entityType === 'event' && (allNotes || slugs?.includes(c.slug)))
 }
 
+// Match the planner's existing windows in each language. A month name is
+// evidence for a seasonal guide, never a live forecast or a travel date.
+const seasonalWindows: [RegExp, SeasonalWindowKey][] = [
+  [
+    /\b(?:dry season|bega|october|november|december|january|february)\b|በጋ|ጥቅምት|ኅዳር|ህዳር|ታኅሣሥ|ታህሳስ|(?:^|\s)[በየከለ]?ጥር(?=$|[\s።፧?,.])|የካቲት/,
+    'dry_highland_peak',
+  ],
+  [
+    /\b(?:shoulder season|belg|march|april|in may|during may|may in|may weather)\b|^may$|በልግ|መጋቢት|ሚያዝያ|ግንቦት/,
+    'green_harvest_shoulder',
+  ],
+  [
+    /\b(?:rainy season|wet season|heavy rains?|kiremt|june|july|august|september)\b|ክረምት|የዝናብ ወቅት|ሰኔ|ሐምሌ|ሀምሌ|ነሐሴ|ነሀሴ|መስከረም/,
+    'heavy_rains_caution',
+  ],
+]
+
+const gateways: [RegExp, string][] = [
+  [/\b(?:arba[ -]?minch|amh)\b|አርባ\s*ምንጭ/, 'arba-minch-to-sawla'],
+  [/\bsodo\b|ሶዶ/, 'wolaita-sodo-to-sawla'],
+  [/\b(?:jinka|bco)\b|ጂንካ/, 'jinka-to-sawla-maze'],
+]
+
+export function plannerSources(query: string, corpus: GofaKnowledgeChunk[], browse = false) {
+  const q = normalizePlaces(query)
+  const origins = gateways.filter(([pattern]) => pattern.test(q)).map(([, id]) => id)
+  const local = /\bgofa\b|ጎፋ/.test(q) || places.some(([pattern]) => pattern.test(q))
+  const windows = seasonalWindows.filter(([pattern]) => pattern.test(q)).map(([, id]) => id)
+  const generic = /\bseasons?\b|time of year|ወቅት|ወቅቶች/.test(q)
+  // A bare topic is useful for browsing. Don't imply that our local
+  // seasonal guidance answers a question about another region.
+  if (browse && !local && !origins.length) {
+    const bare = /^(?:seasons?|ወቅት|ወቅቶች)$/.test(q) ||
+      seasonalWindows.some(([pattern]) => q.replace(pattern, '').trim() === '')
+    if (!bare) {
+      // A specific window without a local match must not fall back to
+      // unrelated results based on common words like "in" and "is".
+      if (windows.length) return []
+      return
+    }
+  }
+  const seasonal = (local || browse || origins.length > 0) && (windows.length > 0 || generic)
+  if (!origins.length && !seasonal) return
+  return corpus.filter(c =>
+    (c.entityType === 'gateway_corridor' && origins.includes(c.slug)) ||
+    (c.entityType === 'seasonal_guide' && seasonal &&
+      (!windows.length || windows.some(id => id === c.slug))),
+  )
+}
+
 export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defaultDays = 4) {
   const q = normalizePlaces(query)
   const chunks: GofaKnowledgeChunk[] = []
@@ -191,7 +242,9 @@ export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defa
     return { chunks, live, route, budgetDays: budget && itinerary ? days : undefined }
   }
 
-  if (gofa && /4x4/.test(q) && !isDirectoryQuestion && !booking) {
+  const notes = culturalNoteSlugs(q) ?? []
+  const sources = notes.length ? undefined : plannerSources(q, corpus)
+  if (gofa && /4x4/.test(q) && !isDirectoryQuestion && !booking && !sources?.length) {
     select('overland-and-airport-transport-corridors')
   } else if (isDirectoryQuestion) {
     const listings = directoryListings(q, corpus)
@@ -206,15 +259,11 @@ export function travelEvidence(query: string, corpus: GofaKnowledgeChunk[], defa
   }
 
   if (!chunks.length && !booking) {
-    if (/arba minch|\bamh\b|አርባ ምንጭ/.test(q)) select('arba-minch-to-sawla')
-    if (/\bsodo\b|ሶዶ/.test(q)) select('wolaita-sodo-to-sawla')
-    if (/\bjinka\b|ጂንካ/.test(q)) select('jinka-to-sawla-maze')
-    if (gofa && /airport|አውሮፕላን/.test(q) && !chunks.length)
+    if (sources) chunks.push(...sources)
+    if (gofa && /airport|አውሮፕላን/.test(q) && !chunks.some(c => c.entityType === 'gateway_corridor'))
       select('overland-and-airport-transport-corridors')
-    const notes = culturalNoteSlugs(q) ?? []
     for (const slug of notes) select(slug)
     if (!notes.length) {
-      if (gofa && /season|time of year|ወቅት/.test(q)) select('dry_highland_peak')
       if (/melo[ -]?koza.*coffee|መሎ ኮዛ.*ቡና/.test(q))
         select('forest-coffee-korarima-and-white-honey-of-melo-koza')
     }

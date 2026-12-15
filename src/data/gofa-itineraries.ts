@@ -95,13 +95,24 @@ export const ILLUSTRATIVE_FX_CONVERSION_CONFIG = {
   },
 }
 
+export const PLANNER_CAUTIONS = {
+  seasonal_guide: {
+    en: 'These seasonal windows are approximate. Check local weather and road conditions before leaving.',
+    am: 'የወቅቶቹ የጊዜ ክልል ግምታዊ ነው። ከመነሳትዎ በፊት የአካባቢውን የአየርና የመንገድ ሁኔታ ያረጋግጡ።',
+  },
+  gateway_corridor: {
+    en: 'This is a possible route. Confirm transport availability and road conditions locally before leaving.',
+    am: 'ይህ ለጉዞ ዕቅድ የቀረበ አማራጭ መንገድ ነው። ከመነሳትዎ በፊት የትራንስፖርት አገልግሎት መኖሩንና የመንገዱን ሁኔታ በአካባቢው ያረጋግጡ።',
+  },
+}
+
 export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
   {
     key: 'dry_highland_peak',
     monthsLabel: { en: 'October – February', am: 'ጥቅምት – የካቲት' },
     title: {
-      en: 'Dry Highland Peak, Gazze Celebrations & Clear Escarpment Views',
-      am: 'የበጋ ደጋማ ወቅት፣ የጋዜ በዓላት እና ጥርት ያለ የተራራ እይታ',
+      en: 'Dry season in the highlands',
+      am: 'የበጋ ወቅት በደጋማ አካባቢዎች',
     },
     weatherAndTerrainSummary: {
       en: 'For walks in the highlands, ask a local guide about visibility and conditions on the day.',
@@ -146,12 +157,12 @@ export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
     key: 'heavy_rains_caution',
     monthsLabel: { en: 'June – September', am: 'ሰኔ – መስከረም' },
     title: {
-      en: 'Kiremt Highland Rains, Misty Cloud Forests & Gazze Maskala Eve',
-      am: 'የክረምት ዝናብ ወቅት፣ ጭጋጋማ ደኖች እና የጋዜ መስቀል ዋዜማ',
+      en: 'Kiremt rains and highland mist',
+      am: 'የክረምት ዝናብና ጭጋግ በደጋማ አካባቢዎች',
     },
     weatherAndTerrainSummary: {
-      en: 'Heavy highland rainfall and dense mist across Bulki and Melo Koza; late September transitions into yellow Meskel daisies and Gazze Maskala homecoming festivities.',
-      am: 'በቡልቂ እና መሎ ኮዛ ከባድ የክረምት ዝናብ እና ጭጋግ የሚበዛበት ሲሆን በመስከረም መጨረሻ ወደ አደይ አበባ እና የጋዜ መስቀል በዓል ይሸጋገራል።',
+      en: 'Heavy rain and dense mist can reduce visibility in the highlands around Bulki and Melo Koza.',
+      am: 'በቡልቂና በመሎ ኮዛ ደጋማ አካባቢዎች ከባድ ዝናብና ጥቅጥቅ ያለ ጭጋግ እይታን ሊጋርዱ ይችላሉ።',
     },
     roadAnd4x4Advisory: {
       en: 'ADVISORY: Unpaved escarpment tracks require experienced local drivers and 4WD with low-range gearing; check local road conditions in Sawla before departing.',

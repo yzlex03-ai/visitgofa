@@ -1,10 +1,10 @@
 # VisitGofa engineering handoff
 
-## Draft review · 14 December 2026
+## Draft review · 15 December 2026
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
-- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 40 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
+- **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 48 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
 ### Cloud review evidence
@@ -128,7 +128,13 @@ On loopback, all 40 evaluations passed. Search found the three notes and each lo
 
 The six guides now have individual targets and topic keywords. In mobile Chromium on loopback, chat and Search focused the payment and packing guides with their headings visible. Both languages passed the six target checks, ATM and Telebirr searches, topic filters and checklist state checks. This verifies navigation only. Payment availability remains unconfirmed.
 
-Match the four jobs to the latest head before editing. Next review the remaining shared planner source links for seasonal and gateway questions. Check that each result reaches the relevant content and retains the warnings about estimates and changing conditions.
+### Seasonal and transport citations · 15 December 2026
+
+[All four jobs passed at b6d3fd7](https://github.com/yzlex03-ai/visitgofa/actions/runs/49507169449). On that build, rainy-season questions could return the dry season. Searching for Jinka put Arba Minch first. A chat link to Jinka opened the top of the planner, with the heading more than 7,600 pixels down in both languages.
+
+Chat and Search now link directly to three seasonal guides and three transport options in each language. In mobile Chromium emulation at 390 × 844 on loopback, the linked cards received focus with the heading and caution visible. The 48-case suite and bilingual HTTP checks cover seasonal questions, transport options and unsupported requests. Exact guide titles take priority over topic matches, including the Sawla town guide. Current weather, road access, operator availability and festival dates remain unverified.
+
+Match all four jobs to the latest draft head before editing. Next check whether the illustrative trail links reach relevant text when the map style or WebGL is unavailable. Keep routes illustrative and GPX disabled.
 
 ### Open work
 

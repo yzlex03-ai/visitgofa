@@ -5,6 +5,7 @@ import {
   GOFA_CURATED_ITINERARIES,
   GOFA_GATEWAY_CORRIDORS,
   GOFA_SEASONAL_GUIDES,
+  PLANNER_CAUTIONS,
 } from '@/data/gofa-itineraries'
 import { tField } from '@/data/gofa-destinations'
 import { GofaItineraryBuilder } from '@/components/GofaItineraryBuilder'
@@ -211,9 +212,11 @@ export default async function TravelPlannerPage({
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {GOFA_SEASONAL_GUIDES.map((season) => (
-            <div
+            <article
               key={season.key}
-              className="print-break-inside-avoid flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
+              id={season.key}
+              tabIndex={-1}
+              className="scroll-mt-36 print-break-inside-avoid flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
             >
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
@@ -222,6 +225,9 @@ export default async function TravelPlannerPage({
                 <h3 className="mt-2 font-display text-xl font-normal text-gofa-ink">
                   {tField(season.title, typedLocale)}
                 </h3>
+                <p className="mt-2 text-xs font-medium leading-relaxed text-gofa-ink">
+                  {tField(PLANNER_CAUTIONS.seasonal_guide, typedLocale)}
+                </p>
                 <p className="mt-3 text-sm leading-relaxed text-gofa-slate">
                   {tField(season.weatherAndTerrainSummary, typedLocale)}
                 </p>
@@ -230,7 +236,7 @@ export default async function TravelPlannerPage({
                 <strong>{tPlan('roadAdvisoryLabel')}:</strong>{' '}
                 {tField(season.roadAnd4x4Advisory, typedLocale)}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
@@ -246,20 +252,25 @@ export default async function TravelPlannerPage({
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {GOFA_GATEWAY_CORRIDORS.map((gw) => (
-            <div
+            <article
               key={gw.id}
-              className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-6"
+              id={gw.id}
+              tabIndex={-1}
+              className="scroll-mt-36 print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-6"
             >
               <h3 className="mt-3 font-display text-xl font-normal text-gofa-ink">
                 {tField(gw.originName, typedLocale)}
               </h3>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-gofa-ink">
+                {tField(PLANNER_CAUTIONS.gateway_corridor, typedLocale)}
+              </p>
               <p className="mt-2 text-xs font-semibold text-gofa-terracotta">
                 {tField(gw.transportModeLabel, typedLocale)}
               </p>
               <p className="mt-3 text-xs leading-relaxed text-gofa-slate">
                 {tField(gw.logisticsAdvisory, typedLocale)}
               </p>
-            </div>
+            </article>
           ))}
         </div>
       </section>
