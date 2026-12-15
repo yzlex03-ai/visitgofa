@@ -18,7 +18,7 @@ import {
 } from '@/data/gofa-itineraries'
 import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
 import { GOFA_EVENTS, GOFA_STORIES } from '@/data/gofa-stories-events'
-import { GOFA_PRACTICAL_GUIDES } from '@/data/gofa-practical'
+import { GOFA_PRACTICAL_GUIDES, type PracticalGuideTopic } from '@/data/gofa-practical'
 import type { AppLocale } from '@/i18n/routing'
 
 export type KnowledgeEntityType =
@@ -291,6 +291,22 @@ export function checkChatRateLimit(
 
 export function resetChatRateLimiter(): void {
   chatRateLimitStore.clear()
+}
+
+// Only index synonyms with the guide that actually covers that topic.
+const practicalKeywords: Record<PracticalGuideTopic, string[]> = {
+  transport_and_roads: ['transport', 'roads', 'airport', 'ትራንስፖርት', 'መንገድ', 'አውሮፕላን'],
+  altitude_and_health: ['altitude', 'health', 'ከፍታ', 'ጤና'],
+  cultural_etiquette: [
+    'etiquette', 'photography', 'camera', 'consent', 'drone',
+    'ስነ-ምግባር', 'ፎቶግራፍ', 'ፈቃድ', 'ድሮን',
+  ],
+  money_and_connectivity: ['atm', 'telebirr', 'cash', 'mobile payment', 'ኤቲኤም', 'ቴሌብር', 'ባንክ', 'ጥሬ ገንዘብ', 'ክፍያ'],
+  packing_and_gear: ['packing', 'clothing', 'layers', 'ቁሳቁሶች', 'አልባሳት'],
+  bureau_and_safety: [
+    'safety', 'scout', 'ranger', 'accredited', 'bureau', 'unconfirmed', 'booking',
+    'ደህንነት', 'ስካውት', 'መምሪያ', 'እውቅና', 'ምዝገባ',
+  ],
 }
 
 let cachedCorpus: GofaKnowledgeChunk[] | null = null
@@ -633,42 +649,10 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title}. ${summary} Key Takeaways: ${takeaways}. Safety & Etiquette: ${callout}`,
-        canonicalPath: `/${locale}/practical`,
+        canonicalPath: `/${locale}/practical#${guide.slug}`,
         recordType: 'editorial_verified',
         verificationStatus: 'verified',
-        keywords: [
-          guide.slug,
-          guide.topic,
-          'practical',
-          'etiquette',
-          'photography',
-          'consent',
-          'atm',
-          'telebirr',
-          'cash',
-          'packing',
-          'safety',
-          'drone',
-          'scout',
-          'ranger',
-          'accredited',
-          'bureau',
-          'unconfirmed',
-          'booking',
-          'ስነ-ምግባር',
-          'ፎቶግራፍ',
-          'ፈቃድ',
-          'ድሮን',
-          'ቴሌብር',
-          'ባንክ',
-          'ደህንነት',
-          'ቁሳቁሶች',
-          'አልባሳት',
-          'ከፍታ',
-          'ስካውት',
-          'መምሪያ',
-          'እውቅና',
-        ],
+        keywords: [guide.slug, guide.topic, 'practical', ...practicalKeywords[guide.topic]],
         metadata: {
           topic: guide.topic,
           readTimeMinutes: guide.readTimeMinutes,
@@ -715,10 +699,6 @@ const BILINGUAL_QUERY_SYNONYMS: Array<{
     expansions: ['arba minch', 'amh', 'sodo', 'jinka', 'gateway', 'transport_4x4', 'አርባ ምንጭ'],
   },
   {
-    triggers: ['etiquette', 'photo', 'camera', 'drone', 'atm', 'cash', 'telebirr', 'pack', 'safety', 'ፎቶ', 'ፈቃድ', 'ድሮን', 'ባንክ', 'ቴሌብር', 'ስነ-ምግባር', 'ደህንነት', 'ቁሳቁሶች', 'አልባሳት'],
-    expansions: ['practical', 'etiquette', 'photography', 'consent', 'drone', 'telebirr', 'packing', 'safety', 'ስነ-ምግባር', 'ቁሳቁሶች'],
-  },
-  {
     triggers: ['accredited', 'bureau', 'scout', 'ranger', 'register', 'book a guide', 'መምሪያ', 'ስካውት', 'እውቅና', 'ምዝገባ'],
     expansions: ['tourism-bureau-registration-and-safety', 'highland-altitude-and-health-preparation', 'bureau', 'accredited', 'scout', 'መምሪያ', 'ስካውት', 'እውቅና'],
   },
@@ -755,7 +735,10 @@ function tokenizeSearchQuery(query: string) {
   const tokenSet = new Set(literal)
 
   for (const group of BILINGUAL_QUERY_SYNONYMS) {
-    if (group.triggers.some((tr) => cleaned.includes(tr))) {
+    // ቴሌብር names a payment service. Only a separate ብር should expand to budgets.
+    if (group.triggers.some(tr =>
+      tr === 'ብር' ? cleaned.replaceAll('ቴሌብር', '').includes(tr) : cleaned.includes(tr),
+    )) {
       for (const exp of group.expansions) {
         tokenSet.add(exp)
       }

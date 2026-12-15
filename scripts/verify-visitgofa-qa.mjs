@@ -250,8 +250,13 @@ for (const requiredRagExport of [
 }
 assert(ragSrc.includes('GOFA_PRACTICAL_GUIDES'), 'RAG corpus must index GOFA_PRACTICAL_GUIDES')
 assert(
-  ragSrc.includes('canonicalPath: `/${locale}/practical`'),
-  'RAG practical_guide chunks must link to /${locale}/practical',
+  ragSrc.includes('canonicalPath: `/${locale}/practical#${guide.slug}`'),
+  'RAG practical_guide chunks must link to the matching guide on /${locale}/practical',
+)
+const practicalExplorer = fs.readFileSync(path.join(ROOT, 'src/components/PracticalLogisticsExplorer.tsx'), 'utf8')
+assert(
+  practicalExplorer.includes('id={guide.slug}'),
+  'Each practical citation must have a matching target in the guide list',
 )
 
 const assistantCompSrc = fs.readFileSync(

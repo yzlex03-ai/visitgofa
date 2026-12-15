@@ -122,7 +122,13 @@ Generic lodging searches previously ranked a trail first. The checks cover Sawla
 
 On loopback, all 40 evaluations passed. Search found the three notes and each localized title. The chat API cited the matching note for each local question and declined the unrelated celebration. In mobile Chromium, following links from chat and Search focused the matching article and showed the date warning below the header in both languages. No schedule, venue or access was verified.
 
-Match the four Actions jobs to the head before editing. Next check whether practical guide citations lead visitors to the relevant advice on mobile. The six guides currently share one page. Preserve the topic filters, packing checklist and demo guide form.
+### Practical guide citations · 15 December 2026
+
+[All four jobs passed at f20801d](https://github.com/yzlex03-ai/visitgofa/actions/runs/49505532395). On that build the Telebirr link opened the top of the practical page. At 390 × 844 CSS pixels the English heading started 5,371 pixels down and the Amharic heading 4,467 pixels down. Shared keywords also ranked etiquette first for Telebirr in English, and the ብር inside ቴሌብር triggered unrelated itineraries.
+
+The six guides now have individual targets and topic keywords. In mobile Chromium on loopback, chat and Search focused the payment and packing guides with their headings visible. Both languages passed the six target checks, ATM and Telebirr searches, topic filters and checklist state checks. This verifies navigation only. Payment availability remains unconfirmed.
+
+Match the four jobs to the latest head before editing. Next review the remaining shared planner source links for seasonal and gateway questions. Check that each result reaches the relevant content and retains the warnings about estimates and changing conditions.
 
 ### Open work
 
