@@ -92,15 +92,39 @@ export function GofaAiAssistant({
 
   function revealTab(event: React.FocusEvent<HTMLButtonElement>) {
     const tab = event.currentTarget
-    // Check after native focus scrolling, including the sticky header at wider widths.
-    requestAnimationFrame(() => {
-      if (document.activeElement !== tab || !tab.matches(':focus-visible')) return
-      const top = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
+    if (!tab.matches(':focus-visible')) return
+
+    // Page Down can keep moving the page after Shift+Tab returns to the
+    // tab. Wait for a stable position, but yield to any new visitor input.
+    const controller = new AbortController()
+    const cancel = () => controller.abort()
+    for (const type of ['blur', 'keydown', 'pointerdown', 'touchstart', 'wheel']) {
+      document.addEventListener(type, cancel, { capture: true, signal: controller.signal })
+    }
+
+    let previous = window.scrollY
+    let steady = 0
+    function revealWhenStill() {
+      if (controller.signal.aborted) return
+      if (document.activeElement !== tab) return cancel()
+      steady = previous === window.scrollY ? steady + 1 : 0
+      previous = window.scrollY
+      if (steady < 2) {
+        requestAnimationFrame(revealWhenStill)
+        return
+      }
+      cancel()
+
+      const header = document.querySelector('header')
+      const top = header && getComputedStyle(header).position === 'sticky'
+        ? header.getBoundingClientRect().bottom : 0
       const bounds = tab.getBoundingClientRect()
       if (bounds.top < top + 8 || bounds.bottom > window.innerHeight - 8) {
-        tab.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const centered = (top + window.innerHeight - bounds.height) / 2
+        window.scrollBy({ top: bounds.top - centered, behavior: 'instant' })
       }
-    })
+    }
+    requestAnimationFrame(revealWhenStill)
   }
 
   function onTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {

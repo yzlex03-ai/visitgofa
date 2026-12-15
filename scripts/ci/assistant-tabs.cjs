@@ -44,14 +44,19 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
     assert.equal(await page.getByRole('tabpanel').count(), 1)
     assert.ok(await page.getByRole('tabpanel', { name, exact: true }).isVisible())
     await settle()
-    assert.ok(await tab.evaluate(el => {
-      const rect = el.getBoundingClientRect()
+    const state = await tab.evaluate(el => {
+      const { top, bottom } = el.getBoundingClientRect()
       const style = getComputedStyle(el)
-      return el === document.activeElement && el.matches(':focus-visible') &&
-        parseFloat(style.outlineWidth) >= 2 && style.outlineStyle !== 'none' &&
-        rect.top >= Math.max(0, document.querySelector('header').getBoundingClientRect().bottom) + 6 &&
-        rect.bottom <= innerHeight - 6
-    }), name + ' needs unobstructed keyboard focus')
+      const header = Math.max(0, document.querySelector('header').getBoundingClientRect().bottom)
+      return {
+        top, bottom, header, scrollY, height: innerHeight,
+        activeRole: document.activeElement?.getAttribute('role'),
+        visible: el === document.activeElement && el.matches(':focus-visible') &&
+          parseFloat(style.outlineWidth) >= 2 && style.outlineStyle !== 'none' &&
+          top >= header + 6 && bottom <= innerHeight - 6,
+      }
+    })
+    assert.ok(state.visible, name + ' needs unobstructed keyboard focus ' + JSON.stringify(state))
   }
 
   // Hold the real reply until Search has rendered a different query.
@@ -90,6 +95,16 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
     await key('Enter')
     await page.locator('main [aria-busy=true]').waitFor({ state: 'attached' })
     for (let i = 0; i < 20 && !await assistant.evaluate(focused); i++) await key('Shift+Tab')
+    await selected(assistant, labels.tabAssistant)
+    // Reverse into the tab while Page Down is still scrolling the panel.
+    await key('Tab')
+    assert.ok(await page.getByRole('tabpanel').evaluate(focused))
+    await assistant.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await settle()
+    const startY = await page.evaluate(() => scrollY)
+    await key('PageDown')
+    await page.waitForFunction(y => scrollY > y, startY)
+    await key('Shift+Tab')
     await selected(assistant, labels.tabAssistant)
     await key('ArrowRight')
     await selected(search, labels.tabSearch)
@@ -141,6 +156,22 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
   await selected(search, labels.tabSearch)
   await key('Home')
   await selected(assistant, labels.tabAssistant)
+  // At doubled text size the navigation can cover most of a short screen.
+  await page.setViewportSize({ width: 640, height: 360 })
+  const enlarged = await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await key('Tab')
+  assert.ok(await page.getByRole('tabpanel').evaluate(focused))
+  await assistant.evaluate(el => window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - 10, behavior: 'instant',
+  }))
+  await key('Shift+Tab')
+  await selected(assistant, labels.tabAssistant)
+  await key('ArrowRight')
+  await selected(search, labels.tabSearch)
+  await key('ArrowLeft')
+  await selected(assistant, labels.tabAssistant)
+  await enlarged.evaluate(el => el.remove())
+  console.log(locale, 'Page Down reversal and short-screen keyboard focus at 200% passed')
   // Re-enter the tablist with the selected tab behind the wide sticky header.
   await page.setViewportSize({ width: 1280, height: 800 })
   await key('Tab')

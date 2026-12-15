@@ -1,6 +1,6 @@
 # VisitGofa engineering handoff
 
-## Draft review · 15 December 2026
+## Draft review · 16 December 2026
 
 - **Active Execution Lock**: `IDLE`. Before editing, check [draft PR #1](https://github.com/yzlex03-ai/visitgofa/pull/1), the current head of `dot/staging-baseline`, pending jobs and other active work. The branch is excluded from deployment.
 - **Previous checkpoint** — [Phase 3 at ab709fb](https://github.com/yzlex03-ai/visitgofa/actions/runs/49051329025). For any newer change, match [the checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) to the exact commit before calling it verified.
@@ -148,7 +148,13 @@ One loopback run failed the Amharic Assistant tab visibility assertion after Shi
 
 The language switch now keeps an existing section on the map, planner and practical pages. Direct map links skip the animated scroll through the renderer. On loopback, the Sawla and Bulki, Jinka and Telebirr headings stayed visible with focus in both directions at 390 × 844. The renderer stayed deferred on the direct map link.
 
-Match all four jobs to the draft head before editing. Monitor the intermittent Assistant keyboard focus check described above. If it recurs, record the scroll and focus sequence before changing behavior. Keep the draft excluded from deployment.
+### Assistant keyboard focus during scrolling · 16 December 2026
+
+[All four jobs passed at 08f55bf](https://github.com/yzlex03-ai/visitgofa/actions/runs/49577927450). In both languages, Page Down followed quickly by Shift+Tab could leave the focused tab above the viewport. A frame trace on the 320 × 640 Amharic page showed the top of the tab at −240 pixels after scrolling stopped. At 640 × 360 with doubled text, the header also covered the tab. The original intermittent failure lacked a trace, so its exact cause remains unknown.
+
+The Assistant now checks the focused tab after scrolling settles and cancels the correction on new input. The site header scrolls away on screens shorter than 30rem. On a private production build in Chromium mobile emulation, the same 50 checks across eight viewport sizes and both languages went from 18 passing to 50 passing. The keyboard skip link and nine navigation targets passed at 640 × 360 and 390 × 844. CI now checks Page Down during a held reply, enlarged text in landscape and focus geometry on failure. This covers browser keyboard behavior only.
+
+Match all four jobs to the latest draft head before editing. Monitor the original Shift+Tab flow and inspect any reported focus coordinates. Next review keyboard visibility on the planner and both demo forms with enlarged text in landscape. Keep the draft excluded from deployment.
 
 ### Open work
 

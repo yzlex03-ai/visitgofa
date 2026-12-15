@@ -20,7 +20,7 @@ export async function Navbar({ locale }: { locale: AppLocale }) {
   ]
 
   return (
-    <header className="relative top-0 [overflow-wrap:anywhere] min-[360px]:sticky z-40 border-b border-gofa-hair bg-gofa-paper/95 backdrop-blur">
+    <header className="relative top-0 [overflow-wrap:anywhere] [@media(min-width:360px)_and_(min-height:30rem)]:sticky z-40 border-b border-gofa-hair bg-gofa-paper/95 backdrop-blur">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-gofa-forest focus:px-4 focus:py-3 focus:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-forest"
