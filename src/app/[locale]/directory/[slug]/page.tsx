@@ -1,3 +1,4 @@
+import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -245,7 +246,9 @@ export default async function BusinessDetailPage({
 
         {/* Structured Inquiry Sidebar */}
         <aside className="lg:col-span-5">
-          <BusinessInquiryForm
+          {!demoStorageEnabled() ? (
+            <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
+          ) : <BusinessInquiryForm
             businessSlug={business.slug}
             locale={typedLocale}
             isVerifiedBusiness={channels.isVerifiedBusiness}
@@ -280,7 +283,7 @@ export default async function BusinessDetailPage({
               directChannelsDisabledNote: tDir('directChannelsDisabledNote'),
               errorGeneric: tDir('errorGeneric'),
             }}
-          />
+          />}
         </aside>
       </section>
 

@@ -1,3 +1,4 @@
+import { demoStorageEnabled } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   GOFA_BUSINESSES,
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest) {
       languagesSpoken: business.languagesSpoken,
       coordinates: business.coordinates,
       addressLabel: business.addressLabel,
-      inquiryEnabled: business.contact.inquiryEnabled,
+      inquiryEnabled: demoStorageEnabled() && business.contact.inquiryEnabled,
       relatedDestinationSlugs: business.relatedDestinationSlugs,
       ...(distanceKm !== null ? { distanceKm } : {}),
     })),

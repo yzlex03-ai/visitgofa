@@ -1,5 +1,6 @@
+import { demoStorageEnabled } from '@/lib/demo-storage'
 export async function getRequestStorage() {
-  if (!process.env.DATABASE_URI) {
+  if (!demoStorageEnabled()) {
     throw new Error('Request storage is not configured')
   }
   const { getPayload } = await import('payload')

@@ -917,8 +917,8 @@ export function generateGroundedTravelResponse(params: {
   const lines: string[] = []
   if (evidence.booking) {
     lines.push(am
-      ? 'የአስጎብኚ ጥያቄ በሙከራ ቅጹ ላይ ብቻ ይመዘገባል። ለአስጎብኚ አይላክም፤ ቦታ መያዙንም አያረጋግጥም።'
-      : 'The demo form only records a request. It does not contact a guide or confirm a booking.')
+      ? 'ይህ የሙከራ ቅጽ ነው። ጥያቄው ለአስጎብኚ አይላክም፤ ቦታ መያዙንም አያረጋግጥም።'
+      : 'The demo form does not contact a guide or confirm a booking.')
   }
   if (evidence.route) {
     lines.push(am

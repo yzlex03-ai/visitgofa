@@ -1,3 +1,4 @@
+import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import { getBusinessBySlug } from '@/data/gofa-businesses'
 import { getRequestStorage } from '@/lib/request-storage'
@@ -49,18 +50,18 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     businessSlug: business.slug,
     name: business.name,
-    inquiryEnabled: business.contact.inquiryEnabled,
+    inquiryEnabled: demoStorageEnabled() && business.contact.inquiryEnabled,
     recordType: channels.recordType,
     verificationStatus: channels.verificationStatus,
     isVerifiedBusiness: channels.isVerifiedBusiness,
-    availableChannels: channels.availableChannels,
+    availableChannels: demoStorageEnabled() ? channels.availableChannels : [],
     directLinks: {
       whatsappUrl: channels.whatsappUrl,
       telegramUrl: channels.telegramUrl,
       mailtoUrl: channels.mailtoUrl,
       websiteUrl: channels.websiteUrl,
     },
-    disclaimer: channels.disclaimer,
+    disclaimer: demoStorageEnabled() ? channels.disclaimer : readOnlyNotice,
   })
 }
 
@@ -70,6 +71,9 @@ export async function GET(request: NextRequest) {
  * Never echoes back raw visitor PII (email/phone) in the response body.
  */
 export async function POST(request: NextRequest) {
+  if (!demoStorageEnabled()) {
+    return NextResponse.json({ error: 'read_only_demo', message: readOnlyNotice }, { status: 503 })
+  }
   const rawIp = getClientIpHeader(request)
   const clientIpHash = hashClientIdentifier(rawIp)
 

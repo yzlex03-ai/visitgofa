@@ -3,6 +3,35 @@ import { GET as checkLive } from '../src/app/api/health/route'
 import { GET as checkReady } from '../src/app/api/ready/route'
 import { corpusHasCompletePairs } from '../src/lib/corpus-integrity'
 import { buildGofaKnowledgeCorpus } from '../src/lib/rag'
+import { NextRequest } from 'next/server'
+import { demoStorageEnabled, readOnlyNotice } from '../src/lib/demo-storage'
+import { POST as inquire } from '../src/app/api/businesses/inquire/route'
+import { POST as book } from '../src/app/api/guides/book/route'
+
+async function verifyReadOnlyDemo(databaseUri: string) {
+  const previous = process.env.VERCEL
+  try {
+    assert.equal(demoStorageEnabled(), true)
+    process.env.DATABASE_URI = 'postgresql://synthetic.invalid/example'
+    assert.equal(demoStorageEnabled(), false)
+    process.env.DATABASE_URI = databaseUri
+    process.env.VERCEL = '1'
+    assert.equal(demoStorageEnabled(), false)
+    assert.equal((await checkLive()).status, 200)
+    assert.equal((await checkReady()).status, 503)
+    for (const post of [inquire, book]) {
+      const request = new NextRequest('http://127.0.0.1/', { method: 'POST', body: '{}' })
+      const response = await post(request)
+      assert.equal(request.bodyUsed, false)
+      assert.equal(response.status, 503)
+      assert.deepEqual(await response.json(), { error: 'read_only_demo', message: readOnlyNotice })
+    }
+  } finally {
+    process.env.DATABASE_URI = databaseUri
+    if (previous === undefined) delete process.env.VERCEL
+    else process.env.VERCEL = previous
+  }
+}
 
 async function verify() {
   const databaseUri = process.env.DATABASE_URI
@@ -15,6 +44,7 @@ async function verify() {
   assert.equal(uri.password, 'ci-only')
   assert.ok(uri.port)
 
+  await verifyReadOnlyDemo(databaseUri)
   const fixtureMissingTable = process.argv.includes('--missing-schema')
   const readiness = await checkReady()
   assert.equal(readiness.status, fixtureMissingTable ? 503 : 200)

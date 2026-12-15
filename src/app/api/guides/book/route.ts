@@ -1,3 +1,4 @@
+import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   GUIDE_SERVICE_TYPES,
@@ -40,18 +41,19 @@ const localOnlyDisclaimer = {
  * Returns the demo service categories, language options, and local-only request status.
  */
 export async function GET() {
+  const enabled = demoStorageEnabled()
   return NextResponse.json({
     serviceTypes: GUIDE_SERVICE_TYPES,
     supportedLanguages: ['gofatho', 'oyda', 'amharic', 'english'],
     validRouteOrDestinationSlugs: Array.from(KNOWN_ROUTE_OR_DESTINATION_SLUGS),
     integrationArchitectureDecision: {
       decisionId: 'M9-A-CAL-DIY-EVALUATION',
-      selectedWorkflow: 'unconfirmed_local_guide_request',
-      calDiyEvaluationSummary: 'Demo only. Requests are stored locally without any scheduling or forwarding integration.',
+      selectedWorkflow: enabled ? 'unconfirmed_local_guide_request' : 'read_only_demo',
+      calDiyEvaluationSummary: enabled ? 'Demo only. Requests are stored locally without any scheduling or forwarding integration.' : readOnlyNotice.en,
       calDiyWebhookConfigured: false,
       isInstantConfirmationEnabled: false,
     },
-    nonConfirmationDisclaimer: localOnlyDisclaimer,
+    nonConfirmationDisclaimer: enabled ? localOnlyDisclaimer : readOnlyNotice,
   })
 }
 
@@ -61,6 +63,9 @@ export async function GET() {
  * Never pretends a booking is confirmed and never echoes raw visitor PII in the response.
  */
 export async function POST(request: NextRequest) {
+  if (!demoStorageEnabled()) {
+    return NextResponse.json({ error: 'read_only_demo', message: readOnlyNotice }, { status: 503 })
+  }
   const rawIp = getClientIpHeader(request)
   const clientIpHash = hashClientIdentifier(rawIp)
 

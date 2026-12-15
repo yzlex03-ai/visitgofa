@@ -1,3 +1,4 @@
+import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { PracticalLogisticsExplorer } from '@/components/PracticalLogisticsExplorer'
@@ -122,7 +123,9 @@ export default async function PracticalVisitorHubPage({
         id="guide-booking-request"
         className="mt-16 border-t border-gofa-hair pt-12"
       >
-        <GuideBookingRequestForm
+        {!demoStorageEnabled() ? (
+          <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
+        ) : <GuideBookingRequestForm
           locale={typedLocale}
           labels={{
             guideFormHeading: tPractical('guideFormHeading'),
@@ -147,7 +150,7 @@ export default async function PracticalVisitorHubPage({
             guideReferenceCodeLabel: tPractical('guideReferenceCodeLabel'),
             guideErrorGeneric: tPractical('guideErrorGeneric'),
           }}
-        />
+        />}
       </section>
     </main>
   )

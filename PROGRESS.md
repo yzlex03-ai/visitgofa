@@ -7,6 +7,10 @@
 - **Phase 4** — The original 14 cases passed even when the form's default duration added an irrelevant budget to unrelated questions. The suite now has 48 cases. The assistant requires topic evidence, handles missing information, labels estimates and sample listings, and explains the limits of demo guide requests. Answers come from the local corpus. No paid model is involved.
 - **Phase 5** — Private production build reviewed on loopback. The [recovery plan](DEPLOYMENT_AND_OPERATIONS.md#4-migration-and-recovery-rehearsal) covers the initial migration, pre-change rollback rehearsal and migrated-data comparison. No public release or traffic switch.
 
+### Public demo safeguards · 16 December 2026
+
+Hosted builds display bilingual notices instead of collecting contact details. Both POST handlers reject requests before reading the body. Only private loopback PostgreSQL enables the synthetic form flows. Health remains independent of storage and database readiness reports 503 when storage is disabled. No migration or production database access is part of this change. Keep indexing disabled. Check Vercel's active production SHA separately from the draft and main.
+
 ### Cloud review evidence
 
 | Check | Observed on the disposable build |
