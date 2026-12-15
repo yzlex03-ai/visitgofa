@@ -154,7 +154,13 @@ The language switch now keeps an existing section on the map, planner and practi
 
 The Assistant now checks the focused tab after scrolling settles and cancels the correction on new input. The site header scrolls away on screens shorter than 30rem. On a private production build in Chromium mobile emulation, the same 50 checks across eight viewport sizes and both languages went from 18 passing to 50 passing. The keyboard skip link and nine navigation targets passed at 640 × 360 and 390 × 844. CI now checks Page Down during a held reply, enlarged text in landscape and focus geometry on failure. This covers browser keyboard behavior only.
 
-Match all four jobs to the latest draft head before editing. Monitor the original Shift+Tab flow and inspect any reported focus coordinates. Next review keyboard visibility on the planner and both demo forms with enlarged text in landscape. Keep the draft excluded from deployment.
+### Demo form keyboard access · 16 December 2026
+
+[All four jobs passed at 1f5ec3b](https://github.com/yzlex03-ai/visitgofa/actions/runs/49648259671). With doubled text at 640 × 360, the planner kept all 19 controls in view in each language. Nine of the 44 business and guide form checks left part of the focused field below the screen. The guide notes field extended about 100 pixels below it. Some fields also had transparent outlines.
+
+Both forms now share the Assistant's focus handling and show a two-pixel outline. Before entering synthetic visitor data, the browser test checks all eight inquiry controls and 14 guide controls per language in Tab order. On loopback, all 44 focus, outline and label checks passed. The usual receipt, audit and outage tests still follow in Actions.
+
+Match the four jobs to the draft head before editing. Monitor the original intermittent Assistant check. Next review keyboard navigation after client-side form validation errors in both languages, including field associations and whether focus reaches the first invalid input. Use synthetic data only and keep external handoffs disabled.
 
 ### Open work
 

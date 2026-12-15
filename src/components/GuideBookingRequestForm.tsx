@@ -1,5 +1,6 @@
 'use client'
 
+import { revealKeyboardFocus } from '@/lib/keyboard-focus'
 import React, { useState } from 'react'
 import { GOFA_DESTINATIONS, tField } from '@/data/gofa-destinations'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
@@ -204,7 +205,8 @@ export function GuideBookingRequestForm({
 
       <form
         onSubmit={handleSubmit}
-        className="mt-6 space-y-5 text-sm"
+        onFocus={revealKeyboardFocus}
+        className="demo-form mt-6 space-y-5 text-sm"
         noValidate
       >
         {/* Honeypot anti-bot field */}
@@ -234,7 +236,7 @@ export function GuideBookingRequestForm({
               onChange={(e) =>
                 setServiceType(e.target.value as GuideServiceType)
               }
-              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3 py-2.5 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3 py-2.5 text-xs text-gofa-ink focus:border-gofa-emerald"
             >
               {SERVICE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -255,7 +257,7 @@ export function GuideBookingRequestForm({
               id="guide-target-route"
               value={targetRouteOrDestinationSlug}
               onChange={(e) => setTargetRouteOrDestinationSlug(e.target.value)}
-              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3 py-2.5 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3 py-2.5 text-xs text-gofa-ink focus:border-gofa-emerald"
             >
               <option value="custom-gofa-circuit">
                 {labels.guideCustomCircuitOption}
@@ -320,7 +322,7 @@ export function GuideBookingRequestForm({
               value={visitorName}
               onChange={(e) => setVisitorName(e.target.value)}
               aria-invalid={Boolean(fieldErrors.visitorName)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorName && (
               <p className="mt-1 text-xs text-red-700">
@@ -344,7 +346,7 @@ export function GuideBookingRequestForm({
               value={visitorEmail}
               onChange={(e) => setVisitorEmail(e.target.value)}
               aria-invalid={Boolean(fieldErrors.visitorEmail)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorEmail && (
               <p className="mt-1 text-xs text-red-700">
@@ -366,7 +368,7 @@ export function GuideBookingRequestForm({
               maxLength={40}
               value={visitorPhone}
               onChange={(e) => setVisitorPhone(e.target.value)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
         </div>
@@ -390,7 +392,7 @@ export function GuideBookingRequestForm({
               onChange={(e) => setTargetStartDate(e.target.value)}
               placeholder={labels.guideStartDatePlaceholder}
               aria-invalid={Boolean(fieldErrors.targetStartDate)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.targetStartDate && (
               <p className="mt-1 text-xs text-red-700">
@@ -418,7 +420,7 @@ export function GuideBookingRequestForm({
                   Math.max(1, Math.min(21, Number(e.target.value) || 1)),
                 )
               }
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
 
@@ -441,7 +443,7 @@ export function GuideBookingRequestForm({
                   Math.max(1, Math.min(30, Number(e.target.value) || 1)),
                 )
               }
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
         </div>
@@ -464,7 +466,7 @@ export function GuideBookingRequestForm({
             onChange={(e) => setSpecialRequirements(e.target.value)}
             placeholder={labels.guideNotesPlaceholder}
             aria-invalid={Boolean(fieldErrors.specialRequirements)}
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.specialRequirements && (
             <p className="mt-1 text-xs text-red-700">

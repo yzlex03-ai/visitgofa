@@ -1,5 +1,6 @@
 'use client'
 
+import { revealKeyboardFocus } from '@/lib/keyboard-focus'
 import React, { useState } from 'react'
 import type { InquiryChannel } from '@/lib/business-inquiries'
 import type { AppLocale } from '@/i18n/routing'
@@ -160,7 +161,12 @@ export function BusinessInquiryForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4 text-sm" noValidate>
+      <form
+        onSubmit={handleSubmit}
+        onFocus={revealKeyboardFocus}
+        className="demo-form mt-6 space-y-4 text-sm"
+        noValidate
+      >
         {/* Honeypot anti-bot field (hidden from sighted and screen-reader users) */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="inquiry-hp-website">Website</label>
@@ -191,7 +197,7 @@ export function BusinessInquiryForm({
             onChange={(e) => setVisitorName(e.target.value)}
             placeholder={labels.yourNamePlaceholder}
             aria-invalid={Boolean(fieldErrors.visitorName)}
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.visitorName && (
             <p className="mt-1 text-xs text-red-700">
@@ -217,7 +223,7 @@ export function BusinessInquiryForm({
               onChange={(e) => setVisitorEmail(e.target.value)}
               placeholder={labels.yourEmailPlaceholder}
               aria-invalid={Boolean(fieldErrors.visitorEmail)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorEmail && (
               <p className="mt-1 text-xs text-red-700">
@@ -240,7 +246,7 @@ export function BusinessInquiryForm({
               value={visitorPhone}
               onChange={(e) => setVisitorPhone(e.target.value)}
               placeholder={labels.yourPhonePlaceholder}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
         </div>
@@ -263,7 +269,7 @@ export function BusinessInquiryForm({
               onChange={(e) => setTravelDateWindow(e.target.value)}
               placeholder={labels.travelDatePlaceholder}
               aria-invalid={Boolean(fieldErrors.travelDateWindow)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.travelDateWindow && (
               <p className="mt-1 text-xs text-red-700">
@@ -288,7 +294,7 @@ export function BusinessInquiryForm({
               value={partySize}
               onChange={(e) => setPartySize(Number(e.target.value))}
               aria-invalid={Boolean(fieldErrors.partySize)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
         </div>
@@ -306,7 +312,7 @@ export function BusinessInquiryForm({
             onChange={(e) =>
               setPreferredChannel(e.target.value as InquiryChannel)
             }
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald"
           >
             <option value="structured_form">{labels.channelStructured}</option>
             <option value="whatsapp">{labels.channelWhatsapp}</option>
@@ -333,7 +339,7 @@ export function BusinessInquiryForm({
             onChange={(e) => setMessage(e.target.value)}
             placeholder={labels.messagePlaceholder}
             aria-invalid={Boolean(fieldErrors.message)}
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.message && (
             <p className="mt-1 text-xs text-red-700">

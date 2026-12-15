@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { revealKeyboardFocus } from '@/lib/keyboard-focus'
 import Link from 'next/link'
 import {
   GOFA_ASSISTANT_STARTER_PROMPTS,
@@ -89,43 +90,6 @@ export function GofaAiAssistant({
 }) {
   const [activeTab, setActiveTab] = useState<Mode>('assistant')
   const id = React.useId()
-
-  function revealTab(event: React.FocusEvent<HTMLButtonElement>) {
-    const tab = event.currentTarget
-    if (!tab.matches(':focus-visible')) return
-
-    // Page Down can keep moving the page after Shift+Tab returns to the
-    // tab. Wait for a stable position, but yield to any new visitor input.
-    const controller = new AbortController()
-    const cancel = () => controller.abort()
-    for (const type of ['blur', 'keydown', 'pointerdown', 'touchstart', 'wheel']) {
-      document.addEventListener(type, cancel, { capture: true, signal: controller.signal })
-    }
-
-    let previous = window.scrollY
-    let steady = 0
-    function revealWhenStill() {
-      if (controller.signal.aborted) return
-      if (document.activeElement !== tab) return cancel()
-      steady = previous === window.scrollY ? steady + 1 : 0
-      previous = window.scrollY
-      if (steady < 2) {
-        requestAnimationFrame(revealWhenStill)
-        return
-      }
-      cancel()
-
-      const header = document.querySelector('header')
-      const top = header && getComputedStyle(header).position === 'sticky'
-        ? header.getBoundingClientRect().bottom : 0
-      const bounds = tab.getBoundingClientRect()
-      if (bounds.top < top + 8 || bounds.bottom > window.innerHeight - 8) {
-        const centered = (top + window.innerHeight - bounds.height) / 2
-        window.scrollBy({ top: bounds.top - centered, behavior: 'instant' })
-      }
-    }
-    requestAnimationFrame(revealWhenStill)
-  }
 
   function onTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
     let next: number
@@ -313,7 +277,7 @@ export function GofaAiAssistant({
             aria-selected={activeTab === mode}
             aria-controls={`${id}-panel-${mode}`}
             tabIndex={activeTab === mode ? 0 : -1}
-            onFocus={revealTab}
+            onFocus={revealKeyboardFocus}
             onKeyDown={event => onTabKeyDown(event, index)}
             onClick={() => setActiveTab(mode)}
             className={`min-w-0 flex-[1_1_8rem] scroll-mt-36 scroll-mb-12 border sm:flex-none px-2 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gofa-emerald sm:px-5 ${

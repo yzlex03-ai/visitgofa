@@ -39,6 +39,11 @@
   }
 }
 
+.demo-form :focus-visible {
+  outline: 2px solid var(--gofa-emerald);
+  outline-offset: 2px;
+}
+
 /* Printable / PDF-friendly Trip Plan Layout (Master Prompt Section 6E) */
 @media print {
   header,
