@@ -168,6 +168,37 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
   console.log(url.pathname, 'fixture tiles rendered, zoom and service pin toggle passed, failed tiles:', failedTiles)
 }
 
+// Follow the exact Search targets on a map that has already failed. No
+// renderer, style request or map interaction should be needed to read them.
+async function checkTextLinks(page, url, labels, mode) {
+  const locale = url.pathname.split('/')[1]
+  const response = await fetch(url.origin + '/api/search?' + new URLSearchParams({ locale, type: 'trail' }))
+  assert.equal(response.status, 200)
+  const { results } = await response.json()
+  assert.equal(results.length, 4)
+  assert.equal(new Set(results.map(r => r.canonicalPath)).size, results.length)
+  for (const hit of results) {
+    assert.equal(hit.canonicalPath, url.pathname + '#' + hit.slug)
+    assert.equal(hit.verificationStatus, 'illustrative_only')
+    assert.match(hit.disclosure, locale === 'am' ? /አልተረጋገጠም.*GPX/ : /unverified.*GPX/i)
+    await page.goto(url.origin + hit.canonicalPath)
+    const card = page.locator('#' + hit.slug)
+    assert.equal(await card.count(), 1)
+    assert.equal(await card.locator('h3').innerText(), hit.title)
+    assert.ok(await card.getByText(hit.summary, { exact: true }).isVisible())
+    await page.waitForFunction(({ slug, disclosure }) => {
+      const el = document.getElementById(slug)
+      if (document.activeElement !== el) return false
+      const notice = [...el.querySelectorAll('p')].find(p => p.innerText === disclosure)
+      const header = document.querySelector('header').getBoundingClientRect()
+      return notice && el.querySelector('h3').getBoundingClientRect().top >= header.bottom &&
+        notice.getBoundingClientRect().bottom <= innerHeight
+    }, hit)
+    assert.equal(await page.locator('main [role=status]').innerText(), labels.unavailable)
+  }
+  console.log(url.pathname, mode, 'four text links and GPX cautions passed')
+}
+
 async function checkFallback(page, url, labels, mode) {
   const choices = page.getByRole('group', { name: labels.flyTo })
   const first = choices.getByRole('button').first()
@@ -222,6 +253,7 @@ async function checkFallback(page, url, labels, mode) {
   assert.equal(await page.locator('.maplibregl-canvas:visible').count(), 0)
   assert.equal(await page.getByRole('checkbox').count(), 0)
   assert.equal(await choices.getByRole('button').count(), 5)
+  if (mode !== 'blocked-renderer') await checkTextLinks(page, url, labels, mode)
   await page.setViewportSize({ width: 320, height: 700 })
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Fallback overflow')

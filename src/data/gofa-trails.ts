@@ -1,5 +1,10 @@
 import { MAPPED_DESTINATIONS, type BilingualText } from './gofa-destinations'
 
+export const TRAIL_CAUTION: BilingualText = {
+  en: 'Route unverified. No GPX download is available.',
+  am: 'መንገዱ አልተረጋገጠም። ለማውረድ የሚገኝ የGPX ፋይል የለም።',
+}
+
 export interface GofaTrailCorridor {
   id: string
   slug: string

@@ -17,6 +17,7 @@ import {
 } from '@/data/gofa-businesses'
 import {
   GOFA_TRAIL_CORRIDORS,
+  TRAIL_CAUTION,
   buildTrailGeoJsonFeatureCollection,
 } from '@/data/gofa-trails'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
@@ -639,7 +640,9 @@ export function GofaMapExplorer({
             return (
               <div
                 key={trail.id}
-                className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
+                id={trail.slug}
+                tabIndex={-1}
+                className="flex scroll-mt-36 flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
               >
                 <div>
                   <h3 className="mt-4 font-display text-xl font-normal text-gofa-ink">
@@ -647,6 +650,9 @@ export function GofaMapExplorer({
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-gofa-slate">
                     {tField(trail.summary, locale)}
+                  </p>
+                  <p className="mt-3 text-sm font-medium text-gofa-ink">
+                    {tField(TRAIL_CAUTION, locale)}
                   </p>
                   {corridorItineraries.length > 0 && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gofa-hair/60 pt-3 text-xs">

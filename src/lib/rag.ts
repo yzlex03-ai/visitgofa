@@ -17,7 +17,7 @@ import {
   calculateGofaTripBudget,
   type TripBudgetEstimatorBreakdown,
 } from '@/data/gofa-itineraries'
-import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
+import { GOFA_TRAIL_CORRIDORS, TRAIL_CAUTION } from '@/data/gofa-trails'
 import { GOFA_EVENTS, GOFA_STORIES } from '@/data/gofa-stories-events'
 import { GOFA_PRACTICAL_GUIDES, type PracticalGuideTopic } from '@/data/gofa-practical'
 import type { AppLocale } from '@/i18n/routing'
@@ -484,7 +484,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title}. ${summary}`,
-        canonicalPath: `/${locale}/map`,
+        canonicalPath: `/${locale}/map#${trail.slug}`,
         recordType: 'planning_estimate',
         verificationStatus: 'illustrative_only',
         keywords: [
@@ -824,6 +824,7 @@ export function searchGofaKnowledge(params: {
 }
 
 export function searchDisclosure(chunk: GofaKnowledgeChunk): string | undefined {
+  if (chunk.entityType === 'trail') return tField(TRAIL_CAUTION, chunk.locale)
   if (chunk.entityType === 'seasonal_guide' || chunk.entityType === 'gateway_corridor') {
     return tField(PLANNER_CAUTIONS[chunk.entityType], chunk.locale)
   }

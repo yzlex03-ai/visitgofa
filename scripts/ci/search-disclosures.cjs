@@ -83,6 +83,13 @@ module.exports = async function checkSearchDisclosures(panel, labels, locale, fi
   assert.ok(await cards.first().getByText(labels.badgeEstimate, { exact: true }).isVisible())
   assert.ok(await cards.first().getByText(estimate.disclosure, { exact: true }).isVisible())
 
+  const pair = am ? 'ሳውላና ቡልቂ' : 'Sawla and Bulki'
+  const trails = await search(pair)
+  assert.equal(trails[0].canonicalPath, '/' + locale + '/map#sawla-to-bulki-cloud-ridge-corridor')
+  await display(pair, trails)
+  assert.match(trails[0].disclosure, /GPX/)
+  assert.ok(await cards.first().getByText(trails[0].disclosure, { exact: true }).isVisible())
+
   const town = am ? 'ሳውላ ከተማና ገበያ' : 'Sawla town and market'
   const townResults = await search(town)
   assert.equal(townResults[0]?.slug, 'sawla-highland-skyline-and-market')

@@ -134,7 +134,15 @@ The six guides now have individual targets and topic keywords. In mobile Chromiu
 
 Chat and Search now link directly to three seasonal guides and three transport options in each language. In mobile Chromium emulation at 390 × 844 on loopback, the linked cards received focus with the heading and caution visible. The 48-case suite and bilingual HTTP checks cover seasonal questions, transport options and unsupported requests. Exact guide titles take priority over topic matches, including the Sawla town guide. Current weather, road access, operator availability and festival dates remain unverified.
 
-Match all four jobs to the latest draft head before editing. Next check whether the illustrative trail links reach relevant text when the map style or WebGL is unavailable. Keep routes illustrative and GPX disabled.
+### Text guides on the map · 15 December 2026
+
+[All four jobs passed at 481744e](https://github.com/yzlex03-ai/visitgofa/actions/runs/49573557251). With a blocked style or unavailable WebGL, the map kept the text guides, but Search opened the page 2,724 pixels above the Sawla and Bulki heading in English and 2,549 in Amharic.
+
+In mobile Chromium emulation at 390 × 844 on loopback, the same Search link now lands with the heading about 185 pixels from the top. All four text targets received focus with a visible route and GPX caution in both simulated failure modes and both languages. Fixture pixels, zoom, pin toggles and the single-tile failure test passed. These checks do not verify any physical route or establish access.
+
+One loopback run failed the Amharic Assistant tab visibility assertion after Shift+Tab during a held reply. Six isolated repeats per language kept keyboard focus and the outline visible. The cause is unresolved. Keep the assertion and capture tab bounds, scroll position and active element if it recurs.
+
+Match all four jobs to the latest draft head before editing. Next check if switching languages preserves the selected section on linked map, planner and practical guide pages. Keep GPX disabled.
 
 ### Open work
 

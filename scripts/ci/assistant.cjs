@@ -98,7 +98,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await ask(am ? 'የአስጎብኚ ቦታ ተረጋግጧል?' : 'Is my guide booking confirmed?',
     '/practical', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
   await ask(am ? 'ከሳውላ ወደ ቡልቂ ስንት ሰዓት ይፈጃል? GPX?' : 'Sawla to Bulki distance, travel time and GPX?',
-    '/map', am ? /GPX ፋይል የለም/ : /No verified GPX download/)
+    '/map#sawla-to-bulki-cloud-ridge-corridor', am ? /GPX ፋይል የለም/ : /No verified GPX download/)
   await ask(am ? 'የጨረቃ ክብደት ስንት ነው?' : 'What is the mass of the moon?',
     null, am ? /መረጃ የለኝም/ : /no reliable VisitGofa source/)
   await ask(am ? 'ማዜ ብሔራዊ ፓርክ ዛሬ ክፍት ነው?' : 'Is Maze National Park open today?',
