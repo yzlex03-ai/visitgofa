@@ -108,7 +108,13 @@ On loopback in both languages, a non-default homepage question opened in Assista
 
 The search corpus skipped destination story paragraphs. Searching for Turmo or ቱርሞ now finds the existing Melo Koza guide without modifying its access warnings. In both languages, Space on the business filter removed the guide and showed a localized empty state with count zero. Enter on All restored it with the same query. Focus stayed on each chosen filter. This is browser evidence only.
 
-Match the four Actions jobs to the head before editing. Next review whether search results for price and contact questions consistently distinguish sample directory records from estimates and sourced guides, without adding unverified information.
+### Search results for prices and contacts · 15 December 2026
+
+[All four jobs passed at fe472e2](https://github.com/yzlex03-ai/visitgofa/actions/runs/49394996366). On that build the first result for a Sawla hotel phone number was a Bulki guesthouse. A hotel price query ranked an itinerary first in both languages. Search now shares the Assistant's town and service checks for directory lookups, omits sample price bands and explains unverified contacts, availability and trip estimates.
+
+The loopback production API and mobile Chromium agreed on the Sawla hotel, guide, operator and 4×4 samples. Jinka hotel and 4×4 requests returned no matches. Both languages passed at 320 CSS pixels with 200% text, including the budget and sourced Turmo guide controls. The API also found each of the eight records by its localized name. No business details were independently verified.
+
+Generic lodging searches previously ranked a trail first. The checks cover Sawla and Bulki separately and both samples together for Gofa. Match the four jobs to the head before editing. Next review whether the date and schedule caveats on cultural notes survive a search and a visit to the linked page in both languages.
 
 ### Open work
 

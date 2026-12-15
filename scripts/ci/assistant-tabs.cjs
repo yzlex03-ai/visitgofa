@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict')
+const checkSearchDisclosures = require('./search-disclosures.cjs')
 
 module.exports = async function checkAssistantTabs(context, origin, locale) {
   const labels = require('../../messages/' + locale + '.json').Assistant
@@ -216,4 +217,5 @@ async function checkSearchReflow(page, labels, am) {
   assert.equal(await source.first().getAttribute('href'), path)
   assert.equal(await count.innerText(), String(initial))
   await fits()
+  await checkSearchDisclosures(panel, labels, am ? 'am' : 'en', fits)
 }

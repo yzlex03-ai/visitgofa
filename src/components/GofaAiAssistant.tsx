@@ -5,6 +5,7 @@ import Link from 'next/link'
 import {
   GOFA_ASSISTANT_STARTER_PROMPTS,
   generateGroundedTravelResponse,
+  searchDisclosure,
   searchGofaKnowledge,
   type GroundedAssistantResponse,
   type KnowledgeEntityType,
@@ -685,6 +686,7 @@ export function GofaAiAssistant({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {liveSearchResults.map(({ chunk }) => {
                 const badge = getProvenanceBadgeStyle(chunk.recordType)
+                const disclosure = searchDisclosure(chunk)
                 return (
                   <article
                     key={chunk.id}
@@ -707,6 +709,11 @@ export function GofaAiAssistant({
                       <p className="mt-2 text-xs leading-relaxed text-gofa-slate">
                         {chunk.summary}
                       </p>
+                      {disclosure && (
+                        <p className="mt-2 text-xs font-medium leading-relaxed text-gofa-ink">
+                          {disclosure}
+                        </p>
+                      )}
                     </div>
 
                     <div className="mt-5 flex items-center justify-between border-t border-gofa-hair pt-3 text-xs">

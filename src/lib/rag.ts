@@ -1,4 +1,4 @@
-import { travelEvidence } from './travel-evidence'
+import { searchDirectoryListings, travelEvidence } from './travel-evidence'
 import {
   GOFA_CATEGORIES,
   GOFA_DESTINATIONS,
@@ -440,22 +440,15 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
           title.toLowerCase(),
           town.toLowerCase(),
           woreda.toLowerCase(),
-          'hotel',
-          'guesthouse',
-          'guide',
-          '4x4',
-          'dunguze',
-          'coffee',
+          catLabel.toLowerCase(),
           'directory',
-          'ሆቴል',
-          'ማረፊያ',
-          'አስጎብኚ',
+          'ማውጫ',
         ],
         metadata: {
           businessType: biz.businessType,
           town,
           woreda,
-          priceBand: biz.priceBand,
+          ...(biz.recordType === 'sample_test_record' ? {} : { priceBand: biz.priceBand }),
           recordType: biz.recordType,
           verificationStatus: biz.verificationStatus,
         },
@@ -743,7 +736,7 @@ const BILINGUAL_QUERY_SYNONYMS: Array<{
   },
 ]
 
-function tokenizeSearchQuery(query: string): string[] {
+function tokenizeSearchQuery(query: string) {
   const cleaned = sanitizeAssistantInput(query).toLowerCase()
   const rawTokens = cleaned
     .split(/[\s,.;:!?()[\]{}"'“”‘’/\\|-]+/)
@@ -770,7 +763,8 @@ function tokenizeSearchQuery(query: string): string[] {
   ])
 
   const filtered = rawTokens.filter((t) => !stopWords.has(t))
-  const tokenSet = new Set(filtered.length > 0 ? filtered : rawTokens)
+  const literal = new Set(filtered.length > 0 ? filtered : rawTokens)
+  const tokenSet = new Set(literal)
 
   for (const group of BILINGUAL_QUERY_SYNONYMS) {
     if (group.triggers.some((tr) => cleaned.includes(tr))) {
@@ -780,7 +774,7 @@ function tokenizeSearchQuery(query: string): string[] {
     }
   }
 
-  return Array.from(tokenSet)
+  return { literal: Array.from(literal), expanded: Array.from(tokenSet) }
 }
 
 /**
@@ -809,10 +803,15 @@ export function searchGofaKnowledge(params: {
     }))
   }
 
-  const tokens = tokenizeSearchQuery(cleanedQuery)
+  const listings = entityType === 'all' || entityType === 'business'
+    ? searchDirectoryListings(cleanedQuery, corpus)
+    : undefined
+  const { literal, expanded } = tokenizeSearchQuery(cleanedQuery)
   const scored: KnowledgeSearchResult[] = []
 
-  for (const chunk of corpus) {
+  for (const chunk of listings ?? corpus) {
+    // Expanded planning terms like "day" and "plan" are not evidence for a business.
+    const tokens = chunk.entityType === 'business' ? literal : expanded
     const titleLower = chunk.title.toLowerCase()
     const summaryLower = chunk.summary.toLowerCase()
     const contentLower = chunk.contentText.toLowerCase()
@@ -852,7 +851,8 @@ export function searchGofaKnowledge(params: {
       }
     }
 
-    if (score > 0) {
+    // A structured category match can have a different spelling in the source.
+    if (score > 0 || listings) {
       scored.push({
         chunk,
         score: Number(score.toFixed(2)),
@@ -864,6 +864,19 @@ export function searchGofaKnowledge(params: {
   scored.sort((a, b) => b.score - a.score)
 
   return scored.slice(0, limit)
+}
+
+export function searchDisclosure(chunk: GofaKnowledgeChunk): string | undefined {
+  if (chunk.recordType === 'sample_test_record') {
+    return chunk.locale === 'am'
+      ? 'ዋጋ፣ የእውቂያ መረጃ ወይም ክፍት ቦታ አልተረጋገጠም።'
+      : 'Prices, contact details and availability are unverified.'
+  }
+  if (chunk.entityType === 'itinerary' && chunk.recordType === 'planning_estimate') {
+    return chunk.locale === 'am'
+      ? 'የጉዞ ወጪው ለዕቅድ የተዘጋጀ ግምት ነው። ወቅታዊ ዋጋ አያመለክትም።'
+      : 'The trip budget is an estimate. Check current prices locally.'
+  }
 }
 
 function getProvenanceBadge(

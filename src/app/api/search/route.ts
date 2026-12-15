@@ -3,6 +3,7 @@ import {
   buildGofaKnowledgeCorpus,
   buildPgVectorHybridSearchSql,
   sanitizeAssistantInput,
+  searchDisclosure,
   searchGofaKnowledge,
   type KnowledgeEntityType,
 } from '@/lib/rag'
@@ -73,6 +74,7 @@ export async function GET(request: NextRequest) {
       canonicalPath: chunk.canonicalPath,
       recordType: chunk.recordType,
       verificationStatus: chunk.verificationStatus,
+      disclosure: searchDisclosure(chunk),
       score,
       matchedTerms,
       metadata: chunk.metadata,
