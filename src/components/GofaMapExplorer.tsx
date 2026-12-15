@@ -641,6 +641,7 @@ export function GofaMapExplorer({
               <div
                 key={trail.id}
                 id={trail.slug}
+                data-map-guide=""
                 tabIndex={-1}
                 className="flex scroll-mt-36 flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
               >

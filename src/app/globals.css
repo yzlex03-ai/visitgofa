@@ -18,6 +18,12 @@
     color: var(--gofa-ink);
   }
 
+  /* Jump straight to the text guide. Scrolling through the lazy map can
+     load it mid-scroll and leave the target offscreen if the style fails. */
+  html:has([data-map-guide]:target) {
+    scroll-behavior: auto;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

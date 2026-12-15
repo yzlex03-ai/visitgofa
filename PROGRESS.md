@@ -142,7 +142,13 @@ In mobile Chromium emulation at 390 × 844 on loopback, the same Search link now
 
 One loopback run failed the Amharic Assistant tab visibility assertion after Shift+Tab during a held reply. Six isolated repeats per language kept keyboard focus and the outline visible. The cause is unresolved. Keep the assertion and capture tab bounds, scroll position and active element if it recurs.
 
-Match all four jobs to the latest draft head before editing. Next check if switching languages preserves the selected section on linked map, planner and practical guide pages. Keep GPX disabled.
+### Language changes on linked guides · 15 December 2026
+
+[All four jobs passed at b244ea4](https://github.com/yzlex03-ai/visitgofa/actions/runs/49575914772). Switching languages then dropped the selected section in six of six mobile checks. Opening a map guide directly could also scroll through the map, start the renderer and leave the heading 339 pixels above the viewport when a blocked style collapsed the map.
+
+The language switch now keeps an existing section on the map, planner and practical pages. Direct map links skip the animated scroll through the renderer. On loopback, the Sawla and Bulki, Jinka and Telebirr headings stayed visible with focus in both directions at 390 × 844. The renderer stayed deferred on the direct map link.
+
+Match all four jobs to the draft head before editing. Monitor the intermittent Assistant keyboard focus check described above. If it recurs, record the scroll and focus sequence before changing behavior. Keep the draft excluded from deployment.
 
 ### Open work
 

@@ -13,9 +13,16 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: AppLocale }
     <Link
       href={nextPath}
       onClick={event => {
-        if (pathname === `/${currentLocale}/plan` && window.location.search) {
+        const { search, hash } = window.location
+        const planner = pathname === `/${currentLocale}/plan`
+        const guidePage = planner || pathname === `/${currentLocale}/map` ||
+          pathname === `/${currentLocale}/practical`
+        // Read the fragment on activation. In-page links can change it
+        // without rerendering this header. Preserve only existing sections.
+        const section = guidePage && hash && document.getElementById(hash.slice(1))
+        if (section || (planner && search)) {
           event.preventDefault()
-          window.location.assign(nextPath + window.location.search + '#planner')
+          window.location.assign(nextPath + (planner ? search : '') + (section ? hash : '#planner'))
         }
       }}
       lang="en"

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const checkAssistantTabs = require('./assistant-tabs.cjs')
 const checkCulturalNotes = require('./cultural-notes.cjs')
 const checkPracticalLinks = require('./practical-links.cjs')
+const checkLinkedLanguage = require('./linked-language.cjs')
 const checkPlannerSources = require('./planner-sources.cjs')
 const checkDirectoryChat = require('./directory-chat.cjs')
 
@@ -147,6 +148,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await checkAssistantTabs(context, origin, locale)
   await checkCulturalNotes(context, origin, locale)
   await checkPracticalLinks(context, origin, locale)
+  await checkLinkedLanguage(context, origin, locale)
   await checkPlannerSources(context, origin, locale, starterPrompts)
   assert.equal(submissions, am ? 12 : 10)
   console.log(locale, 'mobile assistant passed,', submissions, 'real chat answers,', seen.size,
