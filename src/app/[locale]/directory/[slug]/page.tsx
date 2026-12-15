@@ -1,4 +1,4 @@
-import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -66,6 +66,7 @@ export default async function BusinessDetailPage({
 }) {
   const { locale, slug } = await params
   const typedLocale = locale as AppLocale
+  const sampleOnly = hostedDemoEnabled()
   const business = getBusinessBySlug(slug)
 
   if (!business) {
@@ -249,12 +250,13 @@ export default async function BusinessDetailPage({
           {!demoStorageEnabled() ? (
             <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
           ) : <BusinessInquiryForm
+            sampleOnly={sampleOnly}
             businessSlug={business.slug}
             locale={typedLocale}
             isVerifiedBusiness={channels.isVerifiedBusiness}
             labels={{
-              formHeading: tDir('formHeading'),
-              formSubheading: tDir('formSubheading'),
+              formHeading: sampleOnly ? (typedLocale === 'am' ? 'የአገልግሎት ጥያቄ ይሞክሩ' : 'Try a business inquiry') : tDir('formHeading'),
+              formSubheading: sampleOnly ? sampleNotice[typedLocale] : tDir('formSubheading'),
               yourNameLabel: tDir('yourNameLabel'),
               yourNamePlaceholder: tDir('yourNamePlaceholder'),
               yourEmailLabel: tDir('yourEmailLabel'),
@@ -272,9 +274,9 @@ export default async function BusinessDetailPage({
               channelWebsite: tDir('channelWebsite'),
               messageLabel: tDir('messageLabel'),
               messagePlaceholder: tDir('messagePlaceholder'),
-              submitButton: tDir('submitButton'),
+              submitButton: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄ ይመዝግቡ' : 'Save demo inquiry') : tDir('submitButton'),
               submittingButton: tDir('submittingButton'),
-              successTitle: tDir('successTitle'),
+              successTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። መልዕክት አልተላከም።' : 'Demo saved. No message sent.') : tDir('successTitle'),
               referenceCodeLabel: tDir('referenceCodeLabel'),
               openWhatsapp: tDir('openWhatsapp'),
               openTelegram: tDir('openTelegram'),

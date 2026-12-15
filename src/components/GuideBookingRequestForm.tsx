@@ -89,9 +89,11 @@ interface GuideBookingApiSuccess {
 }
 
 export function GuideBookingRequestForm({
+  sampleOnly = false,
   locale,
   labels,
 }: {
+  sampleOnly?: boolean
   locale: AppLocale
   labels: GuideBookingFormLabels
 }) {
@@ -99,7 +101,7 @@ export function GuideBookingRequestForm({
     'highland_heritage_guide',
   )
   const [targetRouteOrDestinationSlug, setTargetRouteOrDestinationSlug] =
-    useState<string>('gofa-4-day-highland-and-oyda-circuit')
+    useState<string>('custom-gofa-circuit')
   const [requestedLanguages, setRequestedLanguages] = useState<
     GuideLanguageCode[]
   >(['english', 'amharic', 'gofatho'])
@@ -139,7 +141,10 @@ export function GuideBookingRequestForm({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
+        body: JSON.stringify(sampleOnly ? {
+          demo: true, preferredLocale: locale, partySize, honeypotWebsite,
+          serviceType, targetRouteOrDestinationSlug, requestedLanguages, durationDays,
+        } : {
           serviceType,
           targetRouteOrDestinationSlug,
           requestedLanguages,
@@ -305,6 +310,7 @@ export function GuideBookingRequestForm({
         </div>
 
         {/* Visitor Name, Email, Phone */}
+        {!sampleOnly && <>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
             <label
@@ -372,9 +378,11 @@ export function GuideBookingRequestForm({
             />
           </div>
         </div>
+        </>}
 
         {/* Target Start Date, Duration Days, Party Size */}
         <div className="grid gap-4 sm:grid-cols-3">
+          {!sampleOnly && <>
           <div>
             <label
               htmlFor="guide-start-date"
@@ -400,6 +408,7 @@ export function GuideBookingRequestForm({
               </p>
             )}
           </div>
+          </>}
 
           <div>
             <label
@@ -449,6 +458,7 @@ export function GuideBookingRequestForm({
         </div>
 
         {/* Special Requirements / Route Notes */}
+        {!sampleOnly && <>
         <div>
           <label
             htmlFor="guide-special-requirements"
@@ -474,6 +484,7 @@ export function GuideBookingRequestForm({
             </p>
           )}
         </div>
+        </>}
 
         <button
           type="submit"

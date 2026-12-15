@@ -1,4 +1,4 @@
-import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleInput, sampleNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   GUIDE_SERVICE_TYPES,
@@ -42,18 +42,19 @@ const localOnlyDisclaimer = {
  */
 export async function GET() {
   const enabled = demoStorageEnabled()
+  const hosted = hostedDemoEnabled()
   return NextResponse.json({
     serviceTypes: GUIDE_SERVICE_TYPES,
     supportedLanguages: ['gofatho', 'oyda', 'amharic', 'english'],
     validRouteOrDestinationSlugs: Array.from(KNOWN_ROUTE_OR_DESTINATION_SLUGS),
     integrationArchitectureDecision: {
       decisionId: 'M9-A-CAL-DIY-EVALUATION',
-      selectedWorkflow: enabled ? 'unconfirmed_local_guide_request' : 'read_only_demo',
-      calDiyEvaluationSummary: enabled ? 'Demo only. Requests are stored locally without any scheduling or forwarding integration.' : readOnlyNotice.en,
+      selectedWorkflow: hosted ? 'synthetic_demo' : enabled ? 'unconfirmed_local_guide_request' : 'read_only_demo',
+      calDiyEvaluationSummary: hosted ? sampleNotice.en : enabled ? 'Demo only. Requests are stored locally without any scheduling or forwarding integration.' : readOnlyNotice.en,
       calDiyWebhookConfigured: false,
       isInstantConfirmationEnabled: false,
     },
-    nonConfirmationDisclaimer: enabled ? localOnlyDisclaimer : readOnlyNotice,
+    nonConfirmationDisclaimer: hosted ? sampleNotice : enabled ? localOnlyDisclaimer : readOnlyNotice,
   })
 }
 
@@ -118,7 +119,8 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Validate with Zod schema
-  const parsed = GuideBookingRequestSchema.safeParse(rawBody)
+  const hosted = hostedDemoEnabled()
+  const parsed = GuideBookingRequestSchema.safeParse(hosted ? sampleInput(rawBody, 'guide') : rawBody)
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -203,7 +205,7 @@ export async function POST(request: NextRequest) {
           integrationDecisionNote:
             'local_demo_only_no_external_handoff',
           securityMeta: {
-            clientIpHash,
+            clientIpHash: hosted ? undefined : clientIpHash,
             unconfirmedDisclaimerAcknowledged: true,
           },
         },
@@ -254,6 +256,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       referenceCode,
       storedInCms: true,
+      demo: hosted,
       isConfirmedBooking: false,
       bookingStatus: 'unconfirmed_request',
       requestSummary: {
@@ -265,7 +268,7 @@ export async function POST(request: NextRequest) {
         partySize: input.partySize,
         preferredLocale: input.preferredLocale,
       },
-      disclaimer: localOnlyDisclaimer,
+      disclaimer: hosted ? sampleNotice : localOnlyDisclaimer,
     },
     {
       status: 201,

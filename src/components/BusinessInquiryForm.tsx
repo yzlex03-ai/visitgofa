@@ -59,11 +59,13 @@ interface InquiryApiSuccess {
 }
 
 export function BusinessInquiryForm({
+  sampleOnly = false,
   businessSlug,
   locale,
   isVerifiedBusiness,
   labels,
 }: {
+  sampleOnly?: boolean
   businessSlug: string
   locale: AppLocale
   isVerifiedBusiness: boolean
@@ -97,7 +99,10 @@ export function BusinessInquiryForm({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
+        body: JSON.stringify(sampleOnly ? {
+          demo: true, preferredLocale: locale, partySize, honeypotWebsite,
+          businessSlug,
+        } : {
           businessSlug,
           visitorName,
           visitorEmail,
@@ -142,7 +147,7 @@ export function BusinessInquiryForm({
         {labels.formSubheading}
       </p>
 
-      {!isVerifiedBusiness && (
+      {!sampleOnly && !isVerifiedBusiness && (
         <div
           role="note"
           className="mt-4 border border-amber-700/40 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950"
@@ -180,6 +185,7 @@ export function BusinessInquiryForm({
           />
         </div>
 
+        {!sampleOnly && <>
         <div>
           <label
             htmlFor="inquiry-visitor-name"
@@ -250,8 +256,10 @@ export function BusinessInquiryForm({
             />
           </div>
         </div>
+        </>}
 
         <div className="grid gap-4 sm:grid-cols-2">
+          {!sampleOnly && <>
           <div>
             <label
               htmlFor="inquiry-travel-date"
@@ -277,6 +285,7 @@ export function BusinessInquiryForm({
               </p>
             )}
           </div>
+          </>}
 
           <div>
             <label
@@ -299,6 +308,7 @@ export function BusinessInquiryForm({
           </div>
         </div>
 
+        {!sampleOnly && <>
         <div>
           <label
             htmlFor="inquiry-preferred-channel"
@@ -347,6 +357,7 @@ export function BusinessInquiryForm({
             </p>
           )}
         </div>
+        </>}
 
         <button
           type="submit"

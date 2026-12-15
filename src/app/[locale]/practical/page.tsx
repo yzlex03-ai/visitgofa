@@ -1,4 +1,4 @@
-import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { PracticalLogisticsExplorer } from '@/components/PracticalLogisticsExplorer'
@@ -39,6 +39,7 @@ export default async function PracticalVisitorHubPage({
   const { locale } = await params
   const { topic } = await searchParams
   const typedLocale = locale as AppLocale
+  const sampleOnly = hostedDemoEnabled()
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tPractical = await getTranslations('Practical')
@@ -126,10 +127,11 @@ export default async function PracticalVisitorHubPage({
         {!demoStorageEnabled() ? (
           <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
         ) : <GuideBookingRequestForm
+          sampleOnly={sampleOnly}
           locale={typedLocale}
           labels={{
-            guideFormHeading: tPractical('guideFormHeading'),
-            guideFormSub: tPractical('guideFormSub'),
+            guideFormHeading: sampleOnly ? (typedLocale === 'am' ? 'የአስጎብኚ ጥያቄ ይሞክሩ' : 'Try a guide request') : tPractical('guideFormHeading'),
+            guideFormSub: sampleOnly ? sampleNotice[typedLocale] : tPractical('guideFormSub'),
             guideUnconfirmedBadge: tPractical('guideUnconfirmedBadge'),
             guideServiceTypeLabel: tPractical('guideServiceTypeLabel'),
             guideTargetRouteLabel: tPractical('guideTargetRouteLabel'),
@@ -144,9 +146,9 @@ export default async function PracticalVisitorHubPage({
             guidePartySizeLabel: tPractical('guidePartySizeLabel'),
             guideNotesLabel: tPractical('guideNotesLabel'),
             guideNotesPlaceholder: tPractical('guideNotesPlaceholder'),
-            guideSubmitBtn: tPractical('guideSubmitBtn'),
+            guideSubmitBtn: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄ ይመዝግቡ' : 'Save demo request') : tPractical('guideSubmitBtn'),
             guideSubmittingBtn: tPractical('guideSubmittingBtn'),
-            guideSuccessTitle: tPractical('guideSuccessTitle'),
+            guideSuccessTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። ቦታ አልተያዘም።' : 'Demo saved. No booking made.') : tPractical('guideSuccessTitle'),
             guideReferenceCodeLabel: tPractical('guideReferenceCodeLabel'),
             guideErrorGeneric: tPractical('guideErrorGeneric'),
           }}

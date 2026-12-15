@@ -1,4 +1,4 @@
-import { demoStorageEnabled } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled } from '@/lib/demo-storage'
 import { NextResponse } from 'next/server'
 import { Client } from 'pg'
 
@@ -8,7 +8,7 @@ export const runtime = 'nodejs'
 async function isDatabaseReady(connectionString: string): Promise<boolean> {
   const client = new Client({
     connectionString,
-    connectionTimeoutMillis: 1500,
+    connectionTimeoutMillis: hostedDemoEnabled() ? 5000 : 1500,
     query_timeout: 1500,
     statement_timeout: 1200,
   })

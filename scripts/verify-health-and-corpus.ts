@@ -4,9 +4,50 @@ import { GET as checkReady } from '../src/app/api/ready/route'
 import { corpusHasCompletePairs } from '../src/lib/corpus-integrity'
 import { buildGofaKnowledgeCorpus } from '../src/lib/rag'
 import { NextRequest } from 'next/server'
-import { demoStorageEnabled } from '../src/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, sampleInput } from '../src/lib/demo-storage'
 import { POST as inquire } from '../src/app/api/businesses/inquire/route'
 import { POST as book } from '../src/app/api/guides/book/route'
+
+async function verifyHostedDemo() {
+  const before = { ...process.env }
+  const host = 'ep-fixture.example.neon.tech'
+  try {
+    Object.assign(process.env, {
+      VERCEL_ENV: 'preview', VISITGOFA_DEMO_HOST: host, PAYLOAD_SECRET: 'fixture',
+      DATABASE_URI: 'postgresql://' + host + '/neondb?sslmode=require',
+    })
+    assert.equal(demoStorageEnabled(), false)
+    process.env.VERCEL_ENV = 'production'
+    assert.equal(hostedDemoEnabled(), true)
+    for (const uri of [host + '/wrong?sslmode=require', host + '/neondb?sslmode=disable',
+      'ep-unrelated.example.neon.tech/neondb?sslmode=require', host + '/neondb?sslmode=require&host=elsewhere']) {
+      process.env.DATABASE_URI = 'postgresql://' + uri
+      assert.equal(demoStorageEnabled(), false)
+    }
+    process.env.DATABASE_URI = 'postgresql://ep-fixture-pooler.example.neon.tech/neondb?sslmode=require&channel_binding=require'
+    assert.equal(demoStorageEnabled(), true)
+    const selection = { demo: true, partySize: 2, preferredLocale: 'am' }
+    const inquiry = { ...selection, businessSlug: 'sample-sawla-gateway-hotel' }
+    const guide = { ...selection, requestedLanguages: ['amharic'], serviceType: 'highland_heritage_guide',
+      targetRouteOrDestinationSlug: 'custom-gofa-circuit', durationDays: 2 }
+    for (const [kind, data, post] of [['inquiry', inquiry, inquire], ['guide', guide, book]] as const) {
+      assert.deepEqual(sampleInput({ ...data, message: 'no free text' }, kind), null)
+      assert.deepEqual(sampleInput({ ...data, demo: false }, kind), null)
+      const sample = sampleInput(data, kind) as { visitorEmail: string }
+      assert.equal(sample.visitorEmail, 'demo@example.invalid')
+      const response = await post(new NextRequest('http://127.0.0.1/', {
+        method: 'POST', body: JSON.stringify({ ...data, visitorEmail: 'reject@example.invalid' }),
+      }))
+      assert.equal(response.status, 400)
+      assert.equal('referenceCode' in await response.json(), false)
+    }
+  } finally {
+    for (const key of ['VERCEL_ENV', 'DATABASE_URI', 'PAYLOAD_SECRET', 'VISITGOFA_DEMO_HOST']) {
+      if (before[key] === undefined) delete process.env[key]
+      else process.env[key] = before[key]
+    }
+  }
+}
 
 async function verifyReadOnlyDemo(databaseUri: string) {
   const previous = process.env.VERCEL
@@ -49,6 +90,7 @@ async function verify() {
   assert.equal(uri.password, 'ci-only')
   assert.ok(uri.port)
 
+  await verifyHostedDemo()
   await verifyReadOnlyDemo(databaseUri)
   const fixtureMissingTable = process.argv.includes('--missing-schema')
   const readiness = await checkReady()

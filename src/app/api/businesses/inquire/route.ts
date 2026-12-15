@@ -1,4 +1,4 @@
-import { demoStorageEnabled, readOnlyNotice } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleInput, sampleNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import { getBusinessBySlug } from '@/data/gofa-businesses'
 import { getRequestStorage } from '@/lib/request-storage'
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
       mailtoUrl: channels.mailtoUrl,
       websiteUrl: channels.websiteUrl,
     },
-    disclaimer: demoStorageEnabled() ? channels.disclaimer : readOnlyNotice,
+    disclaimer: hostedDemoEnabled() ? sampleNotice : demoStorageEnabled() ? channels.disclaimer : readOnlyNotice,
   })
 }
 
@@ -126,7 +126,8 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Validate with Zod & sanitize fields
-  const parsed = BusinessInquiryInputSchema.safeParse(rawBody)
+  const hosted = hostedDemoEnabled()
+  const parsed = BusinessInquiryInputSchema.safeParse(hosted ? sampleInput(rawBody, 'inquiry') : rawBody)
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -179,7 +180,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!business.contact.inquiryEnabled) {
+  if (!business.contact.inquiryEnabled || (hosted && business.recordType !== 'sample_test_record')) {
     return NextResponse.json(
       {
         ok: false,
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest) {
         message: input.message,
         status: 'received',
         securityMeta: {
-          clientIpHash,
+          clientIpHash: hosted ? undefined : clientIpHash,
           channelVerifiedAtSubmission: channels.isVerifiedBusiness,
         },
       },
@@ -249,6 +250,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       referenceCode,
       storedInCms: true,
+      demo: hosted,
       business: {
         slug: business.slug,
         name: business.name,
@@ -268,7 +270,7 @@ export async function POST(request: NextRequest) {
         telegramUrl: channels.telegramUrl,
         mailtoUrl: channels.mailtoUrl,
         websiteUrl: channels.websiteUrl,
-        disclaimer: channels.disclaimer,
+        disclaimer: hosted ? sampleNotice : channels.disclaimer,
       },
     },
     {
