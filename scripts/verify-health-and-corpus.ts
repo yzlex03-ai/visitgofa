@@ -4,7 +4,7 @@ import { GET as checkReady } from '../src/app/api/ready/route'
 import { corpusHasCompletePairs } from '../src/lib/corpus-integrity'
 import { buildGofaKnowledgeCorpus } from '../src/lib/rag'
 import { NextRequest } from 'next/server'
-import { demoStorageEnabled, readOnlyNotice } from '../src/lib/demo-storage'
+import { demoStorageEnabled } from '../src/lib/demo-storage'
 import { POST as inquire } from '../src/app/api/businesses/inquire/route'
 import { POST as book } from '../src/app/api/guides/book/route'
 
@@ -24,7 +24,12 @@ async function verifyReadOnlyDemo(databaseUri: string) {
       const response = await post(request)
       assert.equal(request.bodyUsed, false)
       assert.equal(response.status, 503)
-      assert.deepEqual(await response.json(), { error: 'read_only_demo', message: readOnlyNotice })
+      const body = await response.json()
+      assert.deepEqual(Object.keys(body).sort(), ['code', 'error', 'ok'])
+      assert.equal(body.ok, false)
+      assert.equal(body.code, 'STORAGE_UNAVAILABLE')
+      assert.match(body.error.en, post === inquire ? /cannot save your inquiry/ : /cannot save your guide request/)
+      assert.match(body.error.am, /ጥያቄዎን/)
     }
   } finally {
     process.env.DATABASE_URI = databaseUri

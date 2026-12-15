@@ -64,7 +64,14 @@ export async function GET() {
  */
 export async function POST(request: NextRequest) {
   if (!demoStorageEnabled()) {
-    return NextResponse.json({ error: 'read_only_demo', message: readOnlyNotice }, { status: 503 })
+    return NextResponse.json({
+      ok: false,
+      code: 'STORAGE_UNAVAILABLE',
+      error: {
+        en: 'This read-only demo cannot save your guide request.',
+        am: 'ይህ የሙከራ ገጽ ጥያቄዎን አያስቀምጥም።',
+      },
+    }, { status: 503 })
   }
   const rawIp = getClientIpHeader(request)
   const clientIpHash = hashClientIdentifier(rawIp)
