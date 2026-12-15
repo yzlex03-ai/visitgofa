@@ -4,28 +4,32 @@ import { GET as checkReady } from '../src/app/api/ready/route'
 import { corpusHasCompletePairs } from '../src/lib/corpus-integrity'
 import { buildGofaKnowledgeCorpus } from '../src/lib/rag'
 import { NextRequest } from 'next/server'
-import { demoStorageEnabled, hostedDemoEnabled, sampleInput } from '../src/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, sampleInput, storageUri } from '../src/lib/demo-storage'
 import { POST as inquire } from '../src/app/api/businesses/inquire/route'
 import { POST as book } from '../src/app/api/guides/book/route'
 
 async function verifyHostedDemo() {
   const before = { ...process.env }
   const host = 'ep-fixture.example.neon.tech'
+  const prefix = 'postgresql://visitgofa_demo:' + 'fixture@'
   try {
     Object.assign(process.env, {
       VERCEL_ENV: 'preview', VISITGOFA_DEMO_HOST: host, PAYLOAD_SECRET: 'fixture',
-      DATABASE_URI: 'postgresql://' + host + '/neondb?sslmode=require',
+      VISITGOFA_DEMO_DATABASE_URI: prefix + host + '/neondb?sslmode=verify-full',
     })
     assert.equal(demoStorageEnabled(), false)
+    assert.equal(storageUri(), undefined)
     process.env.VERCEL_ENV = 'production'
     assert.equal(hostedDemoEnabled(), true)
-    for (const uri of [host + '/wrong?sslmode=require', host + '/neondb?sslmode=disable',
-      'ep-unrelated.example.neon.tech/neondb?sslmode=require', host + '/neondb?sslmode=require&host=elsewhere']) {
-      process.env.DATABASE_URI = 'postgresql://' + uri
+    for (const uri of [host + '/wrong?sslmode=verify-full', host + '/neondb?sslmode=disable',
+      'ep-unrelated.example.neon.tech/neondb?sslmode=verify-full', host + '/neondb?sslmode=verify-full&host=elsewhere']) {
+      process.env.VISITGOFA_DEMO_DATABASE_URI = prefix + uri
+      assert.equal(storageUri(), undefined)
       assert.equal(demoStorageEnabled(), false)
     }
-    process.env.DATABASE_URI = 'postgresql://ep-fixture-pooler.example.neon.tech/neondb?sslmode=require&channel_binding=require'
+    process.env.VISITGOFA_DEMO_DATABASE_URI = prefix + 'ep-fixture-pooler.example.neon.tech/neondb?sslmode=verify-full&channel_binding=require'
     assert.equal(demoStorageEnabled(), true)
+    assert.equal(storageUri(), process.env.VISITGOFA_DEMO_DATABASE_URI)
     const selection = { demo: true, partySize: 2, preferredLocale: 'am' }
     const inquiry = { ...selection, businessSlug: 'sample-sawla-gateway-hotel' }
     const guide = { ...selection, requestedLanguages: ['amharic'], serviceType: 'highland_heritage_guide',
@@ -42,7 +46,7 @@ async function verifyHostedDemo() {
       assert.equal('referenceCode' in await response.json(), false)
     }
   } finally {
-    for (const key of ['VERCEL_ENV', 'DATABASE_URI', 'PAYLOAD_SECRET', 'VISITGOFA_DEMO_HOST']) {
+    for (const key of ['VERCEL_ENV', 'VISITGOFA_DEMO_DATABASE_URI', 'PAYLOAD_SECRET', 'VISITGOFA_DEMO_HOST']) {
       if (before[key] === undefined) delete process.env[key]
       else process.env[key] = before[key]
     }

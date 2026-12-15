@@ -9,7 +9,7 @@
 
 ### Public demo safeguards · 16 December 2026
 
-The hosted demo is read-only unless the production-only VISITGOFA_DEMO_HOST matches the direct or pooled Neon connection to neondb with TLS and a configured Payload secret. Leave previews disabled. On the opted-in production build, forms accept preset selections and bounded numbers, reject contact fields and free text, and use a fictional visitor. There is no delivery or booking. Private loopback tests retain their full form coverage.
+The hosted demo is read-only unless the production-only VISITGOFA_DEMO_HOST matches VISITGOFA_DEMO_DATABASE_URI for the dedicated visitgofa_demo role on neondb with full TLS verification and a configured Payload secret. The hosted app never falls back to a shared DATABASE_URI. Leave previews disabled. On the opted-in production build, forms accept preset selections and bounded numbers, reject contact fields and free text, and use a fictional visitor. There is no delivery or booking. Private loopback tests retain their full form coverage.
 
 On 16 December the VisitGofa Neon production schema received the checked-in 20261212_100647_initial up SQL and batch 1 ledger entry atomically after a snapshot. Verified 100 new tables, 69 enums, 131 foreign keys and no invalid indexes. No seed or schema push. The pre-install snapshot expires 19 December at 01:16 EAT. Keep the database intact for application rollback to the read-only b449035 deployment. Never apply the destructive down function. Check the production SHA, readiness, synthetic receipts and guide audit joins separately from CI.
 

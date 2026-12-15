@@ -3,12 +3,12 @@ export function hostedDemoEnabled(): boolean {
   const host = process.env.VISITGOFA_DEMO_HOST
   if (process.env.VERCEL_ENV !== 'production' || !host || !process.env.PAYLOAD_SECRET) return false
   try {
-    const uri = new URL(process.env.DATABASE_URI || '')
+    const uri = new URL(process.env.VISITGOFA_DEMO_DATABASE_URI || '')
     const pooled = host.replace('.', '-pooler.')
     return /^ep-[a-z0-9-]+[.][a-z0-9.-]+[.]neon[.]tech$/.test(host) &&
       [host, pooled].includes(uri.hostname) && ['postgres:', 'postgresql:'].includes(uri.protocol) &&
-      uri.pathname === '/neondb' && (!uri.port || uri.port === '5432') &&
-      ['require', 'verify-full'].includes(uri.searchParams.get('sslmode') || '') &&
+      uri.username === 'visitgofa_demo' && !!uri.password && uri.pathname === '/neondb' && (!uri.port || uri.port === '5432') &&
+      uri.searchParams.get('sslmode') === 'verify-full' &&
       uri.searchParams.getAll('sslmode').length === 1 &&
       Array.from(uri.searchParams.keys()).every(key => ['sslmode', 'channel_binding', 'application_name'].includes(key))
   } catch {
@@ -26,6 +26,14 @@ export function demoStorageEnabled(): boolean {
   } catch {
     return false
   }
+}
+
+// Never fall back to shared credentials on a hosted build.
+export function storageUri(): string | undefined {
+  if (process.env.VERCEL || process.env.VERCEL_ENV) {
+    return hostedDemoEnabled() ? process.env.VISITGOFA_DEMO_DATABASE_URI : undefined
+  }
+  return process.env.DATABASE_URI?.trim()
 }
 
 export const readOnlyNotice = {

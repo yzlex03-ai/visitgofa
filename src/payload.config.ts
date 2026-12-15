@@ -1,3 +1,4 @@
+import { storageUri, hostedDemoEnabled } from './lib/demo-storage'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
@@ -58,7 +59,8 @@ export default buildConfig({
   db: postgresAdapter({
     push: process.env.NODE_ENV !== 'production',
     pool: {
-      connectionString: process.env.DATABASE_URI || '',
+      connectionString: storageUri() || '',
+      ...(hostedDemoEnabled() ? { max: 2, connectionTimeoutMillis: 6000, idleTimeoutMillis: 10000 } : {}),
     },
   }),
   localization: {

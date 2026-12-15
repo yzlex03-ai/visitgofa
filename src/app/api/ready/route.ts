@@ -1,4 +1,4 @@
-import { demoStorageEnabled, hostedDemoEnabled } from '@/lib/demo-storage'
+import { demoStorageEnabled, hostedDemoEnabled, storageUri } from '@/lib/demo-storage'
 import { NextResponse } from 'next/server'
 import { Client } from 'pg'
 
@@ -39,7 +39,7 @@ async function isDatabaseReady(connectionString: string): Promise<boolean> {
 }
 
 export async function GET() {
-  const uri = demoStorageEnabled() ? process.env.DATABASE_URI?.trim() : undefined
+  const uri = demoStorageEnabled() ? storageUri() : undefined
   const ready = uri ? await isDatabaseReady(uri).catch(() => false) : false
   return NextResponse.json(
     { status: ready ? 'ready' : 'unavailable' },
