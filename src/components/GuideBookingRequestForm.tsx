@@ -1,7 +1,8 @@
 'use client'
 
 import { revealKeyboardFocus } from '@/lib/keyboard-focus'
-import React, { useState } from 'react'
+import { useInvalidFieldFocus } from '@/lib/invalid-field-focus'
+import React, { useRef, useState } from 'react'
 import { GOFA_DESTINATIONS, tField } from '@/data/gofa-destinations'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import type { GuideServiceType } from '@/collections/GuideBookingRequests'
@@ -29,6 +30,7 @@ export interface GuideBookingFormLabels {
   guideSuccessTitle: string
   guideReferenceCodeLabel: string
   guideErrorGeneric: string
+  fieldErrorCheck: string
 }
 
 type GuideLanguageCode = 'gofatho' | 'oyda' | 'amharic' | 'english'
@@ -118,6 +120,8 @@ export function GuideBookingRequestForm({
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const [result, setResult] = useState<GuideBookingApiSuccess | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const requestInvalidFieldFocus = useInvalidFieldFocus(formRef, fieldErrors)
 
   const toggleLanguage = (lang: GuideLanguageCode) => {
     setRequestedLanguages((prev) => {
@@ -169,7 +173,17 @@ export function GuideBookingRequestForm({
           labels.guideErrorGeneric
         setErrorBanner(localizedMsg)
         if (payload?.fieldErrors) {
-          setFieldErrors(payload.fieldErrors)
+          requestInvalidFieldFocus()
+          setFieldErrors(
+            locale === 'am'
+              ? Object.fromEntries(
+                  Object.keys(payload.fieldErrors).map((field) => [
+                    field,
+                    [labels.fieldErrorCheck],
+                  ]),
+                )
+              : payload.fieldErrors,
+          )
         }
         return
       }
@@ -209,6 +223,7 @@ export function GuideBookingRequestForm({
       )}
 
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         onFocus={revealKeyboardFocus}
         className="demo-form mt-6 space-y-5 text-sm"
@@ -328,10 +343,13 @@ export function GuideBookingRequestForm({
               value={visitorName}
               onChange={(e) => setVisitorName(e.target.value)}
               aria-invalid={Boolean(fieldErrors.visitorName)}
+              aria-describedby={
+                fieldErrors.visitorName ? 'guide-visitor-name-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorName && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="guide-visitor-name-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.visitorName[0]}
               </p>
             )}
@@ -352,10 +370,13 @@ export function GuideBookingRequestForm({
               value={visitorEmail}
               onChange={(e) => setVisitorEmail(e.target.value)}
               aria-invalid={Boolean(fieldErrors.visitorEmail)}
+              aria-describedby={
+                fieldErrors.visitorEmail ? 'guide-visitor-email-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorEmail && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="guide-visitor-email-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.visitorEmail[0]}
               </p>
             )}
@@ -400,10 +421,13 @@ export function GuideBookingRequestForm({
               onChange={(e) => setTargetStartDate(e.target.value)}
               placeholder={labels.guideStartDatePlaceholder}
               aria-invalid={Boolean(fieldErrors.targetStartDate)}
+              aria-describedby={
+                fieldErrors.targetStartDate ? 'guide-start-date-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.targetStartDate && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="guide-start-date-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.targetStartDate[0]}
               </p>
             )}
@@ -424,6 +448,10 @@ export function GuideBookingRequestForm({
               min={1}
               max={21}
               value={durationDays}
+              aria-invalid={Boolean(fieldErrors.durationDays)}
+              aria-describedby={
+                fieldErrors.durationDays ? 'guide-duration-days-error' : undefined
+              }
               onChange={(e) =>
                 setDurationDays(
                   Math.max(1, Math.min(21, Number(e.target.value) || 1)),
@@ -431,6 +459,11 @@ export function GuideBookingRequestForm({
               }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
+            {fieldErrors.durationDays && (
+              <p id="guide-duration-days-error" className="mt-1 text-xs text-red-700">
+                {fieldErrors.durationDays[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -447,6 +480,10 @@ export function GuideBookingRequestForm({
               min={1}
               max={30}
               value={partySize}
+              aria-invalid={Boolean(fieldErrors.partySize)}
+              aria-describedby={
+                fieldErrors.partySize ? 'guide-party-size-error' : undefined
+              }
               onChange={(e) =>
                 setPartySize(
                   Math.max(1, Math.min(30, Number(e.target.value) || 1)),
@@ -454,6 +491,11 @@ export function GuideBookingRequestForm({
               }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
+            {fieldErrors.partySize && (
+              <p id="guide-party-size-error" className="mt-1 text-xs text-red-700">
+                {fieldErrors.partySize[0]}
+              </p>
+            )}
           </div>
         </div>
 
@@ -476,10 +518,18 @@ export function GuideBookingRequestForm({
             onChange={(e) => setSpecialRequirements(e.target.value)}
             placeholder={labels.guideNotesPlaceholder}
             aria-invalid={Boolean(fieldErrors.specialRequirements)}
+            aria-describedby={
+              fieldErrors.specialRequirements
+                ? 'guide-special-requirements-error'
+                : undefined
+            }
             className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.specialRequirements && (
-            <p className="mt-1 text-xs text-red-700">
+            <p
+              id="guide-special-requirements-error"
+              className="mt-1 text-xs text-red-700"
+            >
               {fieldErrors.specialRequirements[0]}
             </p>
           )}

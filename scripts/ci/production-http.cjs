@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict')
 const checkReflow = require('./reflow.cjs')
 const checkFormFocus = require('./form-focus.cjs')
+const { checkValidationFocus } = checkFormFocus
 const { execFileSync, spawn } = require('node:child_process')
 const { setTimeout: delay } = require('node:timers/promises')
 const { Client } = require('pg')
@@ -112,6 +113,13 @@ async function openForm(context, locale, labels, guide) {
     guide ? labels.Practical.guideFormHeading : labels.Directory.formHeading)
   await checkReflow(page, page.locator('main form'))
   await checkFormFocus(page)
+  await checkValidationFocus(
+    page,
+    endpoint,
+    locale,
+    guide ? labels.Practical : labels.Directory,
+    guide,
+  )
   const field = name => page.locator('#' + prefix + '-' + name)
   const name = locale === 'am' ? 'የሙከራ ስም' : 'Synthetic CI visitor'
   const note = locale === 'am' ? 'ይህ የሙከራ ጥያቄ ብቻ ነው።' : 'Synthetic request for CI only.'

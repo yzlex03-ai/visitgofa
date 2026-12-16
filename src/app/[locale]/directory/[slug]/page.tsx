@@ -284,6 +284,7 @@ export default async function BusinessDetailPage({
               openWebsite: tDir('openWebsite'),
               directChannelsDisabledNote: tDir('directChannelsDisabledNote'),
               errorGeneric: tDir('errorGeneric'),
+              fieldErrorCheck: tDir('fieldErrorCheck'),
             }}
           />}
         </aside>

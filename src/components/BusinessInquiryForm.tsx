@@ -1,7 +1,8 @@
 'use client'
 
 import { revealKeyboardFocus } from '@/lib/keyboard-focus'
-import React, { useState } from 'react'
+import { useInvalidFieldFocus } from '@/lib/invalid-field-focus'
+import React, { useRef, useState } from 'react'
 import type { InquiryChannel } from '@/lib/business-inquiries'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -35,6 +36,7 @@ export interface BusinessInquiryFormLabels {
   openWebsite: string
   directChannelsDisabledNote: string
   errorGeneric: string
+  fieldErrorCheck: string
 }
 
 interface InquiryApiSuccess {
@@ -85,6 +87,8 @@ export function BusinessInquiryForm({
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const [result, setResult] = useState<InquiryApiSuccess | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const requestInvalidFieldFocus = useInvalidFieldFocus(formRef, fieldErrors)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -125,7 +129,17 @@ export function BusinessInquiryForm({
           labels.errorGeneric
         setErrorBanner(localizedMsg)
         if (payload?.fieldErrors) {
-          setFieldErrors(payload.fieldErrors)
+          requestInvalidFieldFocus()
+          setFieldErrors(
+            locale === 'am'
+              ? Object.fromEntries(
+                  Object.keys(payload.fieldErrors).map((field) => [
+                    field,
+                    [labels.fieldErrorCheck],
+                  ]),
+                )
+              : payload.fieldErrors,
+          )
         }
         return
       }
@@ -167,6 +181,7 @@ export function BusinessInquiryForm({
       )}
 
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         onFocus={revealKeyboardFocus}
         className="demo-form mt-6 space-y-4 text-sm"
@@ -203,10 +218,13 @@ export function BusinessInquiryForm({
             onChange={(e) => setVisitorName(e.target.value)}
             placeholder={labels.yourNamePlaceholder}
             aria-invalid={Boolean(fieldErrors.visitorName)}
+            aria-describedby={
+              fieldErrors.visitorName ? 'inquiry-visitor-name-error' : undefined
+            }
             className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.visitorName && (
-            <p className="mt-1 text-xs text-red-700">
+            <p id="inquiry-visitor-name-error" className="mt-1 text-xs text-red-700">
               {fieldErrors.visitorName[0]}
             </p>
           )}
@@ -229,10 +247,13 @@ export function BusinessInquiryForm({
               onChange={(e) => setVisitorEmail(e.target.value)}
               placeholder={labels.yourEmailPlaceholder}
               aria-invalid={Boolean(fieldErrors.visitorEmail)}
+              aria-describedby={
+                fieldErrors.visitorEmail ? 'inquiry-visitor-email-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorEmail && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="inquiry-visitor-email-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.visitorEmail[0]}
               </p>
             )}
@@ -277,10 +298,13 @@ export function BusinessInquiryForm({
               onChange={(e) => setTravelDateWindow(e.target.value)}
               placeholder={labels.travelDatePlaceholder}
               aria-invalid={Boolean(fieldErrors.travelDateWindow)}
+              aria-describedby={
+                fieldErrors.travelDateWindow ? 'inquiry-travel-date-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.travelDateWindow && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="inquiry-travel-date-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.travelDateWindow[0]}
               </p>
             )}
@@ -303,8 +327,16 @@ export function BusinessInquiryForm({
               value={partySize}
               onChange={(e) => setPartySize(Number(e.target.value))}
               aria-invalid={Boolean(fieldErrors.partySize)}
+              aria-describedby={
+                fieldErrors.partySize ? 'inquiry-party-size-error' : undefined
+              }
               className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
+            {fieldErrors.partySize && (
+              <p id="inquiry-party-size-error" className="mt-1 text-xs text-red-700">
+                {fieldErrors.partySize[0]}
+              </p>
+            )}
           </div>
         </div>
 
@@ -349,10 +381,13 @@ export function BusinessInquiryForm({
             onChange={(e) => setMessage(e.target.value)}
             placeholder={labels.messagePlaceholder}
             aria-invalid={Boolean(fieldErrors.message)}
+            aria-describedby={
+              fieldErrors.message ? 'inquiry-message-error' : undefined
+            }
             className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.message && (
-            <p className="mt-1 text-xs text-red-700">
+            <p id="inquiry-message-error" className="mt-1 text-xs text-red-700">
               {fieldErrors.message[0]}
             </p>
           )}

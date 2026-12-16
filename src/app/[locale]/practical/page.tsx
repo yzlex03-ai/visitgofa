@@ -151,6 +151,7 @@ export default async function PracticalVisitorHubPage({
             guideSuccessTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። ቦታ አልተያዘም።' : 'Demo saved. No booking made.') : tPractical('guideSuccessTitle'),
             guideReferenceCodeLabel: tPractical('guideReferenceCodeLabel'),
             guideErrorGeneric: tPractical('guideErrorGeneric'),
+            fieldErrorCheck: tPractical('fieldErrorCheck'),
           }}
         />}
       </section>

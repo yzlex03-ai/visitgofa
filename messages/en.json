@@ -189,6 +189,7 @@
     "openWebsite": "Visit Official Website",
     "directChannelsDisabledNote": "Direct contact is disabled for demo listings.",
     "errorGeneric": "Unable to submit your inquiry right now. Please check your inputs and try again.",
+    "fieldErrorCheck": "Please check this field.",
     "guideBookingBannerHeading": "Need an Accredited Gofatho/Oyda Heritage Guide or Maze Wildlife Scout?",
     "guideBookingBannerBody": "Try a demo guide or scout request with fictional details. It does not contact anyone or confirm a booking.",
     "guideBookingBannerCta": "Request Accredited Guide or Scout"
@@ -358,6 +359,7 @@
     "guideSubmittingBtn": "Validating & Recording Request...",
     "guideSuccessTitle": "Unconfirmed Guide Request Recorded",
     "guideReferenceCodeLabel": "Reference Code",
-    "guideErrorGeneric": "Unable to submit your guide request right now. Please check your inputs and try again."
+    "guideErrorGeneric": "Unable to submit your guide request right now. Please check your inputs and try again.",
+    "fieldErrorCheck": "Please check this field."
   }
 }

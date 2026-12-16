@@ -168,9 +168,15 @@ Both forms now share the Assistant's focus handling and show a two-pixel outline
 
 Match the four jobs to the draft head before editing. Monitor the original intermittent Assistant check. Next review keyboard navigation after client-side form validation errors in both languages, including field associations and whether focus reaches the first invalid input. Use synthetic data only and keep external handoffs disabled.
 
+### Form validation focus · 16 December 2026
+
+The inquiry and guide forms previously left keyboard focus on the submit button after a rejected validation request, and the inline messages were not programmatically associated with their fields. Both forms now focus the first invalid control, keep a visible keyboard outline and link every returned field error with `aria-describedby`. Amharic shows a localized field instruction instead of exposing English validator text. Number-field errors are also rendered and associated if the server returns them.
+
+On a private production build, mobile Chromium submitted each blank form over real loopback HTTP in both languages. All four responses were 400 `VALIDATION_ERROR` responses with no receipt reference. Focus moved to the first invalid field, Tab reached the next invalid field, and all 16 expected field/message associations passed without page errors. Static bilingual checks, TypeScript and the production build passed. This is DOM and browser-keyboard evidence, not a screen-reader or physical-device test. The PostgreSQL 18 Actions job repeats this check before its synthetic receipt, rejected-write, audit and outage tests.
+
 ### Open work
 
-Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Review topic coverage for new visitor questions, keyboard navigation and narrow screens. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
+Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Next review how validation feedback is announced by assistive technology, or choose another reproducible keyboard or narrow-screen gap that can be checked without claiming a screen-reader result. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
 
 ## Historical November archive
 

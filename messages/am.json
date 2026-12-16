@@ -189,6 +189,7 @@
     "openWebsite": "ይፋዊ ድረ-ገጽን ይጎብኙ",
     "directChannelsDisabledNote": "ለሙከራ ዝርዝሮች ቀጥተኛ መገናኛ አይሠራም።",
     "errorGeneric": "ጥያቄዎን አሁን መላክ አልተቻለም። እባክዎ መረጃዎን አረጋግጠው እንደገና ይሞክሩ።",
+    "fieldErrorCheck": "ይህን መስክ እባክዎ ያረጋግጡ።",
     "guideBookingBannerHeading": "እውቅና ያለው የጎፋቶ/ኦይዳኛ የታሪክ አስጎብኚ ወይም የማዜ ፓርክ ስካውት ይፈልጋሉ?",
     "guideBookingBannerBody": "በምናባዊ መረጃ የአስጎብኚ ወይም የስካውት ጥያቄ ቅጹን ይሞክሩ። ጥያቄው ለማንም አይላክም፤ ቦታ መያዙንም አያረጋግጥም።",
     "guideBookingBannerCta": "የአስጎብኚ ወይም የስካውት ጥያቄ ይላኩ"
@@ -358,6 +359,7 @@
     "guideSubmittingBtn": "ጥያቄውን በማረጋገጥ እና በመመዝገብ ላይ...",
     "guideSuccessTitle": "ያልተረጋገጠ የአስጎብኚ ጥያቄ ተመዝግቧል",
     "guideReferenceCodeLabel": "የማጣቀሻ ኮድ",
-    "guideErrorGeneric": "የአስጎብኚ ጥያቄዎን አሁን መላክ አልተቻለም። እባክዎ መረጃዎን አረጋግጠው እንደገና ይሞክሩ።"
+    "guideErrorGeneric": "የአስጎብኚ ጥያቄዎን አሁን መላክ አልተቻለም። እባክዎ መረጃዎን አረጋግጠው እንደገና ይሞክሩ።",
+    "fieldErrorCheck": "ይህን መስክ እባክዎ ያረጋግጡ።"
   }
 }

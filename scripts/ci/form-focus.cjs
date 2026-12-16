@@ -42,3 +42,69 @@ module.exports = async function checkFormFocus(page) {
     await page.setViewportSize(viewport)
   }
 }
+
+module.exports.checkValidationFocus = async function checkValidationFocus(
+  page,
+  endpoint,
+  locale,
+  labels,
+  guide,
+) {
+  const expected = guide
+    ? [
+        ['visitorName', 'guide-visitor-name'],
+        ['visitorEmail', 'guide-visitor-email'],
+        ['targetStartDate', 'guide-start-date'],
+        ['specialRequirements', 'guide-special-requirements'],
+      ]
+    : [
+        ['visitorName', 'inquiry-visitor-name'],
+        ['visitorEmail', 'inquiry-visitor-email'],
+        ['travelDateWindow', 'inquiry-travel-date'],
+        ['message', 'inquiry-message'],
+      ]
+  const submit = page.locator('main form button[type=submit]')
+  const pending = page.waitForResponse(
+    response =>
+      response.url() === endpoint && response.request().method() === 'POST',
+  )
+  await submit.focus()
+  await page.keyboard.press('Enter')
+  const response = await pending
+  const body = await response.json()
+  assert.equal(response.status(), 400)
+  assert.equal(body.code, 'VALIDATION_ERROR')
+  assert.equal('referenceCode' in body, false)
+  assert.deepEqual(Object.keys(body.fieldErrors), expected.map(([field]) => field))
+
+  const first = page.locator('#' + expected[0][1])
+  await page.waitForFunction(
+    id => document.activeElement?.id === id,
+    expected[0][1],
+  )
+  assert.equal(await first.getAttribute('aria-invalid'), 'true')
+  assert.ok(await first.evaluate(element => element.matches(':focus-visible')))
+
+  for (const [field, id] of expected) {
+    const control = page.locator('#' + id)
+    const errorId = await control.getAttribute('aria-describedby')
+    assert.equal(errorId, id + '-error')
+    const error = page.locator('#' + errorId)
+    await error.waitFor()
+    assert.equal(
+      (await error.innerText()).trim(),
+      locale === 'am' ? labels.fieldErrorCheck : body.fieldErrors[field][0],
+    )
+  }
+
+  await page.keyboard.press('Tab')
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    expected[1][1],
+  )
+  console.log(
+    locale,
+    guide ? 'guide' : 'inquiry',
+    'validation focused the first invalid field and linked all field errors',
+  )
+}
