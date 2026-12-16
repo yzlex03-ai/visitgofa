@@ -174,9 +174,15 @@ The inquiry and guide forms previously left keyboard focus on the submit button 
 
 On a private production build, mobile Chromium submitted each blank form over real loopback HTTP in both languages. All four responses were 400 `VALIDATION_ERROR` responses with no receipt reference. Focus moved to the first invalid field, Tab reached the next invalid field, and all 16 expected field/message associations passed without page errors. Static bilingual checks, TypeScript and the production build passed. This is DOM and browser-keyboard evidence, not a screen-reader or physical-device test. The PostgreSQL 18 Actions job repeats this check before its synthetic receipt, rejected-write, audit and outage tests.
 
+### Payload image derivatives · 16 December 2026
+
+The media collection requested thumbnail, card and hero sizes, but Payload started with no configured image processor and warned that resizing would not run. `sharp` is now a locked direct runtime dependency and is passed to the Payload root configuration. The existing static satellite WebPs and their provenance are unchanged.
+
+The migrated PostgreSQL 16 CMS check now creates one generated 2200 × 1300 PNG, uploads it through Payload, requires 480 × 320, 960 × 640 and 1920 × 1080 derivative metadata, then deletes the synthetic media record. A disposable local transform produced all three sizes, TypeScript passed and the optimized production build loaded the configuration without the former warning. Match the four Actions jobs to the exact draft head before treating the database-backed upload as verified. This does not test production storage, S3, real editorial uploads or image permission.
+
 ### Open work
 
-Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. Next review how validation feedback is announced by assistive technology, or choose another reproducible keyboard or narrow-screen gap that can be checked without claiming a screen-reader result. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
+Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. The form alert and focused field have the intended DOM semantics, but screen-reader behavior remains unverified. Next choose a reproducible keyboard, narrow-screen or media-management gap that can be checked without a physical-device or production-storage claim. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
 
 ## Historical November archive
 
