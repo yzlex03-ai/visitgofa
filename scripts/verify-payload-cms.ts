@@ -15,20 +15,130 @@ async function verify() {
   const { default: config } = await import('../src/payload.config')
   assert.equal((await config).sharp, sharp)
   const payload = await getPayload({ config })
+  let categoryID: number | string | undefined
   let mediaID: number | string | undefined
   const userIDs: Array<number | string> = []
   try {
+    const createUser = async (
+      role: 'admin' | 'editor' | 'business_owner',
+    ) => {
+      const user = await payload.create({
+        collection: 'users',
+        overrideAccess: true,
+        data: {
+          name: `Synthetic CI ${role}`,
+          email: `payload-${role}@example.invalid`,
+          password: 'ci-only-disposable-password',
+          role,
+        },
+      })
+      userIDs.push(user.id)
+      return user
+    }
+    const admin = await createUser('admin')
+    const editor = await createUser('editor')
+    const businessOwner = await createUser('business_owner')
+
+    const ownProfile = await payload.update({
+      collection: 'users',
+      id: businessOwner.id,
+      overrideAccess: false,
+      user: businessOwner,
+      data: { name: 'Synthetic CI business owner profile' },
+    })
+    assert.equal(ownProfile.name, 'Synthetic CI business owner profile')
+    try {
+      await payload.update({
+        collection: 'users',
+        id: businessOwner.id,
+        overrideAccess: false,
+        user: businessOwner,
+        data: { role: 'admin' },
+      })
+    } catch {
+      // Payload versions may reject an update containing only a denied field.
+    }
+    const unchangedRole = await payload.findByID({
+      collection: 'users',
+      id: businessOwner.id,
+      overrideAccess: true,
+    })
+    assert.equal(unchangedRole.role, 'business_owner')
+    const visibleToBusinessOwner = await payload.find({
+      collection: 'users',
+      overrideAccess: false,
+      user: businessOwner,
+      limit: 10,
+    })
+    assert.deepEqual(visibleToBusinessOwner.docs.map(({ id }) => id), [businessOwner.id])
+    await payload.update({
+      collection: 'users',
+      id: businessOwner.id,
+      overrideAccess: false,
+      user: admin,
+      data: { role: 'editor' },
+    })
+    const restoredRole = await payload.update({
+      collection: 'users',
+      id: businessOwner.id,
+      overrideAccess: false,
+      user: admin,
+      data: { role: 'business_owner' },
+    })
+    assert.equal(restoredRole.role, 'business_owner')
+    console.log('Verified self-profile access without role escalation or cross-account reads')
+
     const slug = 'ci-bilingual-category'
     const en = 'CI test category'
     const am = 'የሙከራ ምድብ'
+    await assert.rejects(() =>
+      payload.create({
+        collection: 'categories',
+        overrideAccess: false,
+        locale: 'en',
+        data: {
+          slug: 'ci-unauthenticated-category',
+          group: 'attraction',
+          title: en,
+        },
+      }),
+    )
+    await assert.rejects(() =>
+      payload.create({
+        collection: 'categories',
+        overrideAccess: false,
+        user: businessOwner,
+        locale: 'en',
+        data: {
+          slug: 'ci-business-owner-category',
+          group: 'attraction',
+          title: en,
+        },
+      }),
+    )
     const created = await payload.create({
       collection: 'categories',
+      overrideAccess: false,
+      user: editor,
       locale: 'en',
       data: { slug, group: 'attraction', title: en },
     })
+    categoryID = created.id
+    await assert.rejects(() =>
+      payload.update({
+        collection: 'categories',
+        id: created.id,
+        overrideAccess: false,
+        user: businessOwner,
+        locale: 'am',
+        data: { title: am },
+      }),
+    )
     await payload.update({
       collection: 'categories',
       id: created.id,
+      overrideAccess: false,
+      user: editor,
       locale: 'am',
       data: { title: am },
     })
@@ -46,7 +156,22 @@ async function verify() {
       assert.equal(result.docs[0].id, created.id)
       assert.equal(result.docs[0].title, title)
     }
-    console.log('Verified both localized Payload category reads on migrated PostgreSQL')
+    await assert.rejects(() =>
+      payload.delete({
+        collection: 'categories',
+        id: created.id,
+        overrideAccess: false,
+        user: editor,
+      }),
+    )
+    await payload.delete({
+      collection: 'categories',
+      id: created.id,
+      overrideAccess: false,
+      user: admin,
+    })
+    categoryID = undefined
+    console.log('Verified public bilingual category reads and admin/editor-only write access')
 
     const source = await sharp({
       create: {
@@ -57,25 +182,6 @@ async function verify() {
       },
     }).png().toBuffer()
 
-    const createUser = async (
-      role: 'admin' | 'editor' | 'business_owner',
-    ) => {
-      const user = await payload.create({
-        collection: 'users',
-        overrideAccess: true,
-        data: {
-          name: `Synthetic CI ${role}`,
-          email: `media-${role}@example.invalid`,
-          password: 'ci-only-disposable-password',
-          role,
-        },
-      })
-      userIDs.push(user.id)
-      return user
-    }
-    const admin = await createUser('admin')
-    const editor = await createUser('editor')
-    const businessOwner = await createUser('business_owner')
     const file = () => ({
       data: Buffer.from(source),
       mimetype: 'image/png',
@@ -163,6 +269,9 @@ async function verify() {
   } finally {
     if (mediaID != null) {
       await payload.delete({ collection: 'media', id: mediaID })
+    }
+    if (categoryID != null) {
+      await payload.delete({ collection: 'categories', id: categoryID })
     }
     for (const id of userIDs) {
       await payload.delete({ collection: 'users', id })

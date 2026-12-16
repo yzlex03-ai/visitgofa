@@ -491,9 +491,31 @@ assert(mediaCol.includes('create: isAdminOrEditor'), 'Media creation must requir
 assert(mediaCol.includes('update: isAdminOrEditor'), 'Media updates must require an admin or editor')
 assert(mediaCol.includes('delete: isAdmin'), 'Media deletion must require an admin')
 
+const categoriesCol = fs.readFileSync(path.join(ROOT, 'src/collections/Categories.ts'), 'utf8')
+assert(categoriesCol.includes('read: () => true'), 'Categories must remain publicly readable')
+assert(categoriesCol.includes('create: isAdminOrEditor'), 'Category creation must require an admin or editor')
+assert(categoriesCol.includes('update: isAdminOrEditor'), 'Category updates must require an admin or editor')
+assert(categoriesCol.includes('delete: isAdmin'), 'Category deletion must require an admin')
+
+const usersCol = fs.readFileSync(path.join(ROOT, 'src/collections/Users.ts'), 'utf8')
+assert(usersCol.includes('read: userReadAccess'), 'Users must prevent business owners from listing other accounts')
+assert(usersCol.includes('create: isAdminField'), 'Only admins may set a role during user creation')
+assert(usersCol.includes('update: isAdminField'), 'Only admins may change an existing user role')
+
+for (const file of fs.readdirSync(path.join(ROOT, 'src/collections'))) {
+  if (!file.endsWith('.ts')) continue
+  const source = fs.readFileSync(path.join(ROOT, 'src/collections', file), 'utf8')
+  for (const operation of ['create', 'update', 'delete']) {
+    assert(
+      source.includes(`${operation}:`),
+      `${file} must declare explicit ${operation} access instead of relying on Payload defaults`,
+    )
+  }
+}
+
 const chatApiSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/chat/route.ts'), 'utf8')
 assert(chatApiSrc.includes('checkChatRateLimit'), 'POST /api/chat must enforce IP rate limiting')
 assert(chatApiSrc.includes('detectPromptInjection'), 'POST /api/chat must enforce prompt-injection guardrails')
 assert(chatApiSrc.includes('ChatRequestSchema'), 'POST /api/chat must enforce Zod schema validation')
 assert(chatApiSrc.includes('runGofaAiEvaluationSuite'), 'GET /api/chat?eval=true must wire runGofaAiEvaluationSuite')
-console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; RBAC inquiry, guide-booking and media protections, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)
+console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; every collection declares write access, user role escalation and cross-account reads are blocked, RBAC inquiry, guide-booking, category and media protections, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)

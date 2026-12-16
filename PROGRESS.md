@@ -186,9 +186,21 @@ Public media reads are intentional, but the collection previously relied on Payl
 
 The disposable PostgreSQL 16 CMS check creates synthetic admin, editor and business-owner accounts. It requires unauthenticated and business-owner uploads to fail, creates the derivative-tested image as an editor, keeps the file publicly readable, rejects a business-owner update and editor deletion, then deletes it as an admin and removes the synthetic users. Static security checks, TypeScript and the optimized production build passed locally. Match Actions to the exact head before treating the database-backed role checks as verified. No production account, media or storage service is involved.
 
+### Category write access · 16 December 2026
+
+Categories are public bilingual taxonomy records, but their collection previously omitted create, update and delete rules. Payload therefore used its authenticated-user defaults and let a signed-in business owner attempt changes to shared navigation and classification data. Category creation and updates now require an editor or admin, and deletion requires an admin. Public reads remain unchanged.
+
+The disposable PostgreSQL 16 CMS check rejects unauthenticated and business-owner category creation, creates and localizes one category as an editor, confirms both locales through public access, rejects a business-owner update and editor deletion, then deletes the record as an admin. The static security gate now requires every collection to declare create, update and delete access explicitly so a future collection cannot silently inherit permissive write defaults.
+
+### User account role access · 16 December 2026
+
+Authenticated users may update their own profile, but the role field previously inherited that collection-level permission. A business owner could therefore attempt to promote their own account. The role field is now admin-controlled for both creation and updates. Admins and editors retain account-list access for editorial workflows; a business owner can read only their own account record.
+
+The disposable PostgreSQL 16 CMS check updates a business-owner display name, attempts self-promotion, confirms the stored role remains `business_owner`, and requires that the account can list only itself. It also proves that an admin can change and restore the role. Authentication passwords, production accounts and live data are not used.
+
 ### Open work
 
-Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. The form alert and focused field have the intended DOM semantics, but screen-reader behavior remains unverified. Next audit the remaining editorial collections for implicit authenticated write access, starting with categories, without changing the intentional public-read rules. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
+Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. All current collections declare create, update and delete access explicitly; preserve the intentional public-read rules, admin-controlled account roles and static regressions. The form alert and focused field have the intended DOM semantics, but screen-reader behavior remains unverified. Next review owner-scoped business relationship fields and account deletion side effects with disposable records. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
 
 ## Historical November archive
 
