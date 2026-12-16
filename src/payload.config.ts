@@ -1,3 +1,4 @@
+import { storageUri, hostedDemoEnabled } from './lib/demo-storage'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
@@ -5,6 +6,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { s3Storage } from '@payloadcms/storage-s3'
+import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -51,6 +53,7 @@ export default buildConfig({
     AuditLogs,
   ],
   editor: lexicalEditor(),
+  sharp,
   secret: process.env.PAYLOAD_SECRET || 'visitgofa-dev-secret-change-me',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -58,7 +61,8 @@ export default buildConfig({
   db: postgresAdapter({
     push: process.env.NODE_ENV !== 'production',
     pool: {
-      connectionString: process.env.DATABASE_URI || '',
+      connectionString: storageUri() || '',
+      ...(hostedDemoEnabled() ? { max: 2, connectionTimeoutMillis: 6000, idleTimeoutMillis: 10000 } : {}),
     },
   }),
   localization: {

@@ -1,11 +1,13 @@
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   BUSINESS_CATEGORIES,
   GOFA_BUSINESSES,
   getBusinessBySlug,
+  isPublicBusiness,
   type PriceBand,
 } from '@/data/gofa-businesses'
 import {
@@ -20,7 +22,7 @@ import {
   buildCanonicalAlternates,
 } from '@/lib/schema-org'
 import { buildVerifiedContactChannelLinks } from '@/lib/business-inquiries'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: string }> = {
   am: { en: 'Amharic (አማርኛ)', am: 'አማርኛ' },
@@ -30,7 +32,9 @@ const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: stri
 }
 
 export function generateStaticParams() {
-  return GOFA_BUSINESSES.map((b) => ({ slug: b.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_BUSINESSES.map(({ slug }) => ({ locale, slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -42,15 +46,16 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const business = getBusinessBySlug(slug)
   if (!business) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
+  const tDir = await getTranslations({ locale, namespace: 'Directory' })
+  const verified = isPublicBusiness(business)
   return {
-    title: `${tField(business.name, typedLocale)} | VisitGofa.com`,
-    description: tField(business.tagline, typedLocale),
-    alternates: buildCanonicalAlternates(
-      typedLocale,
-      `/directory/${business.slug}`,
-    ),
+    title: `${verified ? '' : tDir('badgeSample') + ' · '}${tField(business.name, typedLocale)} | VisitGofa`,
+    description: verified ? tField(business.tagline, typedLocale) : tDir('sampleTransparencyBody'),
+    ...(verified
+      ? { alternates: buildCanonicalAlternates(typedLocale, `/directory/${business.slug}`) }
+      : { robots: { index: false, follow: false } }),
   }
 }
 
@@ -61,12 +66,14 @@ export default async function BusinessDetailPage({
 }) {
   const { locale, slug } = await params
   const typedLocale = locale as AppLocale
+  const sampleOnly = hostedDemoEnabled()
   const business = getBusinessBySlug(slug)
 
   if (!business) {
     notFound()
   }
 
+  setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tDir = await getTranslations('Directory')
@@ -103,17 +110,19 @@ export default async function BusinessDetailPage({
   }
 
   return (
-    <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
-        }}
-      />
+    <main className="[overflow-wrap:anywhere]">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
+          }}
+        />
+      )}
 
       {/* Hero Header */}
       <section className="border-b border-gofa-hair bg-gofa-forest text-white">
-        <div className="mx-auto max-w-7xl px-6 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 py-16 md:py-20">
           <Link
             href={`/${typedLocale}/directory`}
             className="inline-block text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
@@ -153,7 +162,7 @@ export default async function BusinessDetailPage({
 
       {/* Telemetry & Attributes Strip */}
       <section className="border-b border-gofa-hair bg-gofa-mist">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-6 px-3 sm:px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
           <div>
             <p className="text-xs text-gofa-slate">{tDir('priceBandLabel')}</p>
             <p className="mt-1 text-sm font-semibold text-gofa-ink">
@@ -185,7 +194,7 @@ export default async function BusinessDetailPage({
       </section>
 
       {/* Main Details + Structured Inquiry Form */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-7xl gap-12 px-3 sm:px-6 py-16 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
           <div>
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
@@ -238,13 +247,16 @@ export default async function BusinessDetailPage({
 
         {/* Structured Inquiry Sidebar */}
         <aside className="lg:col-span-5">
-          <BusinessInquiryForm
+          {!demoStorageEnabled() ? (
+            <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
+          ) : <BusinessInquiryForm
+            sampleOnly={sampleOnly}
             businessSlug={business.slug}
             locale={typedLocale}
             isVerifiedBusiness={channels.isVerifiedBusiness}
             labels={{
-              formHeading: tDir('formHeading'),
-              formSubheading: tDir('formSubheading'),
+              formHeading: sampleOnly ? (typedLocale === 'am' ? 'የአገልግሎት ጥያቄ ይሞክሩ' : 'Try a business inquiry') : tDir('formHeading'),
+              formSubheading: sampleOnly ? sampleNotice[typedLocale] : tDir('formSubheading'),
               yourNameLabel: tDir('yourNameLabel'),
               yourNamePlaceholder: tDir('yourNamePlaceholder'),
               yourEmailLabel: tDir('yourEmailLabel'),
@@ -262,9 +274,9 @@ export default async function BusinessDetailPage({
               channelWebsite: tDir('channelWebsite'),
               messageLabel: tDir('messageLabel'),
               messagePlaceholder: tDir('messagePlaceholder'),
-              submitButton: tDir('submitButton'),
+              submitButton: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄ ይመዝግቡ' : 'Save demo inquiry') : tDir('submitButton'),
               submittingButton: tDir('submittingButton'),
-              successTitle: tDir('successTitle'),
+              successTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። መልዕክት አልተላከም።' : 'Demo saved. No message sent.') : tDir('successTitle'),
               referenceCodeLabel: tDir('referenceCodeLabel'),
               openWhatsapp: tDir('openWhatsapp'),
               openTelegram: tDir('openTelegram'),
@@ -272,15 +284,16 @@ export default async function BusinessDetailPage({
               openWebsite: tDir('openWebsite'),
               directChannelsDisabledNote: tDir('directChannelsDisabledNote'),
               errorGeneric: tDir('errorGeneric'),
+              fieldErrorCheck: tDir('fieldErrorCheck'),
             }}
-          />
+          />}
         </aside>
       </section>
 
       {/* Related Destinations Section */}
       {relatedDestinations.length > 0 && (
         <section className="border-t border-gofa-hair bg-gofa-mist/50 py-16">
-          <div className="mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6">
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
               {tDir('relatedDestinationsHeading')}
             </h2>

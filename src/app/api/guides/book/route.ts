@@ -1,3 +1,4 @@
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleInput, sampleNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   GUIDE_SERVICE_TYPES,
@@ -9,6 +10,7 @@ import { buildEditorialAuditEntry } from '@/collections/AuditLogs'
 import { GOFA_DESTINATIONS } from '@/data/gofa-destinations'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
+import { getRequestStorage } from '@/lib/request-storage'
 import {
   detectInquirySpam,
   hashClientIdentifier,
@@ -29,28 +31,30 @@ const KNOWN_ROUTE_OR_DESTINATION_SLUGS = new Set<string>([
   ...GOFA_TRAIL_CORRIDORS.map((t) => t.slug),
 ])
 
+const localOnlyDisclaimer = {
+  en: 'This demo saves requests locally. Nothing is sent to a guide or the Bureau, and no booking is confirmed.',
+  am: 'ይህ የሙከራ ቅጽ ጥያቄዎን በስርዓቱ ውስጥ ብቻ ይመዘግባል። ጥያቄው ለአስጎብኚ ወይም ለቱሪዝም ቢሮ አይላክም፤ ቦታም አያስይዝም።',
+}
+
 /**
  * GET /api/guides/book
- * Returns accredited guide & wildlife scout service categories, language options,
- * and the documented Cal.diy integration architecture decision (Master Prompt Section 9D).
+ * Returns the demo service categories, language options, and local-only request status.
  */
 export async function GET() {
+  const enabled = demoStorageEnabled()
+  const hosted = hostedDemoEnabled()
   return NextResponse.json({
     serviceTypes: GUIDE_SERVICE_TYPES,
     supportedLanguages: ['gofatho', 'oyda', 'amharic', 'english'],
     validRouteOrDestinationSlugs: Array.from(KNOWN_ROUTE_OR_DESTINATION_SLUGS),
     integrationArchitectureDecision: {
       decisionId: 'M9-A-CAL-DIY-EVALUATION',
-      selectedWorkflow: 'unconfirmed_bureau_and_guide_booking_request',
-      calDiyEvaluationSummary:
-        'Evaluated Cal.diy self-hosted scheduling integration. Because rural Gofa Zone highland guides and Maze National Park rangers operate with intermittent field connectivity and require in-person or bureau-desk roster matching in Sawla, pretending real-time calendar slots are instantly confirmed would mislead travelers. VisitGofa.com implements a truthful, rate-limited, RBAC-protected booking-request workflow (bookingStatus: "unconfirmed_request") with optional CAL_DIY_BOOKING_WEBHOOK_URL forwarding.',
-      calDiyWebhookConfigured: Boolean(process.env.CAL_DIY_BOOKING_WEBHOOK_URL),
+      selectedWorkflow: hosted ? 'synthetic_demo' : enabled ? 'unconfirmed_local_guide_request' : 'read_only_demo',
+      calDiyEvaluationSummary: hosted ? sampleNotice.en : enabled ? 'Demo only. Requests are stored locally without any scheduling or forwarding integration.' : readOnlyNotice.en,
+      calDiyWebhookConfigured: false,
       isInstantConfirmationEnabled: false,
     },
-    nonConfirmationDisclaimer: {
-      en: 'Submitting a guide or wildlife scout request logs an UNCONFIRMED booking inquiry (bookingStatus: "unconfirmed_request"). Availability is coordinated through the Gofa Zone Culture & Tourism Bureau desk in Sawla and accredited guide cooperatives.',
-      am: 'የአስጎብኚ ወይም የፓርክ ስካውት ጥያቄ መላክ ያልተረጋገጠ የቦታ ማስያዣ ጥያቄ (unconfirmed_request) ይመዘግባል። የመጨረሻ ማረጋገጫ የሚሰጠው በሳውላ በሚገኘው የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ እና በአስጎብኚ ማኅበራት በኩል ነው።',
-    },
+    nonConfirmationDisclaimer: hosted ? sampleNotice : enabled ? localOnlyDisclaimer : readOnlyNotice,
   })
 }
 
@@ -60,6 +64,16 @@ export async function GET() {
  * Never pretends a booking is confirmed and never echoes raw visitor PII in the response.
  */
 export async function POST(request: NextRequest) {
+  if (!demoStorageEnabled()) {
+    return NextResponse.json({
+      ok: false,
+      code: 'STORAGE_UNAVAILABLE',
+      error: {
+        en: 'This read-only demo cannot save your guide request.',
+        am: 'ይህ የሙከራ ገጽ ጥያቄዎን አያስቀምጥም።',
+      },
+    }, { status: 503 })
+  }
   const rawIp = getClientIpHeader(request)
   const clientIpHash = hashClientIdentifier(rawIp)
 
@@ -105,7 +119,8 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Validate with Zod schema
-  const parsed = GuideBookingRequestSchema.safeParse(rawBody)
+  const hosted = hostedDemoEnabled()
+  const parsed = GuideBookingRequestSchema.safeParse(hosted ? sampleInput(rawBody, 'guide') : rawBody)
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -159,15 +174,18 @@ export async function POST(request: NextRequest) {
 
   const referenceCode = generateGuideBookingReferenceCode()
 
-  // 6. Persist in Payload CMS (`guide-booking-requests` + immutable `audit-logs`) when DATABASE_URI is configured
-  let storedInCms = false
+  // A guide request and its audit record are one atomic write.
   try {
-    if (process.env.DATABASE_URI) {
-      const { getPayload } = await import('payload')
-      const configPromise = (await import('@payload-config')).default
-      const payload = await getPayload({ config: configPromise })
+    const payload = await getRequestStorage()
+    const transactionID = await payload.db.beginTransaction()
+    if (transactionID == null) {
+      throw new Error('Guide request transactions are unavailable')
+    }
+    const req = { transactionID }
 
+    try {
       await payload.create({
+        req,
         collection: 'guide-booking-requests',
         overrideAccess: true,
         data: {
@@ -185,15 +203,16 @@ export async function POST(request: NextRequest) {
           specialRequirements: input.specialRequirements,
           bookingStatus: 'unconfirmed_request',
           integrationDecisionNote:
-            'cal_diy_evaluated_optional_webhook_supported_core_flow_is_unconfirmed_bureau_request',
+            'local_demo_only_no_external_handoff',
           securityMeta: {
-            clientIpHash,
+            clientIpHash: hosted ? undefined : clientIpHash,
             unconfirmedDisclaimerAcknowledged: true,
           },
         },
       })
 
       await payload.create({
+        req,
         collection: 'audit-logs',
         overrideAccess: true,
         data: buildEditorialAuditEntry({
@@ -211,11 +230,24 @@ export async function POST(request: NextRequest) {
           },
         }),
       })
-
-      storedInCms = true
+      await payload.db.commitTransaction(transactionID)
+    } catch (error) {
+      // Local API may already have rolled this back. Rollback is idempotent.
+      await payload.db.rollbackTransaction(transactionID).catch(() => {})
+      throw error
     }
   } catch {
-    storedInCms = false
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'STORAGE_UNAVAILABLE',
+        error: {
+          en: 'We couldn’t save your guide request right now. Please try again later.',
+          am: 'የአስጎብኚ ጥያቄዎን አሁን ማስቀመጥ አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።',
+        },
+      },
+      { status: 503 },
+    )
   }
 
   // 7. Return privacy-safe response explicitly marked as an UNCONFIRMED booking request
@@ -223,7 +255,8 @@ export async function POST(request: NextRequest) {
     {
       ok: true,
       referenceCode,
-      storedInCms,
+      storedInCms: true,
+      demo: hosted,
       isConfirmedBooking: false,
       bookingStatus: 'unconfirmed_request',
       requestSummary: {
@@ -235,14 +268,7 @@ export async function POST(request: NextRequest) {
         partySize: input.partySize,
         preferredLocale: input.preferredLocale,
       },
-      disclaimer: {
-        en: 'UNCONFIRMED BOOKING REQUEST: Your request has been logged with reference code ' +
-          referenceCode +
-          '. This is not a confirmed booking. Accredited guide or Maze National Park scout availability is confirmed only after review by the Gofa Zone Culture & Tourism Bureau desk in Sawla.',
-        am: 'ያልተረጋገጠ የአስጎብኚ ጥያቄ (UNCONFIRMED REQUEST)፦ ጥያቄዎ በማጣቀሻ ኮድ ' +
-          referenceCode +
-          ' ተመዝግቧል። ይህ የተረጋገጠ ቦታ ማስያዝ አይደለም። የመጨረሻ ማረጋገጫ የሚሰጠው በሳውላ በሚገኘው የጎፋ ዞን ባህል እና ቱሪዝም መምሪያ በኩል ነው።',
-      },
+      disclaimer: hosted ? sampleNotice : localOnlyDisclaimer,
     },
     {
       status: 201,

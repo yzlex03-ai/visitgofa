@@ -1,7 +1,8 @@
+import { SITE_URL } from '@/lib/search-policy'
 import type { Metadata } from 'next'
 import { Fraunces, Plus_Jakarta_Sans, Noto_Sans_Ethiopic } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { getMessages } from 'next-intl/server'
+import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing, type AppLocale } from '@/i18n/routing'
 import { Navbar } from '@/components/Navbar'
@@ -28,7 +29,8 @@ const ethiopic = Noto_Sans_Ethiopic({
 })
 
 export const metadata: Metadata = {
-  title: 'VisitGofa.com — Official Tourism Guide to Gofa Zone, Ethiopia',
+  robots: SITE_URL ? undefined : { index: false, follow: false },
+  title: 'VisitGofa — Gofa Zone travel guide',
   description:
     'Explore the highlands, living heritage, waterfalls, local hospitality, and cultural routes of Gofa Zone and Sawla in southwestern Ethiopia.',
 }
@@ -46,6 +48,7 @@ export default async function LocaleLayout({
   }
 
   const typedLocale = locale as AppLocale
+  setRequestLocale(typedLocale)
   const messages = await getMessages()
 
   return (
@@ -57,7 +60,9 @@ export default async function LocaleLayout({
         <UmamiAnalytics />
         <NextIntlClientProvider messages={messages}>
           <Navbar locale={typedLocale} />
-          <div className="flex-1">{children}</div>
+          <div id="main-content" tabIndex={-1} className="flex-1 scroll-mt-40">
+            {children}
+          </div>
           <Footer locale={typedLocale} />
         </NextIntlClientProvider>
       </body>

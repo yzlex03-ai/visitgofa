@@ -190,7 +190,9 @@ export function PracticalLogisticsExplorer({
           return (
             <article
               key={guide.slug}
-              className="border border-gofa-hair bg-gofa-paper p-6 sm:p-8"
+              id={guide.slug}
+              tabIndex={-1}
+              className="scroll-mt-36 border border-gofa-hair bg-gofa-paper p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gofa-hair pb-4 text-xs">
                 <span className="bg-gofa-forest px-3 py-1 font-semibold uppercase tracking-wider text-white">
@@ -260,7 +262,7 @@ export function PracticalLogisticsExplorer({
                       href={`/${locale}/destinations/${dest.slug}`}
                       className="border border-gofa-hair bg-gofa-mist px-2.5 py-1 font-medium text-gofa-forest hover:border-gofa-emerald"
                     >
-                      {tField(dest.title, locale)} ({dest.elevationMeters}m) →
+                      {tField(dest.title, locale)} →
                     </Link>
                   ))}
                 </div>

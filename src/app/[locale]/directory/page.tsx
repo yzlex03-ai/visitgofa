@@ -19,7 +19,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tDir = await getTranslations({ locale, namespace: 'Directory' })
   return {
-    title: `${tDir('heading')} | VisitGofa.com`,
+    title: `${tDir('heading')} | VisitGofa`,
     description: tDir('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/directory'),
   }
@@ -50,7 +50,7 @@ export default async function DirectoryIndexPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([itemListJsonLd, breadcrumbJsonLd]),
+          __html: JSON.stringify([itemListJsonLd, breadcrumbJsonLd].filter(Boolean)),
         }}
       />
       <div className="border-b border-gofa-hair pb-10">

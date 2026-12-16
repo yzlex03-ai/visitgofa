@@ -12,10 +12,25 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: AppLocale }
   return (
     <Link
       href={nextPath}
-      className="inline-flex items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
+      onClick={event => {
+        const { search, hash } = window.location
+        const planner = pathname === `/${currentLocale}/plan`
+        const guidePage = planner || pathname === `/${currentLocale}/map` ||
+          pathname === `/${currentLocale}/practical`
+        // Read the fragment on activation. In-page links can change it
+        // without rerendering this header. Preserve only existing sections.
+        const section = guidePage && hash && document.getElementById(hash.slice(1))
+        if (section || (planner && search)) {
+          event.preventDefault()
+          window.location.assign(nextPath + (planner ? search : '') + (section ? hash : '#planner'))
+        }
+      }}
+      lang="en"
+      hrefLang={targetLocale}
+      className="inline-flex min-h-11 items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
       aria-label={currentLocale === 'en' ? 'Switch to Amharic' : 'Switch to English'}
     >
-      <span>{currentLocale === 'en' ? 'አማርኛ' : 'English'}</span>
+      <span lang={targetLocale}>{currentLocale === 'en' ? 'አማርኛ' : 'English'}</span>
     </Link>
   )
 }

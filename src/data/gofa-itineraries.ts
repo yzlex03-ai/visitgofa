@@ -22,18 +22,11 @@ export type SeasonalWindowKey =
   | 'green_harvest_shoulder'
   | 'heavy_rains_caution'
 
-export type DataProvenanceTag = 'corridor_measured' | 'planning_estimate'
-
 export interface ItineraryDailyStage {
   dayNumber: number
   stageTitle: LocalizedText
   overnightBase: LocalizedText
   destinationSlugs: string[]
-  stageDistanceKm: number
-  distanceProvenance: DataProvenanceTag
-  targetElevationMeters: number
-  estimatedTravelDuration: LocalizedText
-  transportNotes: LocalizedText
   roadAndTrailConditionNote: LocalizedText
   accommodationRecommendation: LocalizedText
   relatedBusinessSlugs: string[]
@@ -52,12 +45,9 @@ export interface GofaCuratedItinerary {
   summary: LocalizedText
   startHub: LocalizedText
   endHub: LocalizedText
-  totalEstimatedDistanceKm: number
-  elevationRangeLabel: LocalizedText
   destinationSlugs: string[]
   relatedBusinessSlugs: string[]
   linkedTrailCorridorSlugs: string[]
-  routeCoordinates: Array<[number, number]>
   dailyStages: ItineraryDailyStage[]
   recommendedSeasons: SeasonalWindowKey[]
   bestSeasonSummary: LocalizedText
@@ -86,9 +76,6 @@ export interface GatewayAccessCorridor {
   id: string
   originName: LocalizedText
   transportModeLabel: LocalizedText
-  estimatedDistanceKm: number
-  distanceProvenance: DataProvenanceTag
-  estimatedTravelWindow: LocalizedText
   logisticsAdvisory: LocalizedText
 }
 
@@ -108,21 +95,32 @@ export const ILLUSTRATIVE_FX_CONVERSION_CONFIG = {
   },
 }
 
+export const PLANNER_CAUTIONS = {
+  seasonal_guide: {
+    en: 'These seasonal windows are approximate. Check local weather and road conditions before leaving.',
+    am: 'የወቅቶቹ የጊዜ ክልል ግምታዊ ነው። ከመነሳትዎ በፊት የአካባቢውን የአየርና የመንገድ ሁኔታ ያረጋግጡ።',
+  },
+  gateway_corridor: {
+    en: 'This is a possible route. Confirm transport availability and road conditions locally before leaving.',
+    am: 'ይህ ለጉዞ ዕቅድ የቀረበ አማራጭ መንገድ ነው። ከመነሳትዎ በፊት የትራንስፖርት አገልግሎት መኖሩንና የመንገዱን ሁኔታ በአካባቢው ያረጋግጡ።',
+  },
+}
+
 export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
   {
     key: 'dry_highland_peak',
     monthsLabel: { en: 'October – February', am: 'ጥቅምት – የካቲት' },
     title: {
-      en: 'Dry Highland Peak, Gazze Celebrations & Clear Escarpment Views',
-      am: 'የበጋ ደጋማ ወቅት፣ የጋዜ በዓላት እና ጥርት ያለ የተራራ እይታ',
+      en: 'Dry season in the highlands',
+      am: 'የበጋ ወቅት በደጋማ አካባቢዎች',
     },
     weatherAndTerrainSummary: {
-      en: 'Crisp mountain mornings across Bulki (2,540m) and Demba Gofa, dry ridge trails, and high visibility into the Omo gorge and Maze savanna.',
-      am: 'በቡልቂ (2,540 ሜ) እና ደምባ ጎፋ ነፋሻማ የማለዳ አየር፣ ደረቅ የእግር ጉዞ መስመሮች እንዲሁም ወደ ኦሞ ሸለቆ እና ማዜ ሳቫና ጥርት ያለ እይታ የሚገኝበት ወቅት።',
+      en: 'For walks in the highlands, ask a local guide about visibility and conditions on the day.',
+      am: 'በደጋማ አካባቢ ለእግር ጉዞ ከመነሳትዎ በፊት ስለ ዕለቱ የአየር ሁኔታ የአካባቢውን አስጎብኚ ይጠይቁ።',
     },
     roadAnd4x4Advisory: {
-      en: 'Primary approaches to Sawla are dry; high-clearance 4x4 remains recommended for steep unpaved climbs to Melo Koza (Laha) and Bulki.',
-      am: 'ወደ ሳውላ የሚወስዱ ዋና መንገዶች ደረቅ ናቸው፤ ነገር ግን ወደ መሎ ኮዛ (ላሃ) እና ቡልቂ ለሚደረጉ ዳገታማ ጉዞዎች ከፍ ያለ 4x4 ተሽከርካሪ ይመከራል።',
+      en: 'Check the road condition and vehicle requirements before leaving Sawla.',
+      am: 'ከሳውላ ከመነሳትዎ በፊት የመንገዱን ሁኔታና ተስማሚውን የተሽከርካሪ ዓይነት ያረጋግጡ።',
     },
     recommendedDestinationSlugs: [
       'sawla-highland-skyline-and-market',
@@ -159,12 +157,12 @@ export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
     key: 'heavy_rains_caution',
     monthsLabel: { en: 'June – September', am: 'ሰኔ – መስከረም' },
     title: {
-      en: 'Kiremt Highland Rains, Misty Cloud Forests & Gazze Maskala Eve',
-      am: 'የክረምት ዝናብ ወቅት፣ ጭጋጋማ ደኖች እና የጋዜ መስቀል ዋዜማ',
+      en: 'Kiremt rains and highland mist',
+      am: 'የክረምት ዝናብና ጭጋግ በደጋማ አካባቢዎች',
     },
     weatherAndTerrainSummary: {
-      en: 'Heavy highland rainfall and dense mist across Bulki and Melo Koza; late September transitions into yellow Meskel daisies and Gazze Maskala homecoming festivities.',
-      am: 'በቡልቂ እና መሎ ኮዛ ከባድ የክረምት ዝናብ እና ጭጋግ የሚበዛበት ሲሆን በመስከረም መጨረሻ ወደ አደይ አበባ እና የጋዜ መስቀል በዓል ይሸጋገራል።',
+      en: 'Heavy rain and dense mist can reduce visibility in the highlands around Bulki and Melo Koza.',
+      am: 'በቡልቂና በመሎ ኮዛ ደጋማ አካባቢዎች ከባድ ዝናብና ጥቅጥቅ ያለ ጭጋግ እይታን ሊጋርዱ ይችላሉ።',
     },
     roadAnd4x4Advisory: {
       en: 'ADVISORY: Unpaved escarpment tracks require experienced local drivers and 4WD with low-range gearing; check local road conditions in Sawla before departing.',
@@ -188,12 +186,6 @@ export const GOFA_GATEWAY_CORRIDORS: GatewayAccessCorridor[] = [
       en: 'Domestic Flight to AMH + Overland 4x4 or Regional Minibus',
       am: 'የአገር ውስጥ በረራ ወደ አርባ ምንጭ + የ4x4 ወይም የሕዝብ ትራንስፖርት',
     },
-    estimatedDistanceKm: 135,
-    distanceProvenance: 'planning_estimate',
-    estimatedTravelWindow: {
-      en: 'Approx. 3–3.5 hrs overland (estimate depending on road & weather conditions)',
-      am: 'በግምት ከ3–3.5 ሰዓት የመኪና ጉዞ (እንደ መንገዱ እና የአየር ሁኔታው የሚወሰን ግምት)',
-    },
     logisticsAdvisory: {
       en: 'Primary air-to-road gateway for domestic and international visitors connecting from Addis Ababa Bole International Airport (ADD).',
       am: 'ከአዲስ አበባ ቦሌ አውሮፕላን ማረፊያ (ADD) በአርባ ምንጭ በኩል ወደ ጎፋ ዞን ለሚገቡ ጎብኚዎች ዋና መግቢያ መስመር።',
@@ -209,12 +201,6 @@ export const GOFA_GATEWAY_CORRIDORS: GatewayAccessCorridor[] = [
       en: 'Overland 4x4 or Inter-City Bus from Addis Ababa / Hawassa / Sodo',
       am: 'ከአዲስ አበባ / ሀዋሳ / ሶዶ በ4x4 ወይም በአገር አቋራጭ አውቶቡስ',
     },
-    estimatedDistanceKm: 120,
-    distanceProvenance: 'planning_estimate',
-    estimatedTravelWindow: {
-      en: 'Approx. 2.5–3.5 hrs overland from Wolaita Sodo (planning estimate)',
-      am: 'ከወላይታ ሶዶ በግምት ከ2.5–3.5 ሰዓት የመኪና ጉዞ (የእቅድ ግምት)',
-    },
     logisticsAdvisory: {
       en: 'Direct northern approach descending into the Gofa Zone highlands via Sawla.',
       am: 'ከሰሜን አቅጣጫ በቀጥታ ወደ ሳውላ እና የጎፋ ደጋማ አካባቢዎች የሚያስገባ መስመር።',
@@ -229,12 +215,6 @@ export const GOFA_GATEWAY_CORRIDORS: GatewayAccessCorridor[] = [
     transportModeLabel: {
       en: '4x4 Overland Circuit Linking Lower Omo & Gofa Highlands',
       am: 'የታችኛውን ኦሞ ሸለቆ ከጎፋ ደጋማ ተራሮች ጋር የሚያገናኝ የ4x4 መስመር',
-    },
-    estimatedDistanceKm: 145,
-    distanceProvenance: 'planning_estimate',
-    estimatedTravelWindow: {
-      en: 'Approx. 3–4 hrs via Maze wildlife corridor (planning estimate)',
-      am: 'በማዜ የዱር እንስሳት መስመር በኩል በግምት ከ3–4 ሰዓት (የእቅድ ግምት)',
     },
     logisticsAdvisory: {
       en: 'Ideal for travelers combining a lower Omo Valley cultural circuit with Gofa’s cooler cloud forests and Maze wildlife tracking.',
@@ -252,24 +232,19 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
     primaryTransportMode: 'mixed_4x4_and_trek',
     featured: true,
     title: {
-      en: '2-Day Sawla Artisan Market & Demba Gofa Royal Hilltop Escape',
-      am: 'የ2 ቀናት የሳውላ የዱንጉዜ ጥበብ ገበያ እና የደምባ ጎፋ የነገሥታት ተራራ ጉዞ',
+      en: 'Two days in Sawla and an introduction to Gofa history',
+      am: 'የሁለት ቀናት የሳውላ ጉብኝትና ከጎፋ ታሪክ ጋር ትውውቅ',
     },
     tagline: {
-      en: 'A weekend highland introduction pairing Sawla’s Dunguze weaving heritage with a guided ascent to the ancient Kawo royal hilltop.',
-      am: 'የሳውላ የዱንጉዜ ሽመና ቅርስን ከቀድሞ የጎፋ ነገሥታት (ካዎ) ታሪካዊ ተራራ የእግር ጉዞ ጋር የሚያጣምር የ2 ቀናት መርሐ-ግብር።',
+      en: 'Start with the town, then explore the stories behind the Gofa kingdom.',
+      am: 'በሳውላ ከተማ ጉብኝት ጀምረው የጎፋን መንግሥት ታሪክ ይተዋወቁ።',
     },
     summary: {
-      en: 'Designed for short-stay visitors arriving in Sawla, this two-day route covers verified town and hilltop landmarks (1,520m to 2,380m) with clear distinction between measured corridor segments and illustrative time/cost estimates.',
-      am: 'በሳውላ ለአጭር ጊዜ ለሚቆዩ ጎብኚዎች የተዘጋጀው ይህ የ2 ቀናት የጉዞ እቅድ ከ1,520 ሜትር እስከ 2,380 ሜትር ከፍታ ያሉ ታሪካዊ እና ባህላዊ መስህቦችን ያካትታል።',
+      en: 'Ask about market days and arrange a local history talk. Check which heritage sites welcome visitors before making plans.',
+      am: 'የገበያ ቀናትን ይጠይቁ። ከአካባቢው ታሪክ አዋቂዎች ጋር ለመወያየት ቀጠሮ ይያዙ። ለጉብኝት ክፍት የሆኑ የቅርስ ቦታዎችን አስቀድመው ያረጋግጡ።',
     },
-    startHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    endHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    totalEstimatedDistanceKm: 36,
-    elevationRangeLabel: {
-      en: '1,520m (Sawla) → 2,380m (Demba Gofa Royal Hilltop)',
-      am: '1,520 ሜ (ሳውላ) → 2,380 ሜ (የደምባ ጎፋ የነገሥታት ተራራ)',
-    },
+    startHub: { en: 'Sawla', am: 'ሳውላ' },
+    endHub: { en: 'Sawla', am: 'ሳውላ' },
     destinationSlugs: [
       'sawla-highland-skyline-and-market',
       'ancient-gofa-royal-hilltop-heritage',
@@ -280,12 +255,7 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       'sample-demba-gofa-heritage-guide',
       'sample-dunguze-weaving-coop',
     ],
-    linkedTrailCorridorSlugs: ['sawla-to-bulki-cloud-ridge-corridor'],
-    routeCoordinates: [
-      [36.8852, 6.2994],
-      [36.869, 6.2745],
-      [36.854, 6.252],
-    ],
+    linkedTrailCorridorSlugs: [],
     dailyStages: [
       {
         dayNumber: 1,
@@ -293,22 +263,11 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           en: 'Day 1: Sawla Highland Skyline, Dunguze Looms & Traditional Buna Ceremony',
           am: 'ቀን 1፦ የሳውላ ከተማ እይታ፣ የዱንጉዜ ሽመና እና ባህላዊ የቡና ሥነ-ሥርዓት',
         },
-        overnightBase: { en: 'Sawla Town (1,520m)', am: 'ሳውላ ከተማ (1,520 ሜ)' },
+        overnightBase: { en: 'Sawla Town', am: 'ሳውላ ከተማ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
-        stageDistanceKm: 8,
-        distanceProvenance: 'planning_estimate',
-        targetElevationMeters: 1520,
-        estimatedTravelDuration: {
-          en: 'Half-day town exploration & market walk (estimate: 3–4 hrs)',
-          am: 'የግማሽ ቀን የከተማ እና የገበያ ጉብኝት (ግምት፦ 3–4 ሰዓት)',
-        },
-        transportNotes: {
-          en: 'Walking and local town transport within Sawla.',
-          am: 'በሳውላ ከተማ ውስጥ የእግር ጉዞ እና የከተማ ትራንስፖርት።',
-        },
         roadAndTrailConditionNote: {
-          en: 'Town routes in Sawla are accessible year-round; carry sun and rain protection.',
-          am: 'የሳውላ ከተማ መንገዶችዓመቱን ሙሉ ክፍት ናቸው።',
+          en: 'Check which streets are open and ask before photographing market stalls.',
+          am: 'የትኞቹ መንገዶች ክፍት እንደሆኑ ይጠይቁ። ገበያ ውስጥ ፎቶ ከማንሳትዎ በፊት ፈቃድ ያግኙ።',
         },
         accommodationRecommendation: {
           en: 'Town hotel in Sawla (see Sample Listing: Sawla Gateway Hotel [Sample Listing] in Directory)',
@@ -333,25 +292,14 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 2,
         stageTitle: {
-          en: 'Day 2: Ascent to Ancient Gofa Royal Hilltop Heritage Grounds & Return to Sawla',
-          am: 'ቀን 2፦ ወደ ቀድሞ የጎፋ ነገሥታት ታሪካዊ ተራራ ጉዞ እና መልስ ወደ ሳውላ',
+          en: 'Day 2 · The history of the Gofa kingdom',
+          am: 'ቀን 2፦ የጎፋ መንግሥት ታሪክ',
         },
         overnightBase: { en: 'Sawla or Onward Departure', am: 'ሳውላ ወይም የመልስ ጉዞ' },
         destinationSlugs: ['ancient-gofa-royal-hilltop-heritage'],
-        stageDistanceKm: 28,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 2380,
-        estimatedTravelDuration: {
-          en: '4–5 hrs round-trip 4x4 approach + guided heritage ridge walk (estimate)',
-          am: 'ከ4–5 ሰዓት የደርሶ መልስ የ4x4 እና በአስጎብኚ የሚመራ የተራራ የእግር ጉዞ (ግምት)',
-        },
-        transportNotes: {
-          en: '4x4 transfer along the Sawla–Demba Gofa saddle followed by a guided hilltop walk.',
-          am: 'በሳውላ–ደምባ ጎፋ መስመር የ4x4 ትራንስፖርት እና የእግር ጉዞ።',
-        },
         roadAndTrailConditionNote: {
-          en: 'Steep highland ascent (+860m above Sawla); unpaved ridge sections require 4x4 after rain.',
-          am: 'ከሳውላ +860 ሜትር ከፍታ የሚወጣ ዳገታማ መስመር፤ በዝናብ ወቅት የ4x4 ተሽከርካሪ ይጠይቃል።',
+          en: 'Confirm access with the community before visiting any heritage site.',
+          am: 'ወደ ቅርስ ስፍራ ከመሄድዎ በፊት ከአካባቢው ማኅበረሰብ ፈቃድ ያግኙ።',
         },
         accommodationRecommendation: {
           en: 'Sawla town hotel or onward transfer',
@@ -360,8 +308,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         relatedBusinessSlugs: ['sample-demba-gofa-heritage-guide'],
         activities: [
           {
-            en: 'Guided oral-history walk through the sacred Kawo royal council hilltop groves (2,380m)',
-            am: 'በ2,380 ሜትር ከፍታ ላይ በሚገኘው የካዎ ነገሥታት ታሪካዊ ስፍራ በአስጎብኚ የሚመራ ጉብኝት',
+            en: 'Ask a local historian about the royal court at Lote',
+            am: 'ስለ ሎቴ የንጉሥ መቀመጫ የአካባቢውን ታሪክ አዋቂ ይጠይቁ',
           },
           {
             en: 'Panoramic photography over the Sawla basin and Demba Gofa ridges',
@@ -398,24 +346,19 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
     primaryTransportMode: 'mixed_4x4_and_trek',
     featured: true,
     title: {
-      en: '4-Day Bulki Cloud Forest Ridges & Oyda Terraced Villages Circuit',
-      am: 'የ4 ቀናት የቡልቂ ጭጋጋማ ደኖች እና የኦይዳ ባህላዊ የእርከን መንደሮች ጉዞ',
+      en: 'Four days in Sawla, Bulki and Oyda',
+      am: 'ሳውላ፣ ቡልቂና ኦይዳ በአራት ቀናት',
     },
     tagline: {
-      en: 'Traverse Gofa’s highest bamboo ridges (2,540m) from Sawla to Bulki and the sculpted agricultural terraces of Oyda.',
-      am: 'ከሳውላ ተነስቶ በ2,540 ሜትር ከፍታ ላይ የሚገኙትን የቡልቂ የቀርከሃ ደኖች እና የኦይዳ ባህላዊ የእርከን መንደሮችን የሚያስጎበኝ የ4 ቀናት ጉዞ።',
+      en: 'Explore local markets and learn about the languages of Gofa and Oyda.',
+      am: 'የአካባቢውን ገበያዎች ይጎብኙ፣ ስለ ጎፋና ኦይዳ ቋንቋዎች ይወቁ።',
     },
     summary: {
-      en: 'Combines two mapped trekking corridors (Sawla → Bulki 24.5 km and Bulki → Oyda 19.0 km) with highland coffee ceremonies, Dunguze weaving visits, and community-guided walks.',
-      am: 'ሁለት የተመዘገቡ የተራራ መስመሮችን (ከሳውላ → ቡልቂ 24.5 ኪ.ሜ እና ከቡልቂ → ኦይዳ 19.0 ኪ.ሜ) ከባህላዊ የቡና ሥነ-ሥርዓት እና የዱንጉዜ ጥበብ ጉብኝት ጋር ያጣምራል።',
+      en: 'Use Sawla as a starting point. Ask about activities in Bulki and arrange a visit with an Oyda host before travelling.',
+      am: 'ከሳውላ ጉዞዎን ይጀምሩ። በቡልቂ ስለሚገኙ የጉብኝት አማራጮች ይጠይቁ፤ ወደ ኦይዳ ከመሄድዎ በፊት ከአስተናጋጅዎ ጋር ይነጋገሩ።',
     },
-    startHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    endHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    totalEstimatedDistanceKm: 86,
-    elevationRangeLabel: {
-      en: '1,520m (Sawla) → 2,540m (Bulki) → 1,950m (Oyda)',
-      am: '1,520 ሜ (ሳውላ) → 2,540 ሜ (ቡልቂ) → 1,950 ሜ (ኦይዳ)',
-    },
+    startHub: { en: 'Sawla', am: 'ሳውላ' },
+    endHub: { en: 'Sawla', am: 'ሳውላ' },
     destinationSlugs: [
       'sawla-highland-skyline-and-market',
       'ancient-gofa-royal-hilltop-heritage',
@@ -433,37 +376,18 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       'sawla-to-bulki-cloud-ridge-corridor',
       'bulki-to-oyda-cultural-terrace-circuit',
     ],
-    routeCoordinates: [
-      [36.8852, 6.2994],
-      [36.854, 6.252],
-      [36.8333, 6.2167],
-      [36.809, 6.158],
-      [36.785, 6.095],
-      [36.8852, 6.2994],
-    ],
     dailyStages: [
       {
         dayNumber: 1,
         stageTitle: {
-          en: 'Day 1: Sawla Basecamp Orientation & Demba Gofa Royal Hilltop Ridge',
-          am: 'ቀን 1፦ የሳውላ መነሻ ቅኝት እና የደምባ ጎፋ የነገሥታት ተራራ ጉብኝት',
+          en: 'Day 1 · Sawla and Gofa heritage',
+          am: 'ቀን 1፦ ሳውላና የጎፋ ቅርስ',
         },
-        overnightBase: { en: 'Sawla Town (1,520m)', am: 'ሳውላ ከተማ (1,520 ሜ)' },
+        overnightBase: { en: 'Sawla Town', am: 'ሳውላ ከተማ' },
         destinationSlugs: [
           'sawla-highland-skyline-and-market',
           'ancient-gofa-royal-hilltop-heritage',
         ],
-        stageDistanceKm: 18,
-        distanceProvenance: 'planning_estimate',
-        targetElevationMeters: 2380,
-        estimatedTravelDuration: {
-          en: '4 hrs afternoon heritage excursion (planning estimate)',
-          am: 'የ4 ሰዓት የከሰዓት ታሪካዊ ጉብኝት (የእቅድ ግምት)',
-        },
-        transportNotes: {
-          en: '4x4 transfer from Sawla with local heritage guide.',
-          am: 'ከሳውላ በ4x4 ተሽከርካሪ ከአካባቢ አስጎብኚ ጋር።',
-        },
         roadAndTrailConditionNote: {
           en: 'Gravel and mountain track; bring layered clothing for cooler hilltop breezes.',
           am: 'የጠጠር እና የተራራ መንገድ፤ ለደጋው ቅዝቃዜ ተደራራቢ ልብስ ይያዙ።',
@@ -478,36 +402,25 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Trail briefing in Sawla and afternoon walk across the Demba Gofa royal ridge',
-            am: 'በሳውላ የጉዞ ገለጻ እና የደምባ ጎፋ የነገሥታት ተራራ የእግር ጉዞ',
+            en: 'Meet a local guide in Sawla to discuss Gofa history and possible visits.',
+            am: 'በሳውላ ከአካባቢው አስጎብኚ ጋር ስለ ጎፋ ታሪክና ሊጎበኙ ስለሚችሉ ቦታዎች ይወያዩ።',
           },
         ],
       },
       {
         dayNumber: 2,
         stageTitle: {
-          en: 'Day 2: Sawla → Bulki (Gezei Gofa) Cloud Forest Corridor (2,540m)',
-          am: 'ቀን 2፦ ከሳውላ → ቡልቂ (ገዜ ጎፋ) ጭጋጋማ ደን መስመር (2,540 ሜ)',
+          en: 'Day 2: Sawla → Bulki (Gezei Gofa) Cloud Forest Corridor',
+          am: 'ቀን 2፦ ከሳውላ → ቡልቂ (ገዜ ጎፋ) ጭጋጋማ ደን መስመር',
         },
         overnightBase: {
-          en: 'Bulki Highland Town (2,540m)',
-          am: 'ቡልቂ ደጋማ ከተማ (2,540 ሜ)',
+          en: 'Bulki Highland Town',
+          am: 'ቡልቂ ደጋማ ከተማ',
         },
         destinationSlugs: ['bulki-and-gezei-gofa-cloud-ridges'],
-        stageDistanceKm: 24.5,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 2540,
-        estimatedTravelDuration: {
-          en: '6–7 hrs full-day ridge trek or 45-min 4x4 + cloud-forest hike',
-          am: 'ከ6–7 ሰዓት የሙሉ ቀን የእግር ጉዞ ወይም የ45 ደቂቃ የ4x4 ጉዞ እና የደን ጉብኝት',
-        },
-        transportNotes: {
-          en: 'Follows GPX corridor sawla-to-bulki-cloud-ridge-corridor (+1,080m ascent).',
-          am: 'የsawla-to-bulki-cloud-ridge-corridor የGPX መስመርን ይከተላል (+1,080 ሜ ከፍታ)።',
-        },
         roadAndTrailConditionNote: {
-          en: 'High-altitude mountain trail reaching 2,540m; morning mist is common year-round.',
-          am: 'እስከ 2,540 ሜትር ከፍታ የሚደርስ የተራራ መስመር፤ የማለዳ ጭጋግ የተለመደ ነው።',
+          en: 'Check conditions in Geze Gofa before leaving town for a walk.',
+          am: 'ለእግር ጉዞ ከከተማ ከመውጣትዎ በፊት የገዜ ጎፋን የመንገድ ሁኔታ ያረጋግጡ።',
         },
         accommodationRecommendation: {
           en: 'Highland guesthouse in Bulki (Sample Listing: Bulki Cloud Ridge Guesthouse [Sample Listing])',
@@ -535,21 +448,10 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           am: 'ቀን 3፦ ከቡልቂ → የኦይዳ ባህላዊ መንደሮች እና የእርከን ተራሮች ጉዞ',
         },
         overnightBase: {
-          en: 'Oyda / Bulki Highland Base (1,950m–2,540m)',
-          am: 'ኦይዳ / ቡልቂ ማረፊያ (1,950–2,540 ሜ)',
+          en: 'Oyda / Bulki Highland Base',
+          am: 'ኦይዳ / ቡልቂ ማረፊያ',
         },
         destinationSlugs: ['oyda-cultural-villages-and-terraces'],
-        stageDistanceKm: 19.0,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 1950,
-        estimatedTravelDuration: {
-          en: '5–6 hrs guided village-to-village walk along terraced ridges',
-          am: 'ከ5–6 ሰዓት በአስጎብኚ የሚመራ የመንደር ለመንደር የእግር ጉዞ',
-        },
-        transportNotes: {
-          en: 'Follows GPX corridor bulki-to-oyda-cultural-terrace-circuit with 4x4 support pickup.',
-          am: 'የbulki-to-oyda-cultural-terrace-circuit የGPX መስመርን ከ4x4 ድጋፍ ጋር ይከተላል።',
-        },
         roadAndTrailConditionNote: {
           en: 'Stepped agricultural footpaths and hillside tracks; sturdy hiking boots required.',
           am: 'የእርከን መንገዶች እና ኮረብታማ መስመሮች፤ ለእግር ጉዞ ምቹ ጫማ ያስፈልጋል።',
@@ -574,17 +476,6 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         },
         overnightBase: { en: 'Sawla Departure Hub', am: 'ሳውላ የመልስ መነሻ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
-        stageDistanceKm: 24.5,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 1520,
-        estimatedTravelDuration: {
-          en: '1.5–2 hrs morning 4x4 return + market visit (estimate)',
-          am: 'ከ1.5–2 ሰዓት የማለዳ የ4x4 መልስ ጉዞ እና የገበያ ጉብኝት (ግምት)',
-        },
-        transportNotes: {
-          en: '4x4 descent from Bulki/Oyda back to Sawla.',
-          am: 'ከቡልቂ/ኦይዳ ወደ ሳውላ በ4x4 ተሽከርካሪ መመለስ።',
-        },
         roadAndTrailConditionNote: {
           en: 'Mountain descent; allow extra buffer time during wet months.',
           am: 'ቁልቁለታማ የተራራ መንገድ፤ በዝናብ ወቅት ተጨማሪ ጊዜ ይመድቡ።',
@@ -608,8 +499,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       am: 'ለደረቅ የእግር ጉዞ ከጥቅምት–የካቲት፣ ለአረንጓዴ የተፈጥሮ ውበት ከመጋቢት–ግንቦት ተመራጭ ነው።',
     },
     safetyAndLogisticsGuidance: {
-      en: 'At 2,540m in Bulki, night temperatures drop sharply; pack thermal layers, rain shell, and offline GPX tracks downloaded from VisitGofa.com/map.',
-      am: 'በ2,540 ሜትር ከፍታ በቡልቂ ምሽት ላይ ስለሚቀዘቅዝ የብርድ ልብስ፣ የዝናብ መከላከያ እና ከVisitGofa.com/map የወረደ የGPX ካርታ ይያዙ።',
+      en: 'Confirm transport and local access for each day. Carry warm clothing and rain protection.',
+      am: 'የእያንዳንዱን ቀን የመጓጓዣና የመግቢያ ሁኔታ ያረጋግጡ። የብርድና የዝናብ መከላከያ ይያዙ።',
     },
     illustrativeDefaultBudget: {
       partySizeBasis: 2,
@@ -630,24 +521,19 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
     primaryTransportMode: 'dedicated_4x4',
     featured: true,
     title: {
-      en: '7-Day Grand Gofa 4x4 Expedition: Melo Koza Omo Gorge to Maze Savanna',
-      am: 'የ7 ቀናት ታላቁ የጎፋ 4x4 ጉዞ፦ ከመሎ ኮዛ የኦሞ ሸለቆ እስከ ማዜ ሳቫና',
+      en: 'A week in Gofa, from Sawla to Maze National Park',
+      am: 'ከሳውላ እስከ ማዜ ብሔራዊ ፓርክ የአንድ ሳምንት ጉዞ',
     },
     tagline: {
-      en: 'The complete Gofa Zone traverse linking all six flagship destinations across 1,050m savanna plains and 2,540m cloud ridges.',
-      am: 'ስድስቱንም የጎፋ ዞን ዋና መዳረሻዎች ከ1,050 ሜትር የሳቫና መስክ እስከ 2,540 ሜትር ደጋማ ተራሮች የሚያገናኝ ሙሉ የ7 ቀናት ጉዞ።',
+      en: 'Mix town visits with time in the countryside and a possible park visit.',
+      am: 'የከተማና የገጠር ጉብኝትን ከፓርክ ጉብኝት ጋር ያቀናጁ።',
     },
     summary: {
-      en: 'Integrates all four mapped GPX corridors across Sawla, Demba Gofa, Bulki (Gezei Gofa), Oyda, Melo Koza (Laha), and the Maze Valley wildlife corridor.',
-      am: 'አራቱንም የGPX መስመሮች በማካተት ሳውላን፣ ደምባ ጎፋን፣ ቡልቂን (ገዜ ጎፋ)፣ ኦይዳን፣ መሎ ኮዛን (ላሃ) እና የማዜ ሸለቆ የዱር እንስሳት መስመርን ያስጎበኛል።',
+      en: 'Explore Sawla, Bulki, Oyda and Melo Koza. Ask park staff about entry and wildlife viewing at Maze. Leave room to change the order of stops.',
+      am: 'ሳውላን፣ ቡልቂን፣ ኦይዳንና መሎ ኮዛን ይተዋወቁ። ስለ ማዜ መግቢያና የዱር እንስሳት እይታ የፓርኩን ሠራተኞች ይጠይቁ። እንደ ሁኔታው የጉብኝቱን ቅደም ተከተል ያስተካክሉ።',
     },
-    startHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    endHub: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
-    totalEstimatedDistanceKm: 284,
-    elevationRangeLabel: {
-      en: '1,050m (Maze Savanna) → 2,540m (Bulki Cloud Ridge)',
-      am: '1,050 ሜ (የማዜ ሳቫና) → 2,540 ሜ (የቡልቂ ተራራ ጫፍ)',
-    },
+    startHub: { en: 'Sawla', am: 'ሳውላ' },
+    endHub: { en: 'Sawla', am: 'ሳውላ' },
     destinationSlugs: [
       'sawla-highland-skyline-and-market',
       'ancient-gofa-royal-hilltop-heritage',
@@ -670,16 +556,6 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       'sawla-to-melo-koza-omo-gorge-expedition',
       'sawla-to-maze-savanna-wildlife-corridor',
     ],
-    routeCoordinates: [
-      [36.8852, 6.2994],
-      [36.854, 6.252],
-      [36.8333, 6.2167],
-      [36.785, 6.095],
-      [36.8852, 6.2994],
-      [36.612, 6.465],
-      [36.8852, 6.2994],
-      [37.145, 6.185],
-    ],
     dailyStages: [
       {
         dayNumber: 1,
@@ -687,19 +563,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           en: 'Day 1: Arrival in Sawla & Highland Market Cultural Immersion',
           am: 'ቀን 1፦ በሳውላ መድረስ እና የከተማው ባህላዊ ገበያ ጉብኝት',
         },
-        overnightBase: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
+        overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
-        stageDistanceKm: 10,
-        distanceProvenance: 'planning_estimate',
-        targetElevationMeters: 1520,
-        estimatedTravelDuration: {
-          en: '3 hrs town orientation & logistics check (estimate)',
-          am: 'የ3 ሰዓት የከተማ ቅኝት እና የጉዞ ዝግጅት (ግምት)',
-        },
-        transportNotes: {
-          en: '4x4 expedition briefing and gear check in Sawla.',
-          am: 'በሳውላ የ4x4 ተሽከርካሪ እና የጉዞ ዝግጅት ፍተሻ።',
-        },
         roadAndTrailConditionNote: {
           en: 'Confirm multi-day fuel, drinking water, and local guide coordination in Sawla.',
           am: 'ለብዙ ቀናት የሚሆን ነዳጅ፣ የመጠጥ ውሃ እና የአስጎብኚ ቅንጅትን በሳውላ ያረጋግጡ።',
@@ -722,28 +587,17 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 2,
         stageTitle: {
-          en: 'Day 2: Sawla → Demba Gofa Royal Hilltop → Bulki Cloud Forest (2,540m)',
-          am: 'ቀን 2፦ ከሳውላ → የደምባ ጎፋ ነገሥታት ተራራ → ቡልቂ ጭጋጋማ ደን (2,540 ሜ)',
+          en: 'Day 2 · Gofa history and Bulki',
+          am: 'ቀን 2፦ የጎፋ ታሪክና ቡልቂ',
         },
-        overnightBase: { en: 'Bulki (2,540m)', am: 'ቡልቂ (2,540 ሜ)' },
+        overnightBase: { en: 'Bulki', am: 'ቡልቂ' },
         destinationSlugs: [
           'ancient-gofa-royal-hilltop-heritage',
           'bulki-and-gezei-gofa-cloud-ridges',
         ],
-        stageDistanceKm: 24.5,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 2540,
-        estimatedTravelDuration: {
-          en: 'Full-day heritage stop & cloud-ridge ascent (5–6 hrs)',
-          am: 'የሙሉ ቀን ታሪካዊ ጉብኝት እና ወደ ቡልቂ ከፍታ መውጣት (5–6 ሰዓት)',
-        },
-        transportNotes: {
-          en: 'Follows GPX corridor sawla-to-bulki-cloud-ridge-corridor.',
-          am: 'የsawla-to-bulki-cloud-ridge-corridor የGPX መስመርን ይከተላል።',
-        },
         roadAndTrailConditionNote: {
-          en: '+1,080m climb along highland escarpment road; 4x4 recommended.',
-          am: '+1,080 ሜትር ዳገታማ የተራራ መንገድ፤ የ4x4 ተሽከርካሪ ይመከራል።',
+          en: 'Check the road to Bulki with a local driver.',
+          am: 'ስለ ቡልቂ መንገድ ሁኔታ የአካባቢውን አሽከርካሪ ይጠይቁ።',
         },
         accommodationRecommendation: {
           en: 'Bulki highland guesthouse (Sample Listing: Bulki Cloud Ridge Guesthouse [Sample Listing])',
@@ -755,8 +609,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Stop at Ancient Gofa Royal Hilltop (2,380m) before continuing to Bulki (2,540m)',
-            am: 'ወደ ቡልቂ (2,540 ሜ) ከመቀጠል በፊት የጎፋ ነገሥታት ታሪካዊ ተራራን (2,380 ሜ) መጎብኘት',
+            en: 'Ask a guide about Gofa history before continuing to Bulki.',
+            am: 'ወደ ቡልቂ ከመቀጠልዎ በፊት ስለ ጎፋ ታሪክ አስጎብኚዎን ይጠይቁ።',
           },
         ],
       },
@@ -766,19 +620,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           en: 'Day 3: Bulki → Oyda Terraced Villages Cultural Walk & Return to Sawla',
           am: 'ቀን 3፦ ከቡልቂ → የኦይዳ ባህላዊ የእርከን መንደሮች ጉብኝት እና መልስ ወደ ሳውላ',
         },
-        overnightBase: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
+        overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: ['oyda-cultural-villages-and-terraces'],
-        stageDistanceKm: 43.5,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 1950,
-        estimatedTravelDuration: {
-          en: '5–6 hrs guided walk + late-afternoon 4x4 return to Sawla',
-          am: 'ከ5–6 ሰዓት የእግር ጉዞ እና ከሰዓት በኋላ ወደ ሳውላ በ4x4 መመለስ',
-        },
-        transportNotes: {
-          en: '19.0 km Bulki–Oyda corridor plus 24.5 km return transfer to Sawla.',
-          am: '19.0 ኪ.ሜ የቡልቂ–ኦይዳ መስመር እና 24.5 ኪ.ሜ ወደ ሳውላ የመልስ ጉዞ።',
-        },
         roadAndTrailConditionNote: {
           en: 'Terraced village footpaths and mountain road descent.',
           am: 'የመንደር የእግር መንገዶች እና የተራራ መውረጃ።',
@@ -798,25 +641,14 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 4,
         stageTitle: {
-          en: 'Day 4: Sawla → Melo Koza (Laha) Shade-Coffee Forest & Omo Gorge Rim',
-          am: 'ቀን 4፦ ከሳውላ → መሎ ኮዛ (ላሃ) የደን ቡና እና የኦሞ ሸለቆ ጠርዝ ጉዞ',
+          en: 'Day 4 · Explore Melo Koza',
+          am: 'ቀን 4፦ የመሎ ኮዛ ጉብኝት',
         },
         overnightBase: {
-          en: 'Laha / Melo Koza Highland Base (2,180m)',
-          am: 'ላሃ / መሎ ኮዛ ማረፊያ (2,180 ሜ)',
+          en: 'Laha / Melo Koza Highland Base',
+          am: 'ላሃ / መሎ ኮዛ ማረፊያ',
         },
         destinationSlugs: ['melo-koza-omo-gorge-escarpment'],
-        stageDistanceKm: 64.0,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 2180,
-        estimatedTravelDuration: {
-          en: '2.5–3.5 hrs 4x4 expedition drive + afternoon coffee-forest walk',
-          am: 'ከ2.5–3.5 ሰዓት የ4x4 ጉዞ እና የከሰዓት የደን ቡና ማሳ ጉብኝት',
-        },
-        transportNotes: {
-          en: 'Follows GPX corridor sawla-to-melo-koza-omo-gorge-expedition (64.0 km).',
-          am: 'የsawla-to-melo-koza-omo-gorge-expedition የGPX መስመርን ይከተላል (64.0 ኪ.ሜ)።',
-        },
         roadAndTrailConditionNote: {
           en: 'Remote northwestern escarpment corridor; high-clearance 4x4 mandatory.',
           am: 'ሰሜን ምዕራብ የተራራ መስመር፤ ከፍ ያለ የ4x4 ተሽከርካሪ የግድ ያስፈልጋል።',
@@ -836,25 +668,14 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 5,
         stageTitle: {
-          en: 'Day 5: Omo Gorge Rim Sunrise Overlook & Return Overland to Sawla',
-          am: 'ቀን 5፦ የኦሞ ሸለቆ የማለዳ ፀሐይ መውጫ እይታ እና መልስ ወደ ሳውላ',
+          en: 'Day 5 · Toba and the return to Sawla',
+          am: 'ቀን 5፦ ቶባን ጎብኝቶ ወደ ሳውላ መመለስ',
         },
-        overnightBase: { en: 'Sawla (1,520m)', am: 'ሳውላ (1,520 ሜ)' },
+        overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: [
           'melo-koza-omo-gorge-escarpment',
           'sawla-highland-skyline-and-market',
         ],
-        stageDistanceKm: 64.0,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 1520,
-        estimatedTravelDuration: {
-          en: 'Morning gorge viewpoint + 2.5–3.5 hrs 4x4 return to Sawla',
-          am: 'የማለዳ የሸለቆ እይታ እና ከ2.5–3.5 ሰዓት ወደ ሳውላ የመልስ ጉዞ',
-        },
-        transportNotes: {
-          en: 'Return along the 64.0 km Melo Koza–Sawla highland corridor.',
-          am: 'በ64.0 ኪ.ሜ የመሎ ኮዛ–ሳውላ መስመር መመለስ።',
-        },
         roadAndTrailConditionNote: {
           en: 'Depart Laha by mid-morning to complete the highland drive in full daylight.',
           am: 'ጉዞውን በቀን ብርሃን ለማጠናቀቅ ከላሃ በማለዳ መነሳት ይመከራል።',
@@ -866,33 +687,22 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         relatedBusinessSlugs: ['sample-sawla-gateway-hotel'],
         activities: [
           {
-            en: 'Sunrise vista over the middle Omo River canyon from Melo Koza’s 2,180m rim',
-            am: 'ከ2,180 ሜትር የመሎ ኮዛ ጠርዝ ላይ የኦሞ ወንዝ ሸለቆን የማለዳ ውበት መመልከት',
+            en: 'Ask about access to the twin waterfall in Toba.',
+            am: 'የቶባን መንታ ፏፏቴ መጎብኘት እንደሚቻል ይጠይቁ።',
           },
         ],
       },
       {
         dayNumber: 6,
         stageTitle: {
-          en: 'Day 6: Sawla → Zala → Maze Valley Wildlife & Savanna Corridor (1,050m)',
-          am: 'ቀን 6፦ ከሳውላ → ዛላ → የማዜ ሸለቆ የዱር እንስሳት እና ሳቫና መስመር (1,050 ሜ)',
+          en: 'Day 6: Sawla → Zala → Maze Valley Wildlife & Savanna Corridor',
+          am: 'ቀን 6፦ ከሳውላ → ዛላ → የማዜ ሸለቆ የዱር እንስሳት እና ሳቫና መስመር',
         },
         overnightBase: {
-          en: 'Maze Corridor Camp or Sawla Return (1,050m–1,520m)',
-          am: 'የማዜ ካምፕ ወይም ሳውላ መልስ (1,050–1,520 ሜ)',
+          en: 'Maze Corridor Camp or Sawla Return',
+          am: 'የማዜ ካምፕ ወይም ሳውላ መልስ',
         },
         destinationSlugs: ['maze-valley-wildlife-corridor-zala'],
-        stageDistanceKm: 48.0,
-        distanceProvenance: 'corridor_measured',
-        targetElevationMeters: 1050,
-        estimatedTravelDuration: {
-          en: '1.5 hrs 4x4 descent + half-day guided savanna wildlife tracking',
-          am: 'የ1.5 ሰዓት የ4x4 ጉዞ እና የግማሽ ቀን የዱር እንስሳት ጉብኝት',
-        },
-        transportNotes: {
-          en: 'Follows GPX corridor sawla-to-maze-savanna-wildlife-corridor (48.0 km).',
-          am: 'የsawla-to-maze-savanna-wildlife-corridor የGPX መስመርን ይከተላል (48.0 ኪ.ሜ)።',
-        },
         roadAndTrailConditionNote: {
           en: 'Lowland savanna tracks; coordinate park scout permits in advance.',
           am: 'የቆላ ሳቫና መስመር፤ የፓርክ መግቢያ እና የስካውት ፈቃድ አስቀድመው ያዘጋጁ።',
@@ -920,17 +730,6 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         },
         overnightBase: { en: 'Onward Departure', am: 'የመልስ ጉዞ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
-        stageDistanceKm: 30.0,
-        distanceProvenance: 'planning_estimate',
-        targetElevationMeters: 1520,
-        estimatedTravelDuration: {
-          en: 'Morning transfer to Sawla or onward connection toward Arba Minch / Jinka',
-          am: 'በማለዳ ወደ ሳውላ መመለስ ወይም ወደ አርባ ምንጭ / ጂንካ መቀጠል',
-        },
-        transportNotes: {
-          en: '4x4 transfer connecting to Arba Minch (AMH), Wolaita Sodo, or Jinka (BCO).',
-          am: 'ወደ አርባ ምንጭ (AMH)፣ ወላይታ ሶዶ ወይም ጂንካ (BCO) የ4x4 ትራንስፖርት።',
-        },
         roadAndTrailConditionNote: {
           en: 'Allow sufficient buffer time for afternoon domestic flight check-ins at AMH or BCO.',
           am: 'ለአውሮፕላን በረራ ተጨማሪ የመንገድ መጠባበቂያ ጊዜ ይመድቡ።',
@@ -950,12 +749,12 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
     ],
     recommendedSeasons: ['dry_highland_peak', 'green_harvest_shoulder'],
     bestSeasonSummary: {
-      en: 'October–February offers the best all-corridor road accessibility across both 2,540m highlands and 1,050m savanna plains.',
-      am: 'ከጥቅምት–የካቲት ያለው ወቅት ለ2,540 ሜትር ደጋማ ተራሮችም ሆነ ለ1,050 ሜትር የሳቫና መስመሮች ምቹ የመንገድ ሁኔታ ይሰጣል።',
+      en: 'Check the latest forecast and road conditions for every stop before finalising the dates.',
+      am: 'የጉዞ ቀን ከመወሰንዎ በፊት የየአካባቢውን የአየር ትንበያና የመንገድ ሁኔታ ያረጋግጡ።',
     },
     safetyAndLogisticsGuidance: {
-      en: 'This 7-day circuit spans a 1,490-meter elevation difference (1,050m to 2,540m). Pack both warm highland fleece/rain gear and breathable lowland sun protection, and travel with a high-clearance 4x4 vehicle.',
-      am: 'ይህ የ7 ቀናት ጉዞ የ1,490 ሜትር የከፍታ ልዩነት (ከ1,050 ሜ እስከ 2,540 ሜ) ስላለው ለደጋ ብርድም ሆነ ለቆላ ፀሐይ የሚሆን ልብስ ይያዙ፤ በከፍተኛ 4x4 ተሽከርካሪ ይጓዙ።',
+      en: 'Pack layers for different climates and confirm the vehicle needed with a local operator.',
+      am: 'ለተለያየ የአየር ሁኔታ የሚሆን ልብስ ይያዙ። ተስማሚ መጓጓዣን ከአካባቢው አገልግሎት ሰጪ ጋር ያረጋግጡ።',
     },
     illustrativeDefaultBudget: {
       partySizeBasis: 2,

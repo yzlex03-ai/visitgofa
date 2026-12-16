@@ -10,8 +10,7 @@ import { GOFA_ASSISTANT_STARTER_PROMPTS } from '@/lib/rag'
 import { DestinationCard } from '@/components/DestinationCard'
 import {
   buildCanonicalAlternates,
-  buildTourismOrganizationJsonLd,
-  buildWebSiteSearchActionJsonLd,
+  buildWebSiteJsonLd,
 } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -25,7 +24,7 @@ export async function generateMetadata({
   const tBrand = await getTranslations({ locale, namespace: 'Brand' })
   const tHome = await getTranslations({ locale, namespace: 'Home' })
   return {
-    title: `${tBrand('name')} — ${tBrand('tagline')} | VisitGofa.com`,
+    title: `${tBrand('name')} — ${tBrand('tagline')} | VisitGofa`,
     description: tHome('subheadline'),
     alternates: buildCanonicalAlternates(typedLocale, ''),
   }
@@ -40,15 +39,14 @@ export default async function HomePage({
   const typedLocale = locale as AppLocale
   const tHome = await getTranslations('Home')
   const tCat = await getTranslations('Categories')
-  const orgJsonLd = buildTourismOrganizationJsonLd(typedLocale)
-  const webSiteJsonLd = buildWebSiteSearchActionJsonLd(typedLocale)
+  const webSiteJsonLd = buildWebSiteJsonLd(typedLocale)
 
   return (
     <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([orgJsonLd, webSiteJsonLd]),
+          __html: JSON.stringify(webSiteJsonLd),
         }}
       />
       {/* Hero Banner */}

@@ -18,6 +18,18 @@
     color: var(--gofa-ink);
   }
 
+  /* Jump straight to the text guide. Scrolling through the lazy map can
+     load it mid-scroll and leave the target offscreen if the style fails. */
+  html:has([data-map-guide]:target) {
+    scroll-behavior: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     @apply font-sans antialiased text-gofa-ink bg-gofa-paper;
   }
@@ -25,6 +37,11 @@
   [lang="am"] body {
     line-height: 1.75;
   }
+}
+
+.demo-form :focus-visible {
+  outline: 2px solid var(--gofa-emerald);
+  outline-offset: 2px;
 }
 
 /* Printable / PDF-friendly Trip Plan Layout (Master Prompt Section 6E) */

@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import { revealKeyboardFocus } from '@/lib/keyboard-focus'
+import { useInvalidFieldFocus } from '@/lib/invalid-field-focus'
+import React, { useRef, useState } from 'react'
 import type { InquiryChannel } from '@/lib/business-inquiries'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -34,6 +36,7 @@ export interface BusinessInquiryFormLabels {
   openWebsite: string
   directChannelsDisabledNote: string
   errorGeneric: string
+  fieldErrorCheck: string
 }
 
 interface InquiryApiSuccess {
@@ -58,11 +61,13 @@ interface InquiryApiSuccess {
 }
 
 export function BusinessInquiryForm({
+  sampleOnly = false,
   businessSlug,
   locale,
   isVerifiedBusiness,
   labels,
 }: {
+  sampleOnly?: boolean
   businessSlug: string
   locale: AppLocale
   isVerifiedBusiness: boolean
@@ -82,10 +87,13 @@ export function BusinessInquiryForm({
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const [result, setResult] = useState<InquiryApiSuccess | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const requestInvalidFieldFocus = useInvalidFieldFocus(formRef, fieldErrors)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSubmitting(true)
+    setResult(null)
     setErrorBanner(null)
     setFieldErrors({})
 
@@ -95,7 +103,10 @@ export function BusinessInquiryForm({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
+        body: JSON.stringify(sampleOnly ? {
+          demo: true, preferredLocale: locale, partySize, honeypotWebsite,
+          businessSlug,
+        } : {
           businessSlug,
           visitorName,
           visitorEmail,
@@ -118,7 +129,17 @@ export function BusinessInquiryForm({
           labels.errorGeneric
         setErrorBanner(localizedMsg)
         if (payload?.fieldErrors) {
-          setFieldErrors(payload.fieldErrors)
+          requestInvalidFieldFocus()
+          setFieldErrors(
+            locale === 'am'
+              ? Object.fromEntries(
+                  Object.keys(payload.fieldErrors).map((field) => [
+                    field,
+                    [labels.fieldErrorCheck],
+                  ]),
+                )
+              : payload.fieldErrors,
+          )
         }
         return
       }
@@ -132,7 +153,7 @@ export function BusinessInquiryForm({
   }
 
   return (
-    <div className="border border-gofa-hair bg-gofa-paper p-6">
+    <div className="border border-gofa-hair bg-gofa-paper p-3 sm:p-6">
       <h2 className="font-display text-2xl font-normal text-gofa-ink">
         {labels.formHeading}
       </h2>
@@ -140,7 +161,7 @@ export function BusinessInquiryForm({
         {labels.formSubheading}
       </p>
 
-      {!isVerifiedBusiness && (
+      {!sampleOnly && !isVerifiedBusiness && (
         <div
           role="note"
           className="mt-4 border border-amber-700/40 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950"
@@ -159,7 +180,13 @@ export function BusinessInquiryForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4 text-sm" noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        onFocus={revealKeyboardFocus}
+        className="demo-form mt-6 space-y-4 text-sm"
+        noValidate
+      >
         {/* Honeypot anti-bot field (hidden from sighted and screen-reader users) */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="inquiry-hp-website">Website</label>
@@ -173,6 +200,7 @@ export function BusinessInquiryForm({
           />
         </div>
 
+        {!sampleOnly && <>
         <div>
           <label
             htmlFor="inquiry-visitor-name"
@@ -190,10 +218,13 @@ export function BusinessInquiryForm({
             onChange={(e) => setVisitorName(e.target.value)}
             placeholder={labels.yourNamePlaceholder}
             aria-invalid={Boolean(fieldErrors.visitorName)}
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            aria-describedby={
+              fieldErrors.visitorName ? 'inquiry-visitor-name-error' : undefined
+            }
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.visitorName && (
-            <p className="mt-1 text-xs text-red-700">
+            <p id="inquiry-visitor-name-error" className="mt-1 text-xs text-red-700">
               {fieldErrors.visitorName[0]}
             </p>
           )}
@@ -216,10 +247,13 @@ export function BusinessInquiryForm({
               onChange={(e) => setVisitorEmail(e.target.value)}
               placeholder={labels.yourEmailPlaceholder}
               aria-invalid={Boolean(fieldErrors.visitorEmail)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              aria-describedby={
+                fieldErrors.visitorEmail ? 'inquiry-visitor-email-error' : undefined
+              }
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.visitorEmail && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="inquiry-visitor-email-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.visitorEmail[0]}
               </p>
             )}
@@ -239,12 +273,14 @@ export function BusinessInquiryForm({
               value={visitorPhone}
               onChange={(e) => setVisitorPhone(e.target.value)}
               placeholder={labels.yourPhonePlaceholder}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
           </div>
         </div>
+        </>}
 
         <div className="grid gap-4 sm:grid-cols-2">
+          {!sampleOnly && <>
           <div>
             <label
               htmlFor="inquiry-travel-date"
@@ -262,14 +298,18 @@ export function BusinessInquiryForm({
               onChange={(e) => setTravelDateWindow(e.target.value)}
               placeholder={labels.travelDatePlaceholder}
               aria-invalid={Boolean(fieldErrors.travelDateWindow)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              aria-describedby={
+                fieldErrors.travelDateWindow ? 'inquiry-travel-date-error' : undefined
+              }
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
             />
             {fieldErrors.travelDateWindow && (
-              <p className="mt-1 text-xs text-red-700">
+              <p id="inquiry-travel-date-error" className="mt-1 text-xs text-red-700">
                 {fieldErrors.travelDateWindow[0]}
               </p>
             )}
           </div>
+          </>}
 
           <div>
             <label
@@ -287,11 +327,20 @@ export function BusinessInquiryForm({
               value={partySize}
               onChange={(e) => setPartySize(Number(e.target.value))}
               aria-invalid={Boolean(fieldErrors.partySize)}
-              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              aria-describedby={
+                fieldErrors.partySize ? 'inquiry-party-size-error' : undefined
+              }
+              className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald"
             />
+            {fieldErrors.partySize && (
+              <p id="inquiry-party-size-error" className="mt-1 text-xs text-red-700">
+                {fieldErrors.partySize[0]}
+              </p>
+            )}
           </div>
         </div>
 
+        {!sampleOnly && <>
         <div>
           <label
             htmlFor="inquiry-preferred-channel"
@@ -305,7 +354,7 @@ export function BusinessInquiryForm({
             onChange={(e) =>
               setPreferredChannel(e.target.value as InquiryChannel)
             }
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald"
           >
             <option value="structured_form">{labels.channelStructured}</option>
             <option value="whatsapp">{labels.channelWhatsapp}</option>
@@ -332,14 +381,18 @@ export function BusinessInquiryForm({
             onChange={(e) => setMessage(e.target.value)}
             placeholder={labels.messagePlaceholder}
             aria-invalid={Boolean(fieldErrors.message)}
-            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+            aria-describedby={
+              fieldErrors.message ? 'inquiry-message-error' : undefined
+            }
+            className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-sm text-gofa-ink focus:border-gofa-emerald"
           />
           {fieldErrors.message && (
-            <p className="mt-1 text-xs text-red-700">
+            <p id="inquiry-message-error" className="mt-1 text-xs text-red-700">
               {fieldErrors.message[0]}
             </p>
           )}
         </div>
+        </>}
 
         <button
           type="submit"

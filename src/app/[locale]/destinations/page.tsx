@@ -23,7 +23,7 @@ export async function generateMetadata({
   const tCat = await getTranslations({ locale, namespace: 'Categories' })
   const tHome = await getTranslations({ locale, namespace: 'Home' })
   return {
-    title: `${tCat('allDestinations')} | VisitGofa.com`,
+    title: `${tCat('allDestinations')} | VisitGofa`,
     description: tHome('featuredSub'),
     alternates: buildCanonicalAlternates(typedLocale, '/destinations'),
   }

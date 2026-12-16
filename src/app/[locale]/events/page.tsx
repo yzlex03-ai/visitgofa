@@ -9,6 +9,9 @@ import {
 } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
+// Re-evaluate expiry at request time, including across local midnight.
+export const dynamic = 'force-dynamic'
+
 export async function generateMetadata({
   params,
 }: {
@@ -18,7 +21,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tEvents = await getTranslations({ locale, namespace: 'Events' })
   return {
-    title: `${tEvents('heading')} | VisitGofa.com`,
+    title: `${tEvents('heading')} | VisitGofa`,
     description: tEvents('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/events'),
   }
@@ -35,7 +38,12 @@ export default async function EventsPage({
   const tNav = await getTranslations('Nav')
   const tEvents = await getTranslations('Events')
 
-  const jsonLdList = GOFA_EVENTS.map((ev) => buildEventJsonLd(ev, typedLocale))
+  const now = new Date()
+  const events = GOFA_EVENTS.map((ev) => ({
+    ev,
+    schedule: buildEventJsonLd(ev, typedLocale, now),
+  }))
+  const jsonLdList = events.map(({ schedule }) => schedule).filter(Boolean)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
     { name: tBrand('name'), path: '' },
     { name: tNav('events'), path: '/events' },
@@ -62,23 +70,26 @@ export default async function EventsPage({
       </div>
 
       <div className="mt-12 space-y-8">
-        {GOFA_EVENTS.map((ev) => (
+        {events.map(({ ev, schedule }) => (
           <article
             key={ev.slug}
-            className="grid gap-6 border border-gofa-hair bg-gofa-paper p-8 md:grid-cols-12"
+            id={ev.slug}
+            tabIndex={-1}
+            className="grid scroll-mt-36 gap-6 border border-gofa-hair bg-gofa-paper p-8 md:grid-cols-12"
           >
             <div className="border-b border-gofa-hair pb-4 md:col-span-4 md:border-b-0 md:border-r md:pb-0 md:pr-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
-                {tField(ev.seasonWindow, typedLocale)}
-              </p>
-              <p className="mt-2 font-mono text-sm text-gofa-ink">
-                {ev.startDate} {ev.endDate !== ev.startDate ? `→ ${ev.endDate}` : ''}
+              <p className="text-sm font-semibold text-gofa-terracotta">
+                {schedule ? (
+                  <>
+                    {ev.startDate} {ev.endDate !== ev.startDate ? `→ ${ev.endDate}` : ''}
+                  </>
+                ) : tEvents('unconfirmed')}
               </p>
               <p className="mt-3 text-sm font-medium text-gofa-forest">
                 {tField(ev.woreda, typedLocale)}
               </p>
               <p className="mt-1 text-xs text-gofa-slate">
-                {tField(ev.venueName, typedLocale)}
+                {schedule && tField(ev.venueName, typedLocale)}
               </p>
             </div>
 
@@ -91,7 +102,7 @@ export default async function EventsPage({
               </p>
               <p className="mt-4 border-l-2 border-gofa-emerald pl-4 text-sm text-gofa-ink">
                 <strong>{tEvents('visitorTip')}:</strong>{' '}
-                {tField(ev.visitorGuidance, typedLocale)}
+                {schedule ? tField(ev.visitorGuidance, typedLocale) : tEvents('checkLocally')}
               </p>
             </div>
           </article>

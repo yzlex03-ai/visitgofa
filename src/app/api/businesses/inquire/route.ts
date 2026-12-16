@@ -1,5 +1,7 @@
+import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleInput, sampleNotice } from '@/lib/demo-storage'
 import { NextRequest, NextResponse } from 'next/server'
 import { getBusinessBySlug } from '@/data/gofa-businesses'
+import { getRequestStorage } from '@/lib/request-storage'
 import {
   BusinessInquiryInputSchema,
   buildVerifiedContactChannelLinks,
@@ -48,18 +50,18 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     businessSlug: business.slug,
     name: business.name,
-    inquiryEnabled: business.contact.inquiryEnabled,
+    inquiryEnabled: demoStorageEnabled() && business.contact.inquiryEnabled,
     recordType: channels.recordType,
     verificationStatus: channels.verificationStatus,
     isVerifiedBusiness: channels.isVerifiedBusiness,
-    availableChannels: channels.availableChannels,
+    availableChannels: demoStorageEnabled() ? channels.availableChannels : [],
     directLinks: {
       whatsappUrl: channels.whatsappUrl,
       telegramUrl: channels.telegramUrl,
       mailtoUrl: channels.mailtoUrl,
       websiteUrl: channels.websiteUrl,
     },
-    disclaimer: channels.disclaimer,
+    disclaimer: hostedDemoEnabled() ? sampleNotice : demoStorageEnabled() ? channels.disclaimer : readOnlyNotice,
   })
 }
 
@@ -69,6 +71,16 @@ export async function GET(request: NextRequest) {
  * Never echoes back raw visitor PII (email/phone) in the response body.
  */
 export async function POST(request: NextRequest) {
+  if (!demoStorageEnabled()) {
+    return NextResponse.json({
+      ok: false,
+      code: 'STORAGE_UNAVAILABLE',
+      error: {
+        en: 'This read-only demo cannot save your inquiry.',
+        am: 'ይህ የሙከራ ገጽ ጥያቄዎን አያስቀምጥም።',
+      },
+    }, { status: 503 })
+  }
   const rawIp = getClientIpHeader(request)
   const clientIpHash = hashClientIdentifier(rawIp)
 
@@ -114,7 +126,8 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Validate with Zod & sanitize fields
-  const parsed = BusinessInquiryInputSchema.safeParse(rawBody)
+  const hosted = hostedDemoEnabled()
+  const parsed = BusinessInquiryInputSchema.safeParse(hosted ? sampleInput(rawBody, 'inquiry') : rawBody)
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -167,7 +180,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!business.contact.inquiryEnabled) {
+  if (!business.contact.inquiryEnabled || (hosted && business.recordType !== 'sample_test_record')) {
     return NextResponse.json(
       {
         ok: false,
@@ -191,40 +204,44 @@ export async function POST(request: NextRequest) {
 
   const referenceCode = generateInquiryReferenceCode()
 
-  // 7. Persist inquiry in Payload CMS when DATABASE_URI is configured
-  let storedInCms = false
+  // A receipt is issued only after the inquiry has been written.
   try {
-    if (process.env.DATABASE_URI) {
-      const { getPayload } = await import('payload')
-      const configPromise = (await import('@payload-config')).default
-      const payload = await getPayload({ config: configPromise })
+    const payload = await getRequestStorage()
 
-      await payload.create({
-        collection: 'business-inquiries',
-        overrideAccess: true,
-        data: {
-          referenceCode,
-          businessSlug: business.slug,
-          businessRecordType: business.recordType,
-          visitorName: input.visitorName,
-          visitorEmail: input.visitorEmail,
-          visitorPhone: input.visitorPhone || undefined,
-          preferredChannel: input.preferredChannel,
-          preferredLocale: input.preferredLocale,
-          travelDateWindow: input.travelDateWindow,
-          partySize: input.partySize,
-          message: input.message,
-          status: 'received',
-          securityMeta: {
-            clientIpHash,
-            channelVerifiedAtSubmission: channels.isVerifiedBusiness,
-          },
+    await payload.create({
+      collection: 'business-inquiries',
+      overrideAccess: true,
+      data: {
+        referenceCode,
+        businessSlug: business.slug,
+        businessRecordType: business.recordType,
+        visitorName: input.visitorName,
+        visitorEmail: input.visitorEmail,
+        visitorPhone: input.visitorPhone || undefined,
+        preferredChannel: input.preferredChannel,
+        preferredLocale: input.preferredLocale,
+        travelDateWindow: input.travelDateWindow,
+        partySize: input.partySize,
+        message: input.message,
+        status: 'received',
+        securityMeta: {
+          clientIpHash: hosted ? undefined : clientIpHash,
+          channelVerifiedAtSubmission: channels.isVerifiedBusiness,
         },
-      })
-      storedInCms = true
-    }
+      },
+    })
   } catch {
-    storedInCms = false
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'STORAGE_UNAVAILABLE',
+        error: {
+          en: 'We couldn’t save your inquiry right now. Please try again later.',
+          am: 'ጥያቄዎን አሁን ማስቀመጥ አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።',
+        },
+      },
+      { status: 503 },
+    )
   }
 
   // 8. Return privacy-safe confirmation (no visitor email, phone, or raw IP echoed back)
@@ -232,7 +249,8 @@ export async function POST(request: NextRequest) {
     {
       ok: true,
       referenceCode,
-      storedInCms,
+      storedInCms: true,
+      demo: hosted,
       business: {
         slug: business.slug,
         name: business.name,
@@ -252,7 +270,7 @@ export async function POST(request: NextRequest) {
         telegramUrl: channels.telegramUrl,
         mailtoUrl: channels.mailtoUrl,
         websiteUrl: channels.websiteUrl,
-        disclaimer: channels.disclaimer,
+        disclaimer: hosted ? sampleNotice : channels.disclaimer,
       },
     },
     {

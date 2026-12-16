@@ -2,14 +2,14 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import maplibregl from 'maplibre-gl'
+import type MapLibre from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import {
   GOFA_CATEGORIES,
-  GOFA_DESTINATIONS,
+  MAPPED_DESTINATIONS,
   tField,
   type CategorySlug,
-  type GofaDestination,
+  type MappedDestination,
 } from '@/data/gofa-destinations'
 import {
   BUSINESS_CATEGORIES,
@@ -17,23 +17,21 @@ import {
 } from '@/data/gofa-businesses'
 import {
   GOFA_TRAIL_CORRIDORS,
+  TRAIL_CAUTION,
   buildTrailGeoJsonFeatureCollection,
-  buildTrailGpxXml,
-  type GofaTrailCorridor,
 } from '@/data/gofa-trails'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { haversineDistanceKm } from '@/lib/geo'
 import type { AppLocale } from '@/i18n/routing'
 
 export interface MapExplorerLabels {
+  heading: string
+  unavailable: string
   filterCategory: string
   allCategories: string
-  minElevation: string
   showTrails: string
   showBusinesses: string
   selectedPlace: string
-  elevation: string
-  distanceFromSawla: string
   nearestNeighbors: string
   nearbyServicesHeading: string
   sampleServiceBadge: string
@@ -43,7 +41,6 @@ export interface MapExplorerLabels {
   openTripPlanner: string
   daysUnit: string
   openGuide: string
-  downloadGpx: string
   corridorsHeading: string
   corridorsSub: string
   flyTo: string
@@ -57,6 +54,42 @@ const CATEGORY_COLORS: Record<CategorySlug, string> = {
   experiences: '#92400E',
 }
 
+function addPin(
+  renderer: typeof MapLibre,
+  map: MapLibre.Map,
+  element: HTMLElement,
+  coordinates: { lng: number; lat: number },
+) {
+  const marker = new renderer.Marker({ element })
+    .setLngLat(coordinates)
+    .addTo(map)
+
+  // MapLibre clips markers outside the viewport but leaves them in the Tab order.
+  // Reveal keyboard focus without selecting a destination or opening a service.
+  element.addEventListener('focus', () => {
+    if (!element.matches(':focus-visible')) return
+    const center = marker.getLngLat()
+    const { x, y } = map.project(center)
+    const container = map.getContainer()
+    // Tab can scroll the clipped container before MapLibre resets it on the next frame.
+    container.scrollTo({ left: 0, top: 0, behavior: 'instant' })
+    const { clientWidth, clientHeight } = container
+    const margin = 16 // selected pin radius plus focus outline and offset
+    if (
+      map.isMoving() || x < margin || y < margin ||
+      x > clientWidth - margin || y > clientHeight - margin
+    ) {
+      map.jumpTo({ center })
+    }
+    // The page itself may have scrolled to the pin's previous position.
+    const rect = element.getBoundingClientRect()
+    if (document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) !== element) {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  })
+  return marker
+}
+
 export function GofaMapExplorer({
   locale,
   labels,
@@ -67,36 +100,36 @@ export function GofaMapExplorer({
   initialSlug?: string
 }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
-  const mapInstanceRef = useRef<maplibregl.Map | null>(null)
-  const markersRef = useRef<maplibregl.Marker[]>([])
-  const businessMarkersRef = useRef<maplibregl.Marker[]>([])
+  const mapInstanceRef = useRef<MapLibre.Map | null>(null)
+  const markersRef = useRef(new Map<string, MapLibre.Marker>())
+  const businessMarkersRef = useRef<MapLibre.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
-  const [minElevation, setMinElevation] = useState<number>(0)
-  const [showTrails, setShowTrails] = useState<boolean>(true)
+  const [renderer, setRenderer] = useState<typeof MapLibre | null>(null)
+  const [mapUnavailable, setMapUnavailable] = useState(false)
+  const [showTrails, setShowTrails] = useState(false)
+  const [trailsReady, setTrailsReady] = useState(false)
   const [showBusinesses, setShowBusinesses] = useState<boolean>(true)
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    initialSlug || GOFA_DESTINATIONS[0].slug,
+    initialSlug || MAPPED_DESTINATIONS[0].slug,
   )
 
   const filteredDestinations = useMemo(() => {
-    return GOFA_DESTINATIONS.filter((d) => {
-      if (activeCategory !== 'all' && d.category !== activeCategory) return false
-      if (d.elevationMeters < minElevation) return false
-      return true
-    })
-  }, [activeCategory, minElevation])
+    return MAPPED_DESTINATIONS.filter(
+      d => activeCategory === 'all' || d.category === activeCategory,
+    )
+  }, [activeCategory])
 
-  const selectedDestination: GofaDestination = useMemo(() => {
+  const selectedDestination: MappedDestination = useMemo(() => {
     return (
       filteredDestinations.find((d) => d.slug === selectedSlug) ||
       filteredDestinations[0] ||
-      GOFA_DESTINATIONS[0]
+      MAPPED_DESTINATIONS[0]
     )
   }, [filteredDestinations, selectedSlug])
 
   const nearbyAttractions = useMemo(() => {
-    return GOFA_DESTINATIONS.filter((d) => d.slug !== selectedDestination.slug)
+    return MAPPED_DESTINATIONS.filter((d) => d.slug !== selectedDestination.slug)
       .map((d) => ({
         destination: d,
         distanceKm: haversineDistanceKm(
@@ -130,29 +163,76 @@ export function GofaMapExplorer({
     )
   }, [selectedDestination])
 
+  // Keep the text picker usable without downloading WebGL code below the fold.
+  useEffect(() => {
+    const viewport = mapContainerRef.current
+    if (!viewport) return
+    let active = true
+    const load = async () => {
+      try {
+        const library = await import('maplibre-gl')
+        if (active) setRenderer(library.default)
+      } catch {
+        if (active) setMapUnavailable(true)
+      }
+    }
+    let observer: IntersectionObserver | undefined
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer?.disconnect()
+        void load()
+      })
+      observer.observe(viewport)
+    } else {
+      void load()
+    }
+    return () => {
+      active = false
+      observer?.disconnect()
+    }
+  }, [])
+
   // Initialize MapLibre GL JS with OpenFreeMap vector tiles
   useEffect(() => {
-    if (!mapContainerRef.current || mapInstanceRef.current) return
+    if (!renderer || mapUnavailable || !mapContainerRef.current || mapInstanceRef.current) return
 
     const styleUrl =
       process.env.NEXT_PUBLIC_MAP_STYLE_URL ||
       'https://tiles.openfreemap.org/styles/liberty'
 
-    const map = new maplibregl.Map({
-      container: mapContainerRef.current,
-      style: styleUrl,
-      center: [36.8852, 6.2994], // Sawla capital center
-      zoom: 9.2,
-      pitch: 32,
-      attributionControl: false,
-    })
+    // A visitor may have changed the selection while the module was loading.
+    const initialArea = selectedDestination
+    let map: MapLibre.Map
+    try {
+      map = new renderer.Map({
+        container: mapContainerRef.current,
+        style: styleUrl,
+        center: [initialArea.coordinates.lng, initialArea.coordinates.lat],
+        zoom: 9.2,
+        pitch: 32,
+        attributionControl: false,
+      })
+    } catch {
+      // MapLibre throws synchronously when the browser cannot create WebGL.
+      setMapUnavailable(true)
+      return
+    }
+
+    // The initial style can fail asynchronously. Once it exists, a missing
+    // tile, sprite or glyph must not take down the rest of the map.
+    const onStyleError = () => {
+      if (!map.getStyle()) setMapUnavailable(true)
+    }
+    map.on('error', onStyleError)
+    map.once('styledata', () => map.off('error', onStyleError))
 
     map.addControl(
-      new maplibregl.NavigationControl({ visualizePitch: true }),
+      new renderer.NavigationControl({ visualizePitch: true }),
       'top-right',
     )
     map.addControl(
-      new maplibregl.AttributionControl({ compact: true }),
+      new renderer.AttributionControl({ compact: true }),
       'bottom-right',
     )
 
@@ -171,7 +251,7 @@ export function GofaMapExplorer({
           layout: {
             'line-join': 'round',
             'line-cap': 'round',
-            visibility: 'visible',
+            visibility: 'none',
           },
           paint: {
             'line-color': ['get', 'color'],
@@ -180,20 +260,22 @@ export function GofaMapExplorer({
           },
         })
       }
+      setTrailsReady(true)
     })
 
     mapInstanceRef.current = map
 
     return () => {
+      map.off('error', onStyleError)
       map.remove()
       mapInstanceRef.current = null
     }
-  }, [])
+  }, [renderer, mapUnavailable])
 
   // Toggle trail layer visibility
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map || !map.isStyleLoaded()) return
+    if (!map || !trailsReady) return
     if (map.getLayer('gofa-trails-line')) {
       map.setLayoutProperty(
         'gofa-trails-line',
@@ -201,54 +283,53 @@ export function GofaMapExplorer({
         showTrails ? 'visible' : 'none',
       )
     }
-  }, [showTrails])
+  }, [showTrails, trailsReady])
 
   // Sync destination markers
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map) return
+    if (!map || !renderer) return
 
     markersRef.current.forEach((m) => m.remove())
-    markersRef.current = []
+    markersRef.current.clear()
 
     filteredDestinations.forEach((dest) => {
       const el = document.createElement('button')
       el.type = 'button'
-      el.className = 'gofa-map-pin'
-      const isSelected = dest.slug === selectedDestination.slug
+      el.className = 'gofa-map-pin h-[16px] w-[16px] aria-pressed:h-[22px] aria-pressed:w-[22px] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-ink'
       const bg = CATEGORY_COLORS[dest.category] || '#1B5E3F'
       el.style.cssText = `
-        width: ${isSelected ? '22px' : '16px'};
-        height: ${isSelected ? '22px' : '16px'};
         border-radius: 9999px;
         background: ${bg};
         border: 2.5px solid #FFFFFF;
         box-shadow: 0 2px 6px rgba(15,23,42,0.35);
         cursor: pointer;
       `
-      el.title = `${tField(dest.title, locale)} (${dest.elevationMeters}m)`
-      el.setAttribute('aria-label', `${tField(dest.title, locale)} (${dest.elevationMeters}m)`)
+      el.title = tField(dest.title, locale)
+      el.setAttribute('aria-label', el.title)
       el.addEventListener('click', () => {
         setSelectedSlug(dest.slug)
         map.flyTo({
           center: [dest.coordinates.lng, dest.coordinates.lat],
           zoom: 11.2,
-          essential: true,
         })
       })
 
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([dest.coordinates.lng, dest.coordinates.lat])
-        .addTo(map)
-
-      markersRef.current.push(marker)
+      markersRef.current.set(dest.slug, addPin(renderer, map, el, dest.coordinates))
     })
-  }, [filteredDestinations, selectedDestination, locale])
+  }, [renderer, filteredDestinations, locale])
+
+  // Keep each button mounted so keyboard focus survives a selection change.
+  useEffect(() => {
+    markersRef.current.forEach((marker, slug) => {
+      marker.getElement().setAttribute('aria-pressed', String(slug === selectedDestination.slug))
+    })
+  }, [renderer, filteredDestinations, locale, selectedDestination.slug])
 
   // Sync local business directory markers (square pins distinguished from circular destination pins)
   useEffect(() => {
     const map = mapInstanceRef.current
-    if (!map) return
+    if (!map || !renderer) return
 
     businessMarkersRef.current.forEach((m) => m.remove())
     businessMarkersRef.current = []
@@ -258,7 +339,9 @@ export function GofaMapExplorer({
     GOFA_BUSINESSES.forEach((biz) => {
       const el = document.createElement('a')
       el.href = `/${locale}/directory/${biz.slug}`
-      el.className = 'gofa-business-pin'
+      // MapLibre otherwise assigns role="button" to custom markers, including links.
+      el.setAttribute('role', 'link')
+      el.className = 'gofa-business-pin focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-ink'
       const isVerified =
         biz.recordType === 'verified_partner' &&
         biz.verificationStatus === 'bureau_verified'
@@ -278,32 +361,16 @@ export function GofaMapExplorer({
       el.title = `${tField(biz.name, locale)} — ${statusText}`
       el.setAttribute('aria-label', `${tField(biz.name, locale)} (${statusText})`)
 
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([biz.coordinates.lng, biz.coordinates.lat])
-        .addTo(map)
-
-      businessMarkersRef.current.push(marker)
+      businessMarkersRef.current.push(addPin(renderer, map, el, biz.coordinates))
     })
-  }, [showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
+  }, [renderer, showBusinesses, locale, labels.verifiedServiceBadge, labels.sampleServiceBadge])
 
-  const handleFlyToDestination = (dest: GofaDestination) => {
+  const handleFlyToDestination = (dest: MappedDestination) => {
     setSelectedSlug(dest.slug)
     mapInstanceRef.current?.flyTo({
       center: [dest.coordinates.lng, dest.coordinates.lat],
       zoom: 11.2,
-      essential: true,
     })
-  }
-
-  const handleDownloadGpx = (trail: GofaTrailCorridor) => {
-    const xml = buildTrailGpxXml(trail)
-    const blob = new Blob([xml], { type: 'application/gpx+xml;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${trail.slug}.gpx`
-    a.click()
-    URL.revokeObjectURL(url)
   }
 
   return (
@@ -324,9 +391,9 @@ export function GofaMapExplorer({
                 : 'border border-gofa-hair bg-gofa-paper px-3.5 py-1.5 text-xs font-medium text-gofa-ink hover:border-gofa-emerald'
             }
           >
-            {labels.allCategories} ({GOFA_DESTINATIONS.length})
+            {labels.allCategories} ({MAPPED_DESTINATIONS.length})
           </button>
-          {GOFA_CATEGORIES.map((cat) => (
+          {GOFA_CATEGORIES.filter(cat => MAPPED_DESTINATIONS.some(d => d.category === cat.slug)).map((cat) => (
             <button
               key={cat.slug}
               type="button"
@@ -343,24 +410,11 @@ export function GofaMapExplorer({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-xs">
-          <label className="flex items-center gap-2 font-medium text-gofa-ink">
-            <span>{labels.minElevation}:</span>
-            <select
-              value={minElevation}
-              onChange={(e) => setMinElevation(Number(e.target.value))}
-              className="border border-gofa-hair bg-gofa-paper px-2.5 py-1 font-mono text-xs"
-            >
-              <option value={0}>All (900m+)</option>
-              <option value={1500}>1,500m+ (Mid-Highland)</option>
-              <option value={2000}>2,000m+ (Cloud Escarpment)</option>
-              <option value={2350}>2,350m+ (Alpine Peak)</option>
-            </select>
-          </label>
-
+        <div hidden={mapUnavailable} className={mapUnavailable ? undefined : "flex flex-wrap items-center gap-5 text-xs"}>
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
+              disabled={!trailsReady}
               checked={showTrails}
               onChange={(e) => setShowTrails(e.target.checked)}
               className="h-4 w-4 accent-gofa-emerald"
@@ -371,6 +425,7 @@ export function GofaMapExplorer({
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
+              disabled={!trailsReady}
               checked={showBusinesses}
               onChange={(e) => setShowBusinesses(e.target.checked)}
               className="h-4 w-4 accent-gofa-emerald"
@@ -385,15 +440,28 @@ export function GofaMapExplorer({
       {/* Main Map + Inspector Grid */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* MapLibre GL JS Viewport */}
-        <div className="relative min-h-[520px] border border-gofa-hair bg-gofa-mist lg:col-span-8">
+        <div className="relative min-w-0 border border-gofa-hair bg-gofa-mist lg:col-span-8">
           <div
+            hidden={mapUnavailable}
             ref={mapContainerRef}
+            data-testid="map-viewport"
+            aria-busy={!trailsReady}
             className="h-[520px] w-full"
-            aria-label="Gofa Zone Interactive MapLibre Explorer"
+            aria-label={labels.heading}
           />
 
-          {/* Quick POI Jumper Bar at bottom of map */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-gofa-hair bg-gofa-paper px-4 py-3">
+          <div role="status" aria-live="polite" aria-atomic="true">
+            {mapUnavailable && (
+              <p className="px-4 py-3 text-sm text-gofa-ink">{labels.unavailable}</p>
+            )}
+          </div>
+
+          {/* The text controls stay mounted, including when the map fails. */}
+          <div
+            role="group"
+            aria-label={labels.flyTo}
+            className="flex flex-wrap items-center gap-2 border-t border-gofa-hair bg-gofa-paper px-4 py-3"
+          >
             <span className="text-xs font-semibold text-gofa-slate">
               {labels.flyTo}:
             </span>
@@ -401,20 +469,21 @@ export function GofaMapExplorer({
               <button
                 key={dest.slug}
                 type="button"
+                aria-pressed={dest.slug === selectedDestination.slug}
                 onClick={() => handleFlyToDestination(dest)}
                 className={
                   dest.slug === selectedDestination.slug
-                    ? 'bg-gofa-emerald px-2.5 py-1 text-xs font-semibold text-white'
-                    : 'border border-gofa-hair bg-gofa-mist/60 px-2.5 py-1 text-xs text-gofa-ink hover:border-gofa-emerald'
+                    ? 'min-h-11 bg-gofa-emerald px-2.5 py-1 text-xs font-semibold text-white'
+                    : 'min-h-11 border border-gofa-hair bg-gofa-mist/60 px-2.5 py-1 text-xs text-gofa-ink hover:border-gofa-emerald'
                 }
               >
-                {tField(dest.title, locale).split('&')[0]} ({dest.elevationMeters}m)
+                {tField(dest.title, locale)}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Selected Destination, PostGIS Nearby Attractions, Directory Services & Matching Itineraries Sidebar */}
+        {/* Selected Destination, Nearby Attractions, Directory Services & Matching Itineraries Sidebar */}
         <aside className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6 lg:col-span-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
@@ -427,35 +496,13 @@ export function GofaMapExplorer({
               {tField(selectedDestination.summary, locale)}
             </p>
 
-            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-gofa-hair py-4 text-xs">
-              <div>
-                <span className="text-gofa-slate">{labels.elevation}</span>
-                <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-                  {selectedDestination.elevationMeters} m
-                </p>
-              </div>
-              <div>
-                <span className="text-gofa-slate">{labels.distanceFromSawla}</span>
-                <p className="mt-1 font-mono text-sm font-semibold text-gofa-ink">
-                  {selectedDestination.distanceFromSawlaKm} km
-                </p>
-              </div>
-              <div className="col-span-2">
-                <span className="text-gofa-slate">GPS (WGS84 / SRID 4326)</span>
-                <p className="mt-1 font-mono text-xs text-gofa-ink">
-                  {selectedDestination.coordinates.lat.toFixed(4)}°N,{' '}
-                  {selectedDestination.coordinates.lng.toFixed(4)}°E
-                </p>
-              </div>
-            </div>
-
-            {/* PostGIS / Haversine Nearest Attractions */}
+            {/* Nearby areas by straight-line separation */}
             <div className="mt-6">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-gofa-forest">
                 {labels.nearestNeighbors}
               </h3>
               <ul className="mt-3 space-y-2.5 text-xs">
-                {nearbyAttractions.map(({ destination, distanceKm }) => (
+                {nearbyAttractions.map(({ destination }) => (
                   <li
                     key={destination.slug}
                     className="flex items-center justify-between border-b border-gofa-hair/60 pb-2"
@@ -467,9 +514,6 @@ export function GofaMapExplorer({
                     >
                       {tField(destination.title, locale)}
                     </button>
-                    <span className="font-mono text-gofa-slate">
-                      {distanceKm} km
-                    </span>
                   </li>
                 ))}
               </ul>
@@ -489,7 +533,7 @@ export function GofaMapExplorer({
                 </Link>
               </div>
               <ul className="mt-3 space-y-2.5 text-xs">
-                {nearbyBusinesses.map(({ business, distanceKm }) => {
+                {nearbyBusinesses.map(({ business }) => {
                   const catMeta = BUSINESS_CATEGORIES.find(
                     (c) => c.slug === business.businessType,
                   )
@@ -508,9 +552,6 @@ export function GofaMapExplorer({
                         >
                           {tField(business.name, locale)}
                         </Link>
-                        <span className="shrink-0 font-mono text-gofa-slate">
-                          {distanceKm} km
-                        </span>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gofa-slate">
                         <span>
@@ -583,7 +624,6 @@ export function GofaMapExplorer({
         </aside>
       </div>
 
-      {/* Scenic Trekking & 4x4 Corridors with GPX Export & Itinerary Links */}
       <div className="border-t border-gofa-hair pt-12">
         <h2 className="font-display text-3xl font-normal text-gofa-ink">
           {labels.corridorsHeading}
@@ -600,30 +640,21 @@ export function GofaMapExplorer({
             return (
               <div
                 key={trail.id}
-                className="flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
+                id={trail.slug}
+                data-map-guide=""
+                tabIndex={-1}
+                className="flex scroll-mt-36 flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span
-                      className="px-2.5 py-1 font-mono font-semibold text-white"
-                      style={{ backgroundColor: trail.color }}
-                    >
-                      {trail.distanceKm} km · +{trail.ascentMeters}m
-                    </span>
-                    <span className="font-mono text-gofa-slate">
-                      {trail.minElevationMeters}m → {trail.maxElevationMeters}m
-                    </span>
-                  </div>
                   <h3 className="mt-4 font-display text-xl font-normal text-gofa-ink">
                     {tField(trail.name, locale)}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-gofa-slate">
                     {tField(trail.summary, locale)}
                   </p>
-                  <p className="mt-3 text-xs font-medium text-gofa-terracotta">
-                    {tField(trail.durationLabel, locale)}
+                  <p className="mt-3 text-sm font-medium text-gofa-ink">
+                    {tField(TRAIL_CAUTION, locale)}
                   </p>
-
                   {corridorItineraries.length > 0 && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gofa-hair/60 pt-3 text-xs">
                       <span className="font-semibold text-gofa-slate">
@@ -640,19 +671,6 @@ export function GofaMapExplorer({
                       ))}
                     </div>
                   )}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-gofa-hair pt-4 text-xs">
-                  <span className="font-mono text-gofa-slate">
-                    {trail.waypoints.length} GPS Waypoints
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadGpx(trail)}
-                    className="font-semibold text-gofa-forest underline-offset-4 hover:underline"
-                  >
-                    ↓ {labels.downloadGpx} (.gpx)
-                  </button>
                 </div>
               </div>
             )

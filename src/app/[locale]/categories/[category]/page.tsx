@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   GOFA_CATEGORIES,
   getCategoryBySlug,
@@ -13,10 +13,12 @@ import {
   buildBreadcrumbJsonLd,
   buildCanonicalAlternates,
 } from '@/lib/schema-org'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 export function generateStaticParams() {
-  return GOFA_CATEGORIES.map((cat) => ({ category: cat.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_CATEGORIES.map(({ slug }) => ({ locale, category: slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -28,10 +30,10 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const category = getCategoryBySlug(categorySlug)
   if (!category) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
   return {
-    title: `${tField(category.title, typedLocale)} | VisitGofa.com`,
+    title: `${tField(category.title, typedLocale)} | VisitGofa`,
     description: tField(category.description, typedLocale),
     alternates: buildCanonicalAlternates(
       typedLocale,
@@ -54,6 +56,7 @@ export default async function CategoryDetailPage({
   }
 
   const destinations = getDestinationsByCategory(category.slug)
+  setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
   const tCat = await getTranslations('Categories')
 

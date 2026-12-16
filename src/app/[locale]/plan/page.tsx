@@ -5,6 +5,7 @@ import {
   GOFA_CURATED_ITINERARIES,
   GOFA_GATEWAY_CORRIDORS,
   GOFA_SEASONAL_GUIDES,
+  PLANNER_CAUTIONS,
 } from '@/data/gofa-itineraries'
 import { tField } from '@/data/gofa-destinations'
 import { GofaItineraryBuilder } from '@/components/GofaItineraryBuilder'
@@ -13,6 +14,7 @@ import {
   buildCanonicalAlternates,
   buildItineraryListJsonLd,
 } from '@/lib/schema-org'
+import { defaultPlan, readPlan, tripPath, type PlanQuery } from '@/lib/trip-plan'
 import type { AppLocale } from '@/i18n/routing'
 
 export async function generateMetadata({
@@ -24,7 +26,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tPlan = await getTranslations({ locale, namespace: 'Plan' })
   return {
-    title: `${tPlan('heading')} | VisitGofa.com`,
+    title: `${tPlan('heading')} | VisitGofa`,
     description: tPlan('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/plan'),
   }
@@ -32,10 +34,14 @@ export async function generateMetadata({
 
 export default async function TravelPlannerPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<PlanQuery>
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
+  const parsed = readPlan(await searchParams)
+  const plan = parsed ?? defaultPlan()
   const typedLocale = locale as AppLocale
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
@@ -51,7 +57,7 @@ export default async function TravelPlannerPage({
   ])
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-16">
+    <main className="mx-auto max-w-7xl px-3 py-16 [overflow-wrap:anywhere] sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -89,10 +95,9 @@ export default async function TravelPlannerPage({
             >
               <div>
                 <div className="border-b border-gofa-hair bg-gofa-forest p-6 text-white">
-                  <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="bg-black/35 px-2.5 py-1 font-mono font-semibold">
-                      {it.durationDays} {tPlan('durationDaysLabel')} ·{' '}
-                      {it.totalEstimatedDistanceKm} km
+                      {it.durationDays} {tPlan('durationDaysLabel')}
                     </span>
                     <span className="bg-amber-900/90 px-2.5 py-1 font-medium text-amber-100">
                       {tPlan('estimateOnlyBadge')}
@@ -112,12 +117,6 @@ export default async function TravelPlannerPage({
                   </p>
 
                   <div className="border-t border-gofa-hair/70 pt-3 text-xs">
-                    <p className="text-gofa-slate">
-                      {tPlan('elevationRangeLabel')}:{' '}
-                      <span className="font-mono font-semibold text-gofa-ink">
-                        {tField(it.elevationRangeLabel, typedLocale)}
-                      </span>
-                    </p>
                     <p className="mt-1 text-gofa-slate">
                       {tPlan('perPersonTotalLabel')}:{' '}
                       <span className="font-mono font-semibold text-gofa-ink">
@@ -145,8 +144,15 @@ export default async function TravelPlannerPage({
       </section>
 
       {/* Interactive Itinerary Builder & ETB/USD Budget Estimator */}
-      <section className="mt-16 border-t border-gofa-hair pt-12">
+      <section id="planner" className="mt-16 scroll-mt-36 border-t border-gofa-hair pt-12">
+        {!parsed && (
+          <p role="alert" className="mb-4 bg-amber-50 p-4 text-sm text-amber-950">
+            {tPlan('invalidLink')}
+          </p>
+        )}
         <GofaItineraryBuilder
+          key={tripPath(typedLocale, plan)}
+          initialPlan={plan}
           locale={typedLocale}
           labels={{
             modeSelectHeading: tPlan('modeSelectHeading'),
@@ -181,15 +187,10 @@ export default async function TravelPlannerPage({
             dailyScheduleHeading: tPlan('dailyScheduleHeading'),
             dayLabel: tPlan('dayLabel'),
             overnightBaseLabel: tPlan('overnightBaseLabel'),
-            targetElevationLabel: tPlan('targetElevationLabel'),
-            stageDistanceLabel: tPlan('stageDistanceLabel'),
-            provenanceMeasuredBadge: tPlan('provenanceMeasuredBadge'),
-            provenanceEstimateBadge: tPlan('provenanceEstimateBadge'),
             roadAdvisoryLabel: tPlan('roadAdvisoryLabel'),
             lodgingSuggestionLabel: tPlan('lodgingSuggestionLabel'),
             linkedCorridorsHeading: tPlan('linkedCorridorsHeading'),
             openOnMap: tPlan('openOnMap'),
-            downloadGpx: tPlan('downloadGpx'),
             viewFullItineraryPage: tPlan('viewFullItineraryPage'),
             connectedBusinessesHeading: tPlan('connectedBusinessesHeading'),
             sampleBusinessBadge: tPlan('sampleBusinessBadge'),
@@ -211,9 +212,11 @@ export default async function TravelPlannerPage({
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {GOFA_SEASONAL_GUIDES.map((season) => (
-            <div
+            <article
               key={season.key}
-              className="print-break-inside-avoid flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
+              id={season.key}
+              tabIndex={-1}
+              className="scroll-mt-36 print-break-inside-avoid flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6"
             >
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-gofa-terracotta">
@@ -222,6 +225,9 @@ export default async function TravelPlannerPage({
                 <h3 className="mt-2 font-display text-xl font-normal text-gofa-ink">
                   {tField(season.title, typedLocale)}
                 </h3>
+                <p className="mt-2 text-xs font-medium leading-relaxed text-gofa-ink">
+                  {tField(PLANNER_CAUTIONS.seasonal_guide, typedLocale)}
+                </p>
                 <p className="mt-3 text-sm leading-relaxed text-gofa-slate">
                   {tField(season.weatherAndTerrainSummary, typedLocale)}
                 </p>
@@ -230,7 +236,7 @@ export default async function TravelPlannerPage({
                 <strong>{tPlan('roadAdvisoryLabel')}:</strong>{' '}
                 {tField(season.roadAnd4x4Advisory, typedLocale)}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
@@ -246,31 +252,25 @@ export default async function TravelPlannerPage({
 
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {GOFA_GATEWAY_CORRIDORS.map((gw) => (
-            <div
+            <article
               key={gw.id}
-              className="print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-6"
+              id={gw.id}
+              tabIndex={-1}
+              className="scroll-mt-36 print-break-inside-avoid border border-gofa-hair bg-gofa-mist/50 p-6"
             >
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-semibold text-gofa-forest">
-                  ≈ {gw.estimatedDistanceKm} km
-                </span>
-                <span className="bg-amber-900/15 px-2 py-0.5 font-medium text-amber-950">
-                  {tPlan('provenanceEstimateBadge')}
-                </span>
-              </div>
               <h3 className="mt-3 font-display text-xl font-normal text-gofa-ink">
                 {tField(gw.originName, typedLocale)}
               </h3>
+              <p className="mt-2 text-xs font-medium leading-relaxed text-gofa-ink">
+                {tField(PLANNER_CAUTIONS.gateway_corridor, typedLocale)}
+              </p>
               <p className="mt-2 text-xs font-semibold text-gofa-terracotta">
                 {tField(gw.transportModeLabel, typedLocale)}
-              </p>
-              <p className="mt-2 text-xs text-gofa-ink">
-                {tField(gw.estimatedTravelWindow, typedLocale)}
               </p>
               <p className="mt-3 text-xs leading-relaxed text-gofa-slate">
                 {tField(gw.logisticsAdvisory, typedLocale)}
               </p>
-            </div>
+            </article>
           ))}
         </div>
       </section>
