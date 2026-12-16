@@ -486,9 +486,14 @@ assert(auditLogsCol.includes('read: isAdminOrEditor'), 'AuditLogs must restrict 
 assert(auditLogsCol.includes('update: () => false'), 'AuditLogs must be immutable once written')
 assert(auditLogsCol.includes('buildEditorialAuditEntry'), 'AuditLogs must export buildEditorialAuditEntry helper')
 
+const mediaCol = fs.readFileSync(path.join(ROOT, 'src/collections/Media.ts'), 'utf8')
+assert(mediaCol.includes('create: isAdminOrEditor'), 'Media creation must require an admin or editor')
+assert(mediaCol.includes('update: isAdminOrEditor'), 'Media updates must require an admin or editor')
+assert(mediaCol.includes('delete: isAdmin'), 'Media deletion must require an admin')
+
 const chatApiSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/chat/route.ts'), 'utf8')
 assert(chatApiSrc.includes('checkChatRateLimit'), 'POST /api/chat must enforce IP rate limiting')
 assert(chatApiSrc.includes('detectPromptInjection'), 'POST /api/chat must enforce prompt-injection guardrails')
 assert(chatApiSrc.includes('ChatRequestSchema'), 'POST /api/chat must enforce Zod schema validation')
 assert(chatApiSrc.includes('runGofaAiEvaluationSuite'), 'GET /api/chat?eval=true must wire runGofaAiEvaluationSuite')
-console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; RBAC inquiry & guide-booking PII privacy, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)
+console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; RBAC inquiry, guide-booking and media protections, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)

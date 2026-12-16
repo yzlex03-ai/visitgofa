@@ -180,9 +180,15 @@ The media collection requested thumbnail, card and hero sizes, but Payload start
 
 The migrated PostgreSQL 16 CMS check now creates one generated 2200 × 1300 PNG, uploads it through Payload, requires 480 × 320, 960 × 640 and 1920 × 1080 derivative metadata, then deletes the synthetic media record. A disposable local transform produced all three sizes, TypeScript passed and the optimized production build loaded the configuration without the former warning. Match the four Actions jobs to the exact draft head before treating the database-backed upload as verified. This does not test production storage, S3, real editorial uploads or image permission.
 
+### Media write access · 16 December 2026
+
+Public media reads are intentional, but the collection previously relied on Payload's default authenticated access for create, update and delete. That let any signed-in role, including a business owner, attempt changes to the shared media library without document ownership. Media creation and updates now require an editor or admin, and deletion requires an admin.
+
+The disposable PostgreSQL 16 CMS check creates synthetic admin, editor and business-owner accounts. It requires unauthenticated and business-owner uploads to fail, creates the derivative-tested image as an editor, keeps the file publicly readable, rejects a business-owner update and editor deletion, then deletes it as an admin and removes the synthetic users. Static security checks, TypeScript and the optimized production build passed locally. Match Actions to the exact head before treating the database-backed role checks as verified. No production account, media or storage service is involved.
+
 ### Open work
 
-Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. The form alert and focused field have the intended DOM semantics, but screen-reader behavior remains unverified. Next choose a reproducible keyboard, narrow-screen or media-management gap that can be checked without a physical-device or production-storage claim. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
+Keep the draft private and unmerged. Continue with evidence-based maintenance after checking CI. The form alert and focused field have the intended DOM semantics, but screen-reader behavior remains unverified. Next audit the remaining editorial collections for implicit authenticated write access, starting with categories, without changing the intentional public-read rules. Confirm local terminology, event dates, ground imagery permissions and site access independently. Only five locations have credited satellite views. Lote remains unpinned. GPX stays disabled. See [visitor sources](VISITOR_SOURCES.md) and the [remaining release checks](DEPLOYMENT_AND_OPERATIONS.md#7-review-evidence-and-remaining-checks).
 
 ## Historical November archive
 

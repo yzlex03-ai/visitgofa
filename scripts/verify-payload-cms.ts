@@ -16,6 +16,7 @@ async function verify() {
   assert.equal((await config).sharp, sharp)
   const payload = await getPayload({ config })
   let mediaID: number | string | undefined
+  const userIDs: Array<number | string> = []
   try {
     const slug = 'ci-bilingual-category'
     const en = 'CI test category'
@@ -55,15 +56,56 @@ async function verify() {
         background: { r: 25, g: 90, b: 70 },
       },
     }).png().toBuffer()
+
+    const createUser = async (
+      role: 'admin' | 'editor' | 'business_owner',
+    ) => {
+      const user = await payload.create({
+        collection: 'users',
+        overrideAccess: true,
+        data: {
+          name: `Synthetic CI ${role}`,
+          email: `media-${role}@example.invalid`,
+          password: 'ci-only-disposable-password',
+          role,
+        },
+      })
+      userIDs.push(user.id)
+      return user
+    }
+    const admin = await createUser('admin')
+    const editor = await createUser('editor')
+    const businessOwner = await createUser('business_owner')
+    const file = () => ({
+      data: Buffer.from(source),
+      mimetype: 'image/png',
+      name: 'ci-sharp-source.png',
+      size: source.length,
+    })
+
+    await assert.rejects(() =>
+      payload.create({
+        collection: 'media',
+        overrideAccess: false,
+        data: { alt: 'Unauthenticated synthetic image' },
+        file: file(),
+      }),
+    )
+    await assert.rejects(() =>
+      payload.create({
+        collection: 'media',
+        overrideAccess: false,
+        user: businessOwner,
+        data: { alt: 'Business-owner synthetic image' },
+        file: file(),
+      }),
+    )
     const media = await payload.create({
       collection: 'media',
+      overrideAccess: false,
+      user: editor,
       data: { alt: 'Synthetic CI image' },
-      file: {
-        data: source,
-        mimetype: 'image/png',
-        name: 'ci-sharp-source.png',
-        size: source.length,
-      },
+      file: file(),
     })
     mediaID = media.id
     assert.equal(media.width, 2200)
@@ -80,10 +122,50 @@ async function verify() {
         new RegExp(`-${width}x${height}\\.`),
       )
     }
-    console.log('Verified three Payload image derivatives from one synthetic PNG')
+    const publicMedia = await payload.findByID({
+      collection: 'media',
+      id: media.id,
+      overrideAccess: false,
+    })
+    assert.equal(publicMedia.id, media.id)
+    await assert.rejects(() =>
+      payload.update({
+        collection: 'media',
+        id: media.id,
+        overrideAccess: false,
+        user: businessOwner,
+        data: { caption: 'Unauthorized update' },
+      }),
+    )
+    await payload.update({
+      collection: 'media',
+      id: media.id,
+      overrideAccess: false,
+      user: editor,
+      data: { caption: 'Synthetic CI media' },
+    })
+    await assert.rejects(() =>
+      payload.delete({
+        collection: 'media',
+        id: media.id,
+        overrideAccess: false,
+        user: editor,
+      }),
+    )
+    await payload.delete({
+      collection: 'media',
+      id: media.id,
+      overrideAccess: false,
+      user: admin,
+    })
+    mediaID = undefined
+    console.log('Verified media derivatives and admin/editor-only write access')
   } finally {
     if (mediaID != null) {
       await payload.delete({ collection: 'media', id: mediaID })
+    }
+    for (const id of userIDs) {
+      await payload.delete({ collection: 'users', id })
     }
     await payload.destroy()
   }
