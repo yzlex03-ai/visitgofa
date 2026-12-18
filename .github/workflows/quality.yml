@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Run repository checks without secrets or dependencies
         run: node scripts/verify-visitgofa-qa.mjs
+      - name: Check visitor copy for banned words, placeholders and missing alt text
+        run: node scripts/ci/copy-check.mjs
 
   production-build:
     name: Production build and typecheck
