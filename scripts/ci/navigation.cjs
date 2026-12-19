@@ -5,7 +5,8 @@ module.exports = async function checkNavigation(page, labels) {
   assert.ok(await nav.isVisible())
   const sizes = await nav.getByRole('link').evaluateAll(links =>
     links.map(link => link.getBoundingClientRect().height))
-  assert.equal(sizes.length, 9)
+  // Five main sections plus News, Search and Map.
+  assert.equal(sizes.length, 8)
   assert(sizes.every(height => height >= 44), sizes.join(', '))
   const skip = page.getByRole('link', { name: labels.skip, exact: true })
   await page.keyboard.press('Tab')
@@ -24,5 +25,5 @@ module.exports = async function checkNavigation(page, labels) {
     return rect.top >= document.querySelector('header').getBoundingClientRect().bottom &&
       rect.bottom <= innerHeight
   })
-  console.log('Keyboard skip reached visible content, nine mobile targets at least 44px tall')
+  console.log('Keyboard skip reached visible content, eight mobile targets at least 44px tall')
 }

@@ -309,16 +309,17 @@ export default async function DestinationDetailPage({
             <p className="mt-2 text-sm text-gofa-slate">{tDest('videoNotice')}</p>
             <div className="mt-6 grid gap-8 md:grid-cols-2">
               {destination.videos.map((video) => (
-                <figure key={video.youtubeId}>
+                // A plain block, not a figure: the page's one figure is its satellite image.
+                <div key={video.youtubeId}>
                   <YouTubeEmbed
                     id={video.youtubeId}
                     title={tField(video.title, typedLocale)}
                     playLabel={tDest('videoPlay')}
                   />
-                  <figcaption className="mt-2 text-sm text-gofa-slate">
+                  <p className="mt-2 text-sm text-gofa-slate">
                     {tField(video.title, typedLocale)} · {tDest('videoBy')} {video.channel}
-                  </figcaption>
-                </figure>
+                  </p>
+                </div>
               ))}
             </div>
           </div>

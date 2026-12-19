@@ -110,7 +110,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
   const guides = await page
     .locator('main a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
-  assert.equal(new Set(guides).size, 6)
+  assert.equal(new Set(guides).size, 9)
+  // The royal hilltop has no clear satellite crop, and the three places added
+  // from the zone's own posts have no photo yet.
+  const withoutPhoto = ['royal-hilltop', 'kawucha-protected-forest', 'womba-waterfall', 'sirso-protected-forest']
   let photos = 0
   for (const url of new Set(guides)) {
     await open(page, url)
@@ -123,7 +126,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
       /^\d{4}-\d\d-\d\d$/,
     )
     const figure = page.locator('main figure')
-    if (url.includes('royal-hilltop')) {
+    if (withoutPhoto.some((slug) => url.includes(slug))) {
       assert.equal(await figure.count(), 0)
       continue
     }
