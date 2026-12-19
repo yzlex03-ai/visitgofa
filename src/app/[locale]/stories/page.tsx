@@ -65,10 +65,7 @@ export default async function StoriesIndexPage({
             className="group flex flex-col justify-between border border-gofa-hair bg-gofa-paper transition-colors hover:border-gofa-emerald"
           >
             <div>
-              <div
-                className="flex h-48 flex-col justify-between p-6 text-white"
-                style={{ background: story.heroGradient }}
-              >
+              <div className="flex h-44 flex-col justify-between bg-gofa-forest p-6 text-white">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="bg-black/45 px-2.5 py-1 backdrop-blur-sm">
                     {story.publishedAt}

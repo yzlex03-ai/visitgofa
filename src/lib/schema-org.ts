@@ -140,11 +140,13 @@ export function buildEventJsonLd(event: GofaCulturalEvent, locale: AppLocale, no
         addressRegion: 'Gofa Zone, South Ethiopia Regional State',
         addressCountry: 'ET',
       },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: event.coordinates.lat,
-        longitude: event.coordinates.lng,
-      },
+      ...(event.coordinates && {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: event.coordinates.lat,
+          longitude: event.coordinates.lng,
+        },
+      }),
     },
   }
 }

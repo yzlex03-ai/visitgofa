@@ -53,7 +53,21 @@
     "practicalCalloutBody": "Prepare for your visit with tips on transport, photography, payment and packing.",
     "practicalCalloutCta": "Read the travel tips",
     "whyGofaHeading": "Where Gofa is",
-    "whyGofaBody": "Gofa Zone lies between Arba Minch and the lower Omo Valley. You can reach it by road from Arba Minch, Wolaita Sodo or Jinka. Sawla is a good place to start."
+    "whyGofaBody": "Gofa Zone lies between Arba Minch and the lower Omo Valley. You can reach it by road from Arba Minch, Wolaita Sodo or Jinka. Sawla is a good place to start.",
+    "askFirstTitle": "Travel with care",
+    "askFirstBody": "Ask before you photograph people, go with a local guide in forests and parks, and check roads and dates locally.",
+    "entryHeading": "Where to start",
+    "entryPlacesBody": "Towns, forests, waterfalls and Maze National Park.",
+    "entryThingsBody": "Pick by interest: nature, culture, history, walking.",
+    "entryEventsBody": "Masqala, Giya Kantho and market days.",
+    "entryPlanBody": "Itineraries, travel tips and a local guide.",
+    "storyKicker": "Culture",
+    "storyCta": "Read the story",
+    "mapHeading": "See Gofa on a map",
+    "mapBody": "Area centres and rough routes between towns. The map works on slow connections, and the guides still load if it can’t.",
+    "mapCta": "Open the map",
+    "askHeading": "Ask about Gofa",
+    "askSub": "Search the guides in English or Amharic. Try one of these questions:"
   },
   "Categories": {
     "nature": "Nature & Highlands",
@@ -120,20 +134,26 @@
     "stripeLabel": "Colours from the Gofa cultural cloth"
   },
   "Stories": {
-    "kicker": "Editorial Chronicles · Gofa Zone",
-    "heading": "Stories from the Highlands, Looms & Forest Canopies",
-    "subheading": "Deep-dive essays on Dunguze weaving, shade-grown forest coffee and white honey, and bamboo highland architecture across Gofa Zone.",
-    "readStory": "Read Full Essay",
+    "kicker": "Stories",
+    "heading": "Stories from Gofa",
+    "subheading": "Articles about Gofa’s places, people and celebrations, with a link to every source.",
+    "readStory": "Read the story",
     "backToStories": "Back to All Stories",
-    "relatedPlaces": "Featured Destinations in This Story"
+    "relatedPlaces": "Places in this story",
+    "videosHeading": "Watch",
+    "sourcesHeading": "Sources",
+    "videoPlay": "Play video",
+    "videoBy": "Video by",
+    "minutes": "min read"
   },
   "Events": {
-    "kicker": "Gofa culture",
-    "heading": "Gazze Maskala, markets and harvests",
-    "subheading": "Explore Gofa’s festivals, crafts and harvest traditions. Check dates and venues locally before travelling.",
+    "kicker": "Events",
+    "heading": "Festivals and markets",
+    "subheading": "Gofa’s festivals and market days. Dates change from year to year, so check them locally before you travel.",
     "unconfirmed": "Dates unconfirmed",
     "checkLocally": "Ask the organizers about dates, access and meeting points before making plans.",
-    "visitorTip": "Traveler Tip"
+    "visitorTip": "Before you go",
+    "readStory": "Read about it"
   },
   "Map": {
     "kicker": "Geospatial Discovery · MapLibre GL JS + OpenFreeMap + PostGIS",
@@ -427,5 +447,47 @@
     "eventsCta": "See events",
     "mapCta": "See on the map",
     "noResults": "No places match this interest yet."
+  },
+  "News": {
+    "kicker": "News",
+    "heading": "News and updates from Gofa Zone",
+    "intro": "Tourism and culture news from the zone’s own offices, written in our words with a link to each source.",
+    "sourceLabel": "Source",
+    "readSource": "Read the original",
+    "latestVideosHeading": "Latest videos from the zone’s channels",
+    "latestVideosSub": "Picked automatically from the Gofa Zone YouTube channels by topic. Titles are the channels’ own.",
+    "facebookHeading": "From the zone’s Facebook pages",
+    "facebookSub": "Posts from the zone’s official pages, shown with permission.",
+    "homeHeading": "News from Gofa",
+    "homeAll": "All news",
+    "empty": "No news yet.",
+    "videoPlay": "Play video",
+    "watchOnYouTube": "Watch on YouTube"
+  },
+  "About": {
+    "heading": "About Gofa Zone",
+    "intro": "Gofa Zone is in the South Ethiopia Region. Its administrative centre is Sawla, and Bulki is its other main town.",
+    "peopleHeading": "People and languages",
+    "peopleBody": "Gofa and Oyda are the zone’s best-known languages, both in the Omotic family. Many people who speak Oyda also speak Gofa.",
+    "historyHeading": "History",
+    "historyBody": "Ethiopia’s Grade 11 history module names Lote as the seat of the Gofa royal court, with farming and livestock at the centre of the kingdom’s economy.",
+    "fromAirHeading": "Gofa from the air",
+    "fromAirBody": "A short drone film of the zone’s hills and valleys.",
+    "siteHeading": "About VisitGofa",
+    "siteBody": "VisitGofa is an independent, open-source travel guide to Gofa Zone in English and Amharic. News and some articles draw on the zone’s own pages and channels, always credited and linked.",
+    "sourcesHeading": "How we check information",
+    "sourcesItems": "Every place lists its sources and the date it was last checked.|Anything nobody has checked yet is listed as “still to confirm”.|Videos play through YouTube’s own player, with the channel’s name.|We use real photographs only, credited to the person who took them, and no AI-generated images of people or places.|Corrections are welcome.",
+    "videoPlay": "Play video",
+    "videoBy": "Video by"
+  },
+  "Contact": {
+    "heading": "Contact",
+    "intro": "How to reach VisitGofa, and where to ask travel questions.",
+    "siteHeading": "Corrections and ideas for this website",
+    "siteBody": "VisitGofa is open source. Report a mistake or suggest a change on GitHub.",
+    "siteCta": "Open an issue on GitHub",
+    "travelHeading": "Travel questions",
+    "travelBody": "For questions about visiting, the Gofa Zone Tourism Department posts updates on its Facebook page.",
+    "travelCta": "Gofa Zone Tourism Department on Facebook"
   }
 }

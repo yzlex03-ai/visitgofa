@@ -77,3 +77,23 @@ See [the current handoff](PROGRESS.md) and [draft PR checks](https://github.com/
 - [ ] Confirm visitor access, locations, dates and source permissions with local experts. Keep unresolved items out of route guidance. See [visitor sources](VISITOR_SOURCES.md).
 - [ ] Review on physical devices and test native sharing without sending anything.
 - [ ] Rehearse the intended hosting and recovery setup only under separate authorization. Keep deployment disabled on the draft.
+
+## 8. News feeds
+
+The News page (`/[locale]/news`) shows items written by editors in `src/data/gofa-news.ts`, then two automatic feeds. Both refresh at most every six hours and never break the page: if a source fails, that section is left out.
+
+### YouTube (on by default, free)
+
+- `src/lib/feeds/youtube.ts` reads each channel's public upload feed. No key is needed.
+- `YOUTUBE_CHANNEL_IDS` lists the channels (comma-separated `UC…` ids). The default is the Gofa Zone Administration channel.
+- With `YOUTUBE_API_KEY` (YouTube Data API v3, free quota) the handles in `YOUTUBE_CHANNEL_HANDLES`, for example `@gofaTv`, are turned into channel ids once a day.
+- `src/lib/feeds/filter.ts` keeps only videos about places, culture or tourism, in English or Amharic, and drops topics such as disasters and funerals.
+- Set `YOUTUBE_FEED_ENABLED=false` to switch it off.
+
+### Facebook (off until tokens are added)
+
+- `src/lib/feeds/facebook.ts` reads each page's own posts through Meta's Graph API.
+- It runs only when `FACEBOOK_FEED_ENABLED=true` and at least one page token is set: `FB_PAGE_TOKEN_TOURISM`, `FB_PAGE_TOKEN_COMM`, `FB_PAGE_TOKEN_GOFATV`.
+- A page admin creates a Meta developer app, grants `pages_show_list`, `pages_read_engagement` and `pages_read_user_engagement`, and makes a long-lived page token. The admin enters it in Vercel as a sensitive environment variable. Tokens are never stored in this repository or pasted in chat.
+- The token is sent in a request header, so it does not appear in logged URLs. Only `facebook.com` permalinks are shown.
+- Posts from Communication Affairs and Gofa TV pass through the same topic filter as YouTube.
