@@ -74,7 +74,8 @@ module.exports = async function checkAssistant(context, origin, locale) {
 
   if (am) {
     await ask('ቡልኪ የት ነው?', '/destinations/bulki-and-gezei-gofa-cloud-ridges', /ገዜ ጎፋ/)
-    await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/stories/forest-coffee-korarima-and-white-honey-of-melo-koza', /ቡና/)
+    // The forest coffee story is hidden until the zone office confirms it.
+    await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/destinations/melo-koza-omo-gorge-escarpment', /ደኖች/)
   }
   const missing = await ask(am ? 'በቡልኪ ሆቴል አለ?' : 'Are there hotels in Bulki?',
     null, am ? /ተዛማጅ መዝገብ የለም/ : /no matching listing/)

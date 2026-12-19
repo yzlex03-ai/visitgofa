@@ -16,6 +16,9 @@ export interface GofaEditorialStory {
   // Videos play through YouTube's own player, credited to their channel.
   videos?: GofaVideo[]
   sources?: Array<{ label: string; url: string }>
+  // Kept in the code but not shown anywhere until the zone office confirms
+  // the details. Set to false once a source is added.
+  hiddenUntilConfirmed?: boolean
 }
 
 export interface GofaCulturalEvent {
@@ -34,6 +37,9 @@ export interface GofaCulturalEvent {
   storySlug?: string
   summary: BilingualText
   visitorGuidance: BilingualText
+  // Kept in the code but not shown anywhere until the zone office confirms
+  // the details. Set to false once a source is added.
+  hiddenUntilConfirmed?: boolean
 }
 
 function validDate(value: string) {
@@ -48,7 +54,8 @@ export function isScheduledEvent(event: GofaCulturalEvent, now = new Date()) {
   return event.startDate <= event.endDate && event.endDate >= today
 }
 
-export const GOFA_STORIES: GofaEditorialStory[] = [
+// Every story, shown or not. Public pages use GOFA_STORIES.
+export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
   // Written 19 Dec 2026 in VisitGofa's words from Gofa TV, EBC, Travel Ethiopia
   // and the Gofa Zone Communication Affairs office, which allowed their use.
   {
@@ -151,6 +158,7 @@ export const GOFA_STORIES: GofaEditorialStory[] = [
   },
   {
     slug: 'dunguze-threads-of-identity-in-gofa',
+    hiddenUntilConfirmed: true,
     theme: 'cultural_heritage',
     readingTimeMinutes: 6,
     publishedAt: '2026-10-14',
@@ -192,6 +200,7 @@ export const GOFA_STORIES: GofaEditorialStory[] = [
   },
   {
     slug: 'forest-coffee-korarima-and-white-honey-of-melo-koza',
+    hiddenUntilConfirmed: true,
     theme: 'gastronomy',
     readingTimeMinutes: 5,
     publishedAt: '2026-10-28',
@@ -270,7 +279,8 @@ export const GOFA_STORIES: GofaEditorialStory[] = [
   },
 ]
 
-export const GOFA_EVENTS: GofaCulturalEvent[] = [
+// Every event, shown or not. Public pages use GOFA_EVENTS.
+export const ALL_GOFA_EVENTS: GofaCulturalEvent[] = [
   {
     slug: 'gazze-gofa-cultural-new-year-festival',
     eventType: 'cultural_festival',
@@ -336,6 +346,7 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
   },
   {
     slug: 'sawla-grand-weekly-artisan-and-spice-market',
+    hiddenUntilConfirmed: true,
     eventType: 'weekly_market',
     woreda: {
       en: 'Sawla City Administration',
@@ -367,6 +378,7 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
   },
   {
     slug: 'melo-koza-forest-coffee-and-honey-harvest-week',
+    hiddenUntilConfirmed: true,
     eventType: 'harvest_event',
     woreda: {
       en: 'Melo Koza & Gezei Gofa Highlands',
@@ -397,6 +409,11 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
     },
   },
 ]
+
+// Only what visitors may see: items waiting on the office stay out of pages,
+// search, the sitemap and the database seed.
+export const GOFA_STORIES: GofaEditorialStory[] = ALL_GOFA_STORIES.filter((s) => !s.hiddenUntilConfirmed)
+export const GOFA_EVENTS: GofaCulturalEvent[] = ALL_GOFA_EVENTS.filter((e) => !e.hiddenUntilConfirmed)
 
 export function getStoryBySlug(slug: string): GofaEditorialStory | undefined {
   return GOFA_STORIES.find((s) => s.slug === slug)

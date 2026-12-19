@@ -9,14 +9,18 @@ module.exports = async function checkCulturalNotes(context, origin, locale) {
   await page.setViewportSize({ width: 390, height: 844 })
   const route = origin + '/' + locale + '/search'
   const api = origin + '/api/chat'
+  // The Sawla market and the coffee and honey tasting are hidden until the zone
+  // office confirms them, so Search must not find them. Gazze is checked twice:
+  // once through chat and once through the Search tab.
+  const gazze = am ? 'ጋዜ መስቀል መቼ ነው?' : 'When is Gazze Maskala?'
   const cases = [
-    ['melo-koza-forest-coffee-and-honey-harvest-week',
-      am ? 'የጎፋ የቡናና ማር ቅምሻ መቼ ነው?' : 'When is the Gofa coffee and honey harvest tasting?'],
-    ['sawla-grand-weekly-artisan-and-spice-market',
-      am ? 'ገበያው በሳውላ መቼ ነው?' : 'When is the market in Sawla?'],
-    ['gazze-gofa-cultural-new-year-festival',
-      am ? 'ጋዜ መስቀል መቼ ነው?' : 'When is Gazze Maskala?'],
+    ['gazze-gofa-cultural-new-year-festival', gazze],
+    ['gazze-gofa-cultural-new-year-festival', gazze],
   ]
+  const shownEvents = ['gazze-gofa-cultural-new-year-festival', 'giya-kantho']
+  const hidden = am
+    ? ['የጎፋ የቡናና ማር ቅምሻ መቼ ነው?', 'ገበያው በሳውላ መቼ ነው?']
+    : ['When is the Gofa coffee and honey harvest tasting?', 'When is the market in Sawla?']
 
   async function follow(link, note) {
     assert.equal(await link.getAttribute('href'), note.canonicalPath)
@@ -46,12 +50,13 @@ module.exports = async function checkCulturalNotes(context, origin, locale) {
   const outside = am ? 'በአዲስ አበባ መስቀል መቼ ነው?' : 'When is Meskel in Addis Ababa?'
   assert.deepEqual(await search(outside), [])
   const overview = await search(am ? 'ጎፋ በዓላት' : 'Gofa events')
-  assert.deepEqual(overview.map(r => r.slug).sort(), cases.map(([slug]) => slug).sort())
+  assert.deepEqual(overview.map(r => r.slug).sort(), shownEvents.slice().sort())
+  for (const q of hidden) assert.deepEqual(await search(q), [], q)
   for (const { title, slug } of overview) {
     assert.equal((await search(title))[0]?.slug, slug)
   }
 
-  for (const [slug, message] of cases) {
+  for (const [index, [slug, message]] of cases.entries()) {
     const results = await search(message)
     assert.deepEqual(results.map(r => r.slug), [slug], message)
     const [note] = results
@@ -62,7 +67,7 @@ module.exports = async function checkCulturalNotes(context, origin, locale) {
     assert.equal(note.entityType, 'event')
 
     await page.goto(route, { waitUntil: 'networkidle' })
-    const chat = slug === cases[0][0]
+    const chat = index === 0
     let response
     if (chat) {
       await page.locator('#gofa-assistant-question').fill(message)
@@ -98,5 +103,5 @@ module.exports = async function checkCulturalNotes(context, origin, locale) {
     }
   }
   await page.close()
-  console.log(locale, 'three cultural notes passed Search, chat, source navigation and visible date warnings')
+  console.log(locale, 'cultural notes passed Search, chat, source navigation, hidden items and visible date warnings')
 }
