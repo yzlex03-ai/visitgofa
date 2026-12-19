@@ -1,4 +1,7 @@
 import type { Config } from 'tailwindcss'
+import tokens from './src/styles/tokens.json'
+
+const { color } = tokens
 
 const config: Config = {
   darkMode: ['class'],
@@ -10,16 +13,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Values live in src/styles/tokens.json. The class names are kept so
+        // existing components pick up the cloth palette unchanged.
         gofa: {
-          paper: '#FFFFFF',
-          mist: '#F4F7F5',
-          ink: '#0F172A',
-          slate: '#334155',
-          emerald: '#1B5E3F',
-          forest: '#11422B',
-          terracotta: '#B45309',
-          ochre: '#7C2D12',
-          hair: '#CBD5E1',
+          paper: color['cloth-white'].$value,
+          mist: color.mist.$value,
+          ink: color.ink.$value,
+          slate: color['ink-soft'].$value,
+          emerald: color['cloth-green'].$value,
+          forest: color['cloth-green-deep'].$value,
+          terracotta: color['cloth-red-deep'].$value,
+          ochre: color['cloth-red-darker'].$value,
+          hair: color.line.$value,
+          stripe: color['cloth-red'].$value,
         },
       },
       fontFamily: {

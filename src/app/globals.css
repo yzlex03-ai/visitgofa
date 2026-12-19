@@ -4,12 +4,14 @@
 
 @layer base {
   :root {
-    --gofa-paper: #ffffff;
-    --gofa-ink: #0f172a;
-    --gofa-emerald: #1b5e3f;
-    --gofa-forest: #11422b;
-    --gofa-terracotta: #b45309;
-    --gofa-hair: #cbd5e1;
+    /* Keep in step with src/styles/tokens.json (checked by scripts/ci/tokens-check.mjs). */
+    --gofa-paper: #fafaf7;
+    --gofa-ink: #1c1b19;
+    --gofa-emerald: #05748a;
+    --gofa-forest: #0c5f61;
+    --gofa-terracotta: #c8381f;
+    --gofa-hair: #d6d9d3;
+    --gofa-stripe: #f04a32;
   }
 
   html {
@@ -56,7 +58,7 @@
   body,
   main {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #1c1b19 !important;
     font-size: 11pt;
   }
 
@@ -67,6 +69,6 @@
 
   a {
     text-decoration: none !important;
-    color: #0f172a !important;
+    color: #1c1b19 !important;
   }
 }
