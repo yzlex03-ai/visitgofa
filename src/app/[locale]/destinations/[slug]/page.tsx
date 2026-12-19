@@ -12,10 +12,14 @@ import {
 import {
   BUSINESS_CATEGORIES,
   GOFA_BUSINESSES,
+  isPublicBusiness,
 } from '@/data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import satelliteSources from '@/data/satellite-sources.json'
 import { DestinationCard } from '@/components/DestinationCard'
+import { ClothStripe } from '@/components/ClothStripe'
+import { YouTubeEmbed } from '@/components/YouTubeEmbed'
+import { findNearbyDestinations } from '@/lib/geo'
 import {
   buildBreadcrumbJsonLd,
   buildCanonicalAlternates,
@@ -80,10 +84,31 @@ export default async function DestinationDetailPage({
       path: `/destinations/${destination.slug}`,
     },
   ])
-  const related = GOFA_DESTINATIONS.filter((d) => d.slug !== destination.slug).slice(0, 3)
-  const relatedBusinesses = GOFA_BUSINESSES.filter((b) =>
-    b.relatedDestinationSlugs.includes(destination.slug),
+  // Nearest mapped places when this one has a map point; otherwise places
+  // with the same interest.
+  const nearby = destination.coordinates
+    ? findNearbyDestinations({ ...destination.coordinates, radiusKm: 200, limit: 4 })
+        .filter((r) => r.destination.slug !== destination.slug)
+        .slice(0, 3)
+    : []
+  const related = nearby.length
+    ? nearby.map((r) => r.destination)
+    : GOFA_DESTINATIONS.filter(
+        (d) => d.slug !== destination.slug && d.category === destination.category,
+      ).slice(0, 3)
+  const distances = new Map(nearby.map((r) => [r.destination.slug, r.distanceKm]))
+  // Sample listings stay hidden until real businesses are listed (D5).
+  const relatedBusinesses = GOFA_BUSINESSES.filter(
+    (b) => isPublicBusiness(b) && b.relatedDestinationSlugs.includes(destination.slug),
   )
+  const facts = [
+    { label: tDest('factWoreda'), value: tField(destination.woreda, typedLocale) },
+    category && { label: tDest('factInterest'), value: tField(category.title, typedLocale) },
+    destination.facts?.bestSeason && { label: tDest('factSeason'), value: tField(destination.facts.bestSeason, typedLocale) },
+    destination.facts?.access && { label: tDest('factAccess'), value: tField(destination.facts.access, typedLocale) },
+    destination.facts?.fee && { label: tDest('factFee'), value: tField(destination.facts.fee, typedLocale) },
+    destination.facts?.timeToAllow && { label: tDest('factTime'), value: tField(destination.facts.timeToAllow, typedLocale) },
+  ].filter((f): f is { label: string; value: string } => Boolean(f))
   const matchingItineraries = GOFA_CURATED_ITINERARIES.filter((it) =>
     it.destinationSlugs.includes(destination.slug),
   )
@@ -97,10 +122,7 @@ export default async function DestinationDetailPage({
         }}
       />
       {/* Hero Banner */}
-      <section
-        className="border-b border-gofa-hair text-white"
-        style={{ background: destination.heroGradient }}
-      >
+      <section className="bg-gofa-forest text-white">
         <div className="mx-auto max-w-7xl px-6 py-16 md:py-24">
           <Link
             href={`/${typedLocale}/destinations`}
@@ -130,7 +152,15 @@ export default async function DestinationDetailPage({
             {tField(destination.tagline, typedLocale)}
           </p>
         </div>
+        <ClothStripe />
       </section>
+      {destination.addedFromZoneSources && (
+        <p className="border-b border-gofa-hair bg-gofa-paper">
+          <span className="mx-auto block max-w-7xl border-l-4 border-gofa-stripe px-6 py-4 text-sm text-gofa-ink">
+            {tDest('newPlaceNotice')}
+          </span>
+        </p>
+      )}
 
       <section aria-labelledby="sources" className="border-b border-gofa-hair bg-gofa-mist">
         <div className="mx-auto max-w-7xl px-6 py-7 text-sm leading-relaxed text-gofa-slate">
@@ -213,6 +243,34 @@ export default async function DestinationDetailPage({
 
         {/* Sidebar: Activities & Practical Tips */}
         <aside className="space-y-8 lg:col-span-5">
+          <div className="border-t-4 border-gofa-emerald bg-gofa-paper p-6 shadow-[0_0_0_1px_var(--gofa-hair)]">
+            <h2 className="font-display text-xl font-normal text-gofa-forest">{tDest('factsHeading')}</h2>
+            <dl className="mt-4 divide-y divide-gofa-hair text-sm">
+              {facts.map((fact) => (
+                <div key={fact.label} className="grid grid-cols-3 gap-3 py-2.5">
+                  <dt className="font-semibold text-gofa-slate">{fact.label}</dt>
+                  <dd className="col-span-2 text-gofa-ink">{fact.value}</dd>
+                </div>
+              ))}
+              <div className="grid grid-cols-3 gap-3 py-2.5">
+                <dt className="font-semibold text-gofa-slate">{tDest('factChecked')}</dt>
+                <dd className="col-span-2 text-gofa-ink">
+                  <time dateTime={destination.reviewedOn}>{destination.reviewedOn}</time>
+                </dd>
+              </div>
+            </dl>
+          </div>
+          {destination.toConfirm && destination.toConfirm.length > 0 && (
+            <div className="border-l-4 border-gofa-stripe bg-gofa-mist/60 p-6">
+              <h2 className="font-display text-xl font-normal text-gofa-ochre">{tDest('toConfirmHeading')}</h2>
+              <p className="mt-2 text-sm text-gofa-slate">{tDest('toConfirmSub')}</p>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-gofa-ink">
+                {destination.toConfirm.map((item, idx) => (
+                  <li key={idx}>{tField(item, typedLocale)}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="border border-gofa-hair bg-gofa-mist/60 p-6">
             <h3 className="font-display text-xl font-normal text-gofa-forest">
               {tDest('activities')}
@@ -241,6 +299,53 @@ export default async function DestinationDetailPage({
           </div>
         </aside>
       </section>
+
+      {destination.videos && destination.videos.length > 0 && (
+        <section aria-labelledby="videos-heading" className="border-t border-gofa-hair py-14">
+          <div className="mx-auto max-w-7xl px-6">
+            <h2 id="videos-heading" className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+              {tDest('videosHeading')}
+            </h2>
+            <p className="mt-2 text-sm text-gofa-slate">{tDest('videoNotice')}</p>
+            <div className="mt-6 grid gap-8 md:grid-cols-2">
+              {destination.videos.map((video) => (
+                <figure key={video.youtubeId}>
+                  <YouTubeEmbed
+                    id={video.youtubeId}
+                    title={tField(video.title, typedLocale)}
+                    playLabel={tDest('videoPlay')}
+                  />
+                  <figcaption className="mt-2 text-sm text-gofa-slate">
+                    {tField(video.title, typedLocale)} · {tDest('videoBy')} {video.channel}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {destination.tour360 && (
+        <section aria-labelledby="tour-heading" className="border-t border-gofa-hair py-14">
+          <div className="mx-auto max-w-7xl px-6">
+            <h2 id="tour-heading" className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+              {tDest('tour360Heading')}
+            </h2>
+            <div className="mt-6 aspect-video w-full bg-gofa-ink">
+              <iframe
+                src={destination.tour360.url}
+                title={tField(destination.tour360.title, typedLocale)}
+                loading="lazy"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+            <p className="mt-2 text-sm text-gofa-slate">
+              {tDest('tour360Credit')} {destination.tour360.credit}
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Recommended Curated Itineraries Including This Destination */}
       {matchingItineraries.length > 0 && (
@@ -382,11 +487,14 @@ export default async function DestinationDetailPage({
           </h2>
           <div className="mt-8 grid gap-8 md:grid-cols-3">
             {related.map((dest) => (
-              <DestinationCard
-                key={dest.slug}
-                destination={dest}
-                locale={typedLocale}
-              />
+              <div key={dest.slug}>
+                <DestinationCard destination={dest} locale={typedLocale} />
+                {distances.has(dest.slug) && (
+                  <p className="mt-2 text-sm text-gofa-slate">
+                    {distances.get(dest.slug)} {tDest('kmAway')}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         </div>
