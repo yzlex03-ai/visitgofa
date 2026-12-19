@@ -655,6 +655,13 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
   },
 ]
 
+// The trip builder plans day by day from each place's base town and tips.
+// Places added from the zone's own posts don't have those details yet, so the
+// builder leaves them out until they do.
+export const PLANNER_DESTINATIONS: GofaDestination[] = GOFA_DESTINATIONS.filter(
+  (d) => !d.addedFromZoneSources,
+)
+
 export type MappedDestination = GofaDestination & { coordinates: { lat: number; lng: number } }
 
 export const MAPPED_DESTINATIONS = GOFA_DESTINATIONS.filter(

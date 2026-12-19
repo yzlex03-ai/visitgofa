@@ -178,7 +178,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   assert.equal(photos, 5)
   console.log(
     locale,
-    'six sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
+    'nine sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.
