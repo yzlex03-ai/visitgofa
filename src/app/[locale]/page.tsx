@@ -75,13 +75,13 @@ export default async function HomePage({
               {tHome('ctaExplore')}
             </Link>
             <Link
-              href={`/${typedLocale}/assistant`}
+              href={`/${typedLocale}/search`}
               className="border border-amber-300/70 bg-amber-950/30 px-6 py-3.5 text-sm font-semibold text-amber-100 transition-colors hover:bg-amber-900/50"
             >
               {tHome('aiCalloutCta')} →
             </Link>
             <Link
-              href={`/${typedLocale}/practical`}
+              href={`/${typedLocale}/plan#travel-tips`}
               className="border border-white/50 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               {tHome('practicalCalloutCta')}
@@ -129,7 +129,7 @@ export default async function HomePage({
           {GOFA_CATEGORIES.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/${typedLocale}/categories/${cat.slug}`}
+              href={`/${typedLocale}/things-to-do?interest=${cat.slug}`}
               className="group flex flex-col justify-between border border-gofa-hair bg-gofa-paper p-6 transition-colors hover:border-gofa-emerald hover:bg-gofa-mist/50"
             >
               <div>
@@ -198,13 +198,13 @@ export default async function HomePage({
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href={`/${typedLocale}/assistant`}
+                href={`/${typedLocale}/search`}
                 className="inline-block bg-white px-5 py-3 text-xs font-semibold text-gofa-forest transition-colors hover:bg-gofa-mist"
               >
                 {tHome('aiCalloutCta')} →
               </Link>
               <Link
-                href={`/${typedLocale}/practical`}
+                href={`/${typedLocale}/plan#travel-tips`}
                 className="inline-block border border-white/40 px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/10"
               >
                 {tHome('practicalCalloutCta')} →
@@ -216,7 +216,7 @@ export default async function HomePage({
             {GOFA_ASSISTANT_STARTER_PROMPTS.slice(0, 4).map((p) => (
               <Link
                 key={p.id}
-                href={`/${typedLocale}/assistant?q=${encodeURIComponent(p.prompt[typedLocale])}`}
+                href={`/${typedLocale}/search?q=${encodeURIComponent(p.prompt[typedLocale])}`}
                 className="block border border-white/20 bg-white/5 px-4 py-3 text-xs leading-relaxed text-white/90 transition-colors hover:border-amber-300 hover:bg-white/10"
               >
                 “{p.prompt[typedLocale]}” →
@@ -242,7 +242,7 @@ export default async function HomePage({
           </div>
           <div>
             <Link
-              href={`/${typedLocale}/practical`}
+              href={`/${typedLocale}/plan#travel-tips`}
               className="inline-block bg-gofa-emerald px-6 py-3.5 text-xs font-semibold text-white transition-colors hover:bg-gofa-forest"
             >
               {tHome('practicalCalloutCta')} →

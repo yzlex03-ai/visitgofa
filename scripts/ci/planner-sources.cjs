@@ -6,7 +6,7 @@ module.exports = async function checkPlannerSources(context, origin, locale, sta
   const { Assistant } = require('../../messages/' + locale + '.json')
   const headers = { 'x-forwarded-for': am ? '192.0.2.62' : '192.0.2.61' }
   const api = origin + '/api/chat'
-  const route = origin + '/' + locale + '/assistant'
+  const route = origin + '/' + locale + '/search'
   const page = await context.newPage()
   await page.setExtraHTTPHeaders(headers)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -70,7 +70,7 @@ module.exports = async function checkPlannerSources(context, origin, locale, sta
     [am ? 'dry_highland_peak' : 'green_harvest_shoulder'])
 
   for (const [slug, message] of cases) {
-    const path = '/' + locale + '/plan#' + slug
+    const path = '/' + locale + '/plan/builder#' + slug
     const results = await search(message)
     assert.deepEqual(results.map(r => r.slug), [slug], message)
     const [hit] = results

@@ -112,7 +112,7 @@ export default async function DestinationDetailPage({
           <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium">
             {category && (
               <Link
-                href={`/${typedLocale}/categories/${category.slug}`}
+                href={`/${typedLocale}/things-to-do?interest=${category.slug}`}
                 className="bg-black/40 px-3 py-1 backdrop-blur-sm hover:bg-black/60"
               >
                 {tField(category.title, typedLocale)}
@@ -256,7 +256,7 @@ export default async function DestinationDetailPage({
                 </p>
               </div>
               <Link
-                href={`/${typedLocale}/plan`}
+                href={`/${typedLocale}/plan/builder`}
                 className="bg-gofa-forest px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-gofa-emerald"
               >
                 {tDest('openTripPlanner')} →

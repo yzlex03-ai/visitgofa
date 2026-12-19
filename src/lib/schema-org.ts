@@ -341,7 +341,7 @@ export function buildWebSiteJsonLd(locale: AppLocale) {
 
 /**
  * Generates Schema.org FAQPage JSON-LD for the bilingual Practical Visitor Information
- * & Cultural Etiquette Hub (`/[locale]/practical`).
+ * & Cultural Etiquette Hub (`/[locale]/plan`).
  */
 export function buildPracticalFaqJsonLd(
   faqs: GofaPracticalFaq[],
@@ -351,7 +351,7 @@ export function buildPracticalFaqJsonLd(
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     inLanguage: locale,
-    url: `${BASE_URL}/${locale}/practical`,
+    url: `${BASE_URL}/${locale}/plan`,
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: tField(faq.question, locale),

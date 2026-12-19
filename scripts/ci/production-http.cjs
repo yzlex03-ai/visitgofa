@@ -109,7 +109,7 @@ async function openForm(context, locale, labels, guide) {
   const page = await context.newPage()
   const prefix = guide ? 'guide' : 'inquiry'
   const endpoint = origin + (guide ? '/api/guides/book' : '/api/businesses/inquire')
-  await visit(page, '/' + locale + (guide ? '/practical' : '/directory/' + slug),
+  await visit(page, '/' + locale + (guide ? '/plan' : '/directory/' + slug),
     guide ? labels.Practical.guideFormHeading : labels.Directory.formHeading)
   await checkReflow(page, page.locator('main form'))
   await checkFormFocus(page)

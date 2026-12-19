@@ -19,7 +19,7 @@ export async function generateMetadata({
   return {
     title: `${tAssistant('heading')} | VisitGofa`,
     description: tAssistant('subheading'),
-    alternates: buildCanonicalAlternates(typedLocale, '/assistant'),
+    alternates: buildCanonicalAlternates(typedLocale, '/search'),
   }
 }
 
@@ -39,7 +39,7 @@ export default async function AiAssistantPage({
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
     { name: tBrand('name'), path: '' },
-    { name: tNav('assistant'), path: '/assistant' },
+    { name: tNav('search'), path: '/search' },
   ])
   const webSiteJsonLd = buildWebSiteJsonLd(typedLocale)
 

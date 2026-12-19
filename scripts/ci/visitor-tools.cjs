@@ -52,12 +52,17 @@ async function checkPublicRoutes(origin) {
     for (const path of [
       '',
       '/map',
-      '/practical',
       '/plan',
+      '/plan/builder',
+      '/things-to-do',
+      '/news',
+      '/about',
+      '/contact',
+      '/search',
       '/destinations',
       ...itineraries.map((item) => '/plan/' + item.slug),
       ...['nature', 'history', 'experiences', 'adventure', 'culture'].map(
-        (c) => '/categories/' + c,
+        (c) => '/things-to-do?interest=' + c,
       ),
     ]) {
       await read(origin, '/' + locale + path)
@@ -99,7 +104,7 @@ async function snapshot(page) {
 async function checkVisitorTools(context, origin, locale, labels) {
   const page = await context.newPage()
   const root = origin + '/' + locale
-  const plan = root + '/plan'
+  const plan = root + '/plan/builder'
   const t = labels.Plan
   await open(page, root + '/destinations')
   const guides = await page
@@ -243,7 +248,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   await page
     .getByRole('link', { name: locale === 'en' ? 'Switch to Amharic' : 'Switch to English' })
     .tap()
-  await page.waitForURL(origin + '/' + other + '/plan' + link.search + link.hash)
+  await page.waitForURL(origin + '/' + other + '/plan/builder' + link.search + link.hash)
   assert.deepEqual((await snapshot(page)).values, [
     '5',
     '6',

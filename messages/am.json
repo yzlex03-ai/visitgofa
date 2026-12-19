@@ -16,7 +16,16 @@
     "assistant": "ፍለጋ",
     "practical": "የጉዞ ምክሮች",
     "stories": "ታሪኮች",
-    "events": "በዓላት እና ገበያዎች"
+    "events": "በዓላት እና ገበያዎች",
+    "about": "ስለ ጎፋ",
+    "news": "ዜና",
+    "contact": "ያግኙን",
+    "utility": "መሣሪያዎች",
+    "menu": "ማውጫ",
+    "thingsToDo": "የሚደረጉ ነገሮች",
+    "places": "ቦታዎች",
+    "search": "ፍለጋ",
+    "planner": "የጉዞ እቅድ አውጪ"
   },
   "Home": {
     "kicker": "ጎፋ ዞን፣ ደቡብ ኢትዮጵያ",
@@ -82,7 +91,15 @@
     "directoryLink": "የአካባቢ አገልግሎቶች",
     "assistantLink": "ፍለጋ",
     "practicalLink": "የጉዞ ምክሮች",
-    "copyright": "© 2026 VisitGofa · በNext.js እና Payload CMS የተገነባ ክፍት ምንጭ ፕሮጀክት።"
+    "copyright": "© 2026 VisitGofa · በNext.js እና Payload CMS የተገነባ ክፍት ምንጭ ፕሮጀክት።",
+    "exploreTitle": "ያስሱ",
+    "planTitle": "ያቅዱ",
+    "aboutTitle": "ስለ እኛ",
+    "newsLink": "ዜና",
+    "contactLink": "ያግኙን",
+    "sourcesLink": "መረጃን እንዴት እንደምናረጋግጥ",
+    "photoCredits": "የፎቶዎች ባለቤቶች በፎቶዎቹ ሥር ተጠቅሰዋል።",
+    "stripeLabel": "ቀለሞቹ ከጎፋ ባህላዊ ልብስ የተወሰዱ ናቸው"
   },
   "Stories": {
     "kicker": "የጎፋ ዞን የቅርስ እና የባህል መጣጥፎች",
@@ -310,12 +327,12 @@
     "badgeSample": "የሙከራ መዝገብ"
   },
   "Practical": {
-    "kicker": "ተግባራዊ የጉዞ መረጃ፣ ባህላዊ ስነ-ምግባር እና ደህንነት · ጎፋ ዞን",
-    "heading": "የጎፋ ዞን ተግባራዊ የጉዞ መመሪያ፣ ባህላዊ ስነ-ምግባር እና የጉዞ ቁሳቁስ ማዘጋጃ",
-    "subheading": "ወደ ሳውላ፣ ቡልቂ (ገዜ ጎፋ)፣ ኦይዳ፣ ማዜ ብሔራዊ ፓርክ እና መሎ ኮዛ ከመጓዝዎ በፊት ማወቅ ያለብዎት፦ የአውሮፕላን እና የ4x4 መንገዶች፣ የከፍታ ዝግጅት፣ የፎቶግራፍ ፈቃድ ስነ-ምግባር፣ የባንክ/ቴሌብር አገልግሎት እና የጉዞ ቁሳቁስ ዝርዝር።",
-    "etiquetteBannerTitle": "የማኅበረሰብ ክብር እና የመረጃ ግልጽነት ቃል ኪዳን",
-    "etiquetteBannerBody": "ግለሰቦችን፣ የሀገር ሽማግሌዎችን ወይም የዱንጉዜ ሸማኔዎችን ፎቶግራፍ ከማንሳትዎ በፊት ሁልጊዜ በግልጽ ፈቃድ ይጠይቁ።",
-    "filterTopicLabel": "ተግባራዊ መመሪያዎችን በርዕስ ይለዩ",
+    "kicker": "የጉዞ ምክሮች",
+    "heading": "ለጎፋ ዞን ጉዞ የሚያግዙ ምክሮች",
+    "subheading": "በመንገድ መድረስ፣ ከፍታ፣ ጥሬ ገንዘብና ቴሌብር፣ ለደጋና ለቆላ የዕቃ ዝግጅት፣ እንዲሁም ፎቶ ከማንሳት በፊት ፈቃድ መጠየቅ።",
+    "etiquetteBannerTitle": "አስቀድመው ይጠይቁ",
+    "etiquetteBannerBody": "የሰዎችን፣ የአዛውንቶችንና የሸማኔዎችን ፎቶ ከማንሳትዎ በፊት ፈቃዳቸውን ይጠይቁ።",
+    "filterTopicLabel": "ምክሮችን በርዕስ ይምረጡ",
     "topicAll": "ሁሉም መመሪያዎች (6)",
     "topicTransport": "ትራንስፖርት እና የ4x4 መንገዶች",
     "topicAltitude": "የከፍታ ልዩነት እና ጤና",
@@ -324,9 +341,9 @@
     "topicPacking": "የጉዞ ቁሳቁሶች",
     "topicBureau": "አስጎብኚዎችና ደህንነት",
     "readTimeUnit": "ደቂቃ ንባብ",
-    "keyTakeawaysHeading": "ዋና ዋና ነጥቦች",
-    "safetyEtiquetteCalloutLabel": "የደህንነት እና የባህል ስነ-ምግባር ማሳሰቢያ",
-    "relatedDestinationsLabel": "ተያያዥ የጎፋ መዳረሻዎች",
+    "keyTakeawaysHeading": "በአጭሩ",
+    "safetyEtiquetteCalloutLabel": "ደኅንነትና የአካባቢ ልማዶች",
+    "relatedDestinationsLabel": "ተዛማጅ ቦታዎች",
     "packingSectionHeading": "ለተለያዩ የአየር ሁኔታዎች የዕቃ ዝግጅት ዝርዝር",
     "packingSectionSub": "ያዘጋጇቸውን ቁሳቁሶች ምልክት ያድርጉ። ምርጫዎ በስልክዎ ወይም በኮምፒውተርዎ ላይ ይቀመጣል።",
     "zoneAll": "ሁሉም የአየር ንብረት ክልሎች",
@@ -361,5 +378,36 @@
     "guideReferenceCodeLabel": "የማጣቀሻ ኮድ",
     "guideErrorGeneric": "የአስጎብኚ ጥያቄዎን አሁን መላክ አልተቻለም። እባክዎ መረጃዎን አረጋግጠው እንደገና ይሞክሩ።",
     "fieldErrorCheck": "ይህን መስክ እባክዎ ያረጋግጡ።"
+  },
+  "PlanHub": {
+    "kicker": "ጉዞዎን ያቅዱ",
+    "heading": "ወደ ጎፋ ዞን ጉዞ ያቅዱ",
+    "intro": "የናሙና የጉዞ ዕቅዶችን፣ የጉዞ ምክሮችንና የአካባቢ አስጎብኚ እዚህ ያገኛሉ። ዋጋዎችና የመንገድ ሁኔታዎች ስለሚለዋወጡ ከመጓዝዎ በፊት በአካባቢው ያረጋግጡ።",
+    "jumpTips": "የጉዞ ምክሮች",
+    "jumpItineraries": "የናሙና የጉዞ ዕቅዶች",
+    "jumpPlanner": "የጉዞ እቅድ አውጪ",
+    "jumpGuide": "የአካባቢ አስጎብኚ ይጠይቁ",
+    "itinerariesHeading": "የናሙና የጉዞ ዕቅዶች",
+    "itinerariesSub": "እያንዳንዱ መነሻ ሐሳብ ነው። ቦታዎቹንና ቀናቱን በጉዞ እቅድ አውጪው ይቀይሩ።",
+    "daysUnit": "ቀናት",
+    "viewItinerary": "የጉዞ ዕቅዱን ይመልከቱ",
+    "openPlanner": "የጉዞ እቅድ አውጪውን ይክፈቱ",
+    "plannerHeading": "የራስዎን ጉዞ ያዘጋጁ",
+    "plannerBody": "ቦታዎችንና እንቅስቃሴዎችን ይምረጡ፣ ቀናትንና የቡድኑን መጠን ያስገቡ፣ በብርና በዶላር ግምታዊ በጀት ያግኙ።",
+    "tipsHeading": "የጉዞ ምክሮች",
+    "tipsSub": "መጓጓዣ፣ ከፍታ፣ ገንዘብ፣ የዕቃ ዝግጅትና የአካባቢ ልማዶች።"
+  },
+  "ThingsToDo": {
+    "heading": "በጎፋ የሚደረጉ ነገሮች",
+    "intro": "ከፍላጎትዎ ጋር የሚስማሙ ቦታዎችን ለማየት አንድ ዘርፍ ይምረጡ። እያንዳንዱ መመሪያ ምንጮቹንና በአካባቢው ማረጋገጥ ያለብዎትን ይዘረዝራል።",
+    "filterLabel": "ዘርፎች",
+    "all": "ሁሉም",
+    "routesHeading": "የእግር ጉዞዎችና መስመሮች",
+    "routesSub": "እነዚህ በከተሞች መካከል ያሉ ግምታዊ መስመሮች እንጂ የተረጋገጡ መንገዶች አይደሉም። ከአካባቢው አስጎብኚ ጋር ይሂዱ።",
+    "eventsHeading": "በዓላትና ገበያዎች",
+    "eventsBody": "የሚመጡትን በዓላትና የገበያ ቀናት ይመልከቱ።",
+    "eventsCta": "ዝግጅቶችን ይመልከቱ",
+    "mapCta": "በካርታ ይመልከቱ",
+    "noResults": "ከዚህ ዘርፍ ጋር የሚስማማ ቦታ ገና የለም።"
   }
 }

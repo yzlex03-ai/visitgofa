@@ -58,7 +58,7 @@ export function tripPath(locale: AppLocale, plan: TripPlan) {
     stops: plan.stops.join(','),
     activities: plan.activities.join(','),
   })
-  return `/${locale}/plan?${query}#planner`
+  return `/${locale}/plan/builder?${query}#planner`
 }
 
 export type PlanQuery = Record<string, string | string[] | undefined>

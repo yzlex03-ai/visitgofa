@@ -412,7 +412,7 @@ export function PracticalLogisticsExplorer({
 
                 <div className="mt-5 border-t border-gofa-hair/60 pt-3 text-right text-xs">
                   <Link
-                    href={`/${locale}/assistant?q=${encodeURIComponent(qText)}`}
+                    href={`/${locale}/search?q=${encodeURIComponent(qText)}`}
                     className="font-semibold text-gofa-forest hover:underline"
                   >
                     {labels.askAssistantAboutFaq} →

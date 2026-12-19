@@ -7,7 +7,7 @@ module.exports = async function checkCulturalNotes(context, origin, locale) {
   const headers = { 'x-forwarded-for': am ? '192.0.2.42' : '192.0.2.41' }
   await page.setExtraHTTPHeaders(headers)
   await page.setViewportSize({ width: 390, height: 844 })
-  const route = origin + '/' + locale + '/assistant'
+  const route = origin + '/' + locale + '/search'
   const api = origin + '/api/chat'
   const cases = [
     ['melo-koza-forest-coffee-and-honey-harvest-week',

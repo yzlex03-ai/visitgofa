@@ -16,7 +16,16 @@
     "assistant": "Search",
     "practical": "Travel tips",
     "stories": "Stories",
-    "events": "Festivals & markets"
+    "events": "Festivals & markets",
+    "about": "About Gofa",
+    "news": "News",
+    "contact": "Contact",
+    "utility": "Tools",
+    "menu": "Menu",
+    "thingsToDo": "Things to do",
+    "places": "Places",
+    "search": "Search",
+    "planner": "Trip planner"
   },
   "Home": {
     "kicker": "Gofa Zone, southern Ethiopia",
@@ -82,7 +91,15 @@
     "directoryLink": "Local services",
     "assistantLink": "Search",
     "practicalLink": "Travel tips",
-    "copyright": "© 2026 VisitGofa · An open-source project built with Next.js and Payload CMS."
+    "copyright": "© 2026 VisitGofa · An open-source project built with Next.js and Payload CMS.",
+    "exploreTitle": "Explore",
+    "planTitle": "Plan",
+    "aboutTitle": "About",
+    "newsLink": "News",
+    "contactLink": "Contact",
+    "sourcesLink": "How we check information",
+    "photoCredits": "Photos are credited where they appear.",
+    "stripeLabel": "Colours from the Gofa cultural cloth"
   },
   "Stories": {
     "kicker": "Editorial Chronicles · Gofa Zone",
@@ -310,12 +327,12 @@
     "badgeSample": "Sample / Test Record"
   },
   "Practical": {
-    "kicker": "Visitor Logistics, Cultural Etiquette & Safety · Gofa Zone",
-    "heading": "Practical Gofa Travel Guide, Cultural Etiquette & Dual-Zone Packing Hub",
-    "subheading": "Everything you need before traveling to Sawla, Bulki (Gezei Gofa), Oyda, Maze National Park, and Melo Koza: airport and 4x4 road corridors, altitude preparation, respectful photography consent, ETB banking & Telebirr, and interactive packing checklists.",
-    "etiquetteBannerTitle": "Community Respect & Data Transparency Commitment",
-    "etiquetteBannerBody": "Always request explicit verbal permission before photographing individuals, elders, or Dunguze weavers.",
-    "filterTopicLabel": "Filter Practical Guidance by Topic",
+    "kicker": "Travel tips",
+    "heading": "Travel tips for Gofa Zone",
+    "subheading": "Getting there by road, altitude, cash and Telebirr, packing for highlands and lowlands, and asking before you take photos.",
+    "etiquetteBannerTitle": "Ask first",
+    "etiquetteBannerBody": "Ask people before you photograph them, including elders and weavers.",
+    "filterTopicLabel": "Show tips about",
     "topicAll": "All Practical Guides (6)",
     "topicTransport": "Transport & 4x4 Roads",
     "topicAltitude": "Altitude & Health",
@@ -324,9 +341,9 @@
     "topicPacking": "Packing & Gear",
     "topicBureau": "Guides and safety",
     "readTimeUnit": "min read",
-    "keyTakeawaysHeading": "Essential Visitor Takeaways",
-    "safetyEtiquetteCalloutLabel": "Mandatory Safety & Cultural Protocol",
-    "relatedDestinationsLabel": "Relevant Gofa Landmarks",
+    "keyTakeawaysHeading": "In short",
+    "safetyEtiquetteCalloutLabel": "Safety and local customs",
+    "relatedDestinationsLabel": "Related places",
     "packingSectionHeading": "Packing checklist for different climates",
     "packingSectionSub": "Check off items as you pack. Your progress is saved locally in your browser for offline reference.",
     "zoneAll": "All Climate Zones",
@@ -361,5 +378,36 @@
     "guideReferenceCodeLabel": "Reference Code",
     "guideErrorGeneric": "Unable to submit your guide request right now. Please check your inputs and try again.",
     "fieldErrorCheck": "Please check this field."
+  },
+  "PlanHub": {
+    "kicker": "Plan your trip",
+    "heading": "Plan a trip to Gofa Zone",
+    "intro": "Start here for sample itineraries, travel tips and a local guide. Prices and road conditions change, so check them locally before you travel.",
+    "jumpTips": "Travel tips",
+    "jumpItineraries": "Sample itineraries",
+    "jumpPlanner": "Trip planner",
+    "jumpGuide": "Request a local guide",
+    "itinerariesHeading": "Sample itineraries",
+    "itinerariesSub": "Each one is a starting point. Change the stops and days in the trip planner.",
+    "daysUnit": "days",
+    "viewItinerary": "See the itinerary",
+    "openPlanner": "Open the trip planner",
+    "plannerHeading": "Build your own trip",
+    "plannerBody": "Pick places and activities, set your days and group size, and get a rough budget in birr and dollars.",
+    "tipsHeading": "Travel tips",
+    "tipsSub": "Transport, altitude, money, packing and local customs."
+  },
+  "ThingsToDo": {
+    "heading": "Things to do in Gofa",
+    "intro": "Pick an interest to see the places that match it. Each guide lists its sources and what to check locally.",
+    "filterLabel": "Interests",
+    "all": "Everything",
+    "routesHeading": "Walks and routes",
+    "routesSub": "These are rough routes between towns, not checked trails. Go with a local guide.",
+    "eventsHeading": "Festivals and markets",
+    "eventsBody": "See which festivals and market days are coming up.",
+    "eventsCta": "See events",
+    "mapCta": "See on the map",
+    "noResults": "No places match this interest yet."
   }
 }

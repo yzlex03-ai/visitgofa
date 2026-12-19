@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const checkAssistantTabs = require('./assistant-tabs.cjs')
+const checkAssistantTabs = require('./search-tabs.cjs')
 const checkCulturalNotes = require('./cultural-notes.cjs')
 const checkPracticalLinks = require('./practical-links.cjs')
 const checkLinkedLanguage = require('./linked-language.cjs')
@@ -21,7 +21,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
 
   await checkDirectoryChat(origin, locale)
   const page = await context.newPage()
-  const route = origin + '/' + locale + '/assistant'
+  const route = origin + '/' + locale + '/search'
   const opened = await page.goto(route, { waitUntil: 'networkidle' })
   assert.equal(opened.status(), 200)
   const input = page.locator('#gofa-assistant-question')
@@ -97,7 +97,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
     '/directory/sample-sawla-', am ? /የሙከራ/ : /sample listings/, true)
   assert.ok(directory.disclosures.sampleRecordsReferenced && directory.disclosures.sampleRecordsNotice)
   await ask(am ? 'የአስጎብኚ ቦታ ተረጋግጧል?' : 'Is my guide booking confirmed?',
-    '/practical', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
+    '/plan', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
   await ask(am ? 'ከሳውላ ወደ ቡልቂ ስንት ሰዓት ይፈጃል? GPX?' : 'Sawla to Bulki distance, travel time and GPX?',
     '/map#sawla-to-bulki-cloud-ridge-corridor', am ? /GPX ፋይል የለም/ : /No verified GPX download/)
   await ask(am ? 'የጨረቃ ክብደት ስንት ነው?' : 'What is the mass of the moon?',
@@ -105,7 +105,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await ask(am ? 'ማዜ ብሔራዊ ፓርክ ዛሬ ክፍት ነው?' : 'Is Maze National Park open today?',
     '/destinations/maze-', am ? /ማረጋገጥ አልችልም/ : /cannot verify current/)
   await links.first().tap()
-  await page.waitForURL(route.replace('/assistant', '/destinations/maze-*'))
+  await page.waitForURL(route.replace('/search', '/destinations/maze-*'))
   await page.locator('main h1').waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
 
