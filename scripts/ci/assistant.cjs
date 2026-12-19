@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const checkAssistantTabs = require('./search-tabs.cjs')
+const checkAssistantTabs = require('./assistant-tabs.cjs')
 const checkCulturalNotes = require('./cultural-notes.cjs')
 const checkPracticalLinks = require('./practical-links.cjs')
 const checkLinkedLanguage = require('./linked-language.cjs')
