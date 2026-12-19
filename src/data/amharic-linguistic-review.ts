@@ -190,7 +190,7 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የከፍታ ልዩነት ልምምድ · የታጠቀ የፓርክ ስካውት ምዝገባ እና የመረጃ ትክክለኛነት መርህ',
     sourceFiles: [
       'src/data/gofa-practical.ts',
-      'src/app/[locale]/practical/page.tsx',
+      'src/app/[locale]/plan/page.tsx',
       'messages/am.json',
     ],
     reviewPriority: 'high',

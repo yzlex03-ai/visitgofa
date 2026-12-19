@@ -6,6 +6,7 @@ import {
   type GofaDestination,
 } from '@/data/gofa-destinations'
 import type { AppLocale } from '@/i18n/routing'
+import { ClothStripe } from './ClothStripe'
 
 export async function DestinationCard({
   destination,
@@ -20,10 +21,7 @@ export async function DestinationCard({
   return (
     <article className="group flex flex-col justify-between border border-gofa-hair bg-gofa-paper transition-colors hover:border-gofa-emerald">
       <div>
-        <div
-          className="relative flex h-52 flex-col justify-between p-6 text-white"
-          style={{ background: destination.heroGradient }}
-        >
+        <div className="relative flex h-44 flex-col justify-between bg-gofa-forest p-6 text-white">
           <div className="flex items-center justify-between text-xs font-medium">
             <span className="bg-black/45 px-2.5 py-1 backdrop-blur-sm">
               {category ? tField(category.title, locale) : destination.category}
@@ -38,6 +36,7 @@ export async function DestinationCard({
             </h3>
           </div>
         </div>
+        <ClothStripe />
 
         <div className="p-6">
           <p className="text-xs font-semibold text-gofa-terracotta">

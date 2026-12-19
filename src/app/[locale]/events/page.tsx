@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import Link from 'next/link'
 import { GOFA_EVENTS } from '@/data/gofa-stories-events'
+import { formatDualDate } from '@/lib/dates'
 import { tField } from '@/data/gofa-destinations'
 import {
   buildBreadcrumbJsonLd,
@@ -58,7 +60,7 @@ export default async function EventsPage({
         }}
       />
       <div className="border-b border-gofa-hair pb-10">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gofa-terracotta">
+        <p className="text-sm font-semibold text-gofa-terracotta">
           {tEvents('kicker')}
         </p>
         <h1 className="mt-2 font-display text-4xl font-normal text-gofa-ink sm:text-5xl">
@@ -81,7 +83,13 @@ export default async function EventsPage({
               <p className="text-sm font-semibold text-gofa-terracotta">
                 {schedule ? (
                   <>
-                    {ev.startDate} {ev.endDate !== ev.startDate ? `→ ${ev.endDate}` : ''}
+                    <time dateTime={ev.startDate}>{formatDualDate(ev.startDate, typedLocale)}</time>
+                    {ev.endDate !== ev.startDate && (
+                      <>
+                        {' – '}
+                        <time dateTime={ev.endDate}>{formatDualDate(ev.endDate, typedLocale)}</time>
+                      </>
+                    )}
                   </>
                 ) : tEvents('unconfirmed')}
               </p>
@@ -104,6 +112,14 @@ export default async function EventsPage({
                 <strong>{tEvents('visitorTip')}:</strong>{' '}
                 {schedule ? tField(ev.visitorGuidance, typedLocale) : tEvents('checkLocally')}
               </p>
+              {ev.storySlug && (
+                <Link
+                  href={`/${typedLocale}/stories/${ev.storySlug}`}
+                  className="mt-4 inline-flex min-h-11 items-center font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+                >
+                  {tEvents('readStory')}
+                </Link>
+              )}
             </div>
           </article>
         ))}

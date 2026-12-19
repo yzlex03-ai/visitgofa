@@ -18,6 +18,18 @@ const nextConfig = {
   experimental: {
     reactCompiler: false,
   },
+  // Old addresses from before the redesign keep working (decisions D3, D4 and D6).
+  async redirects() {
+    return [
+      { source: '/:locale(en|am)/assistant', destination: '/:locale/search', permanent: true },
+      { source: '/:locale(en|am)/practical', destination: '/:locale/plan', permanent: true },
+      {
+        source: '/:locale(en|am)/categories/:interest',
+        destination: '/:locale/things-to-do?interest=:interest',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

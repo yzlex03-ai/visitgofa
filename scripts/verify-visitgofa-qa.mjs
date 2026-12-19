@@ -250,8 +250,8 @@ for (const requiredRagExport of [
 }
 assert(ragSrc.includes('GOFA_PRACTICAL_GUIDES'), 'RAG corpus must index GOFA_PRACTICAL_GUIDES')
 assert(
-  ragSrc.includes('canonicalPath: `/${locale}/practical#${guide.slug}`'),
-  'RAG practical_guide chunks must link to the matching guide on /${locale}/practical',
+  ragSrc.includes('canonicalPath: `/${locale}/plan#${guide.slug}`'),
+  'RAG practical_guide chunks must link to the matching guide on /${locale}/plan',
 )
 const practicalExplorer = fs.readFileSync(path.join(ROOT, 'src/components/PracticalLogisticsExplorer.tsx'), 'utf8')
 assert(
@@ -293,8 +293,8 @@ const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/layout.tsx')
 assert(layoutSrc.includes('UmamiAnalytics'), 'LocaleLayout must render UmamiAnalytics')
 
 assert(
-  fs.existsSync(path.join(ROOT, 'src/app/[locale]/practical/page.tsx')),
-  'Missing src/app/[locale]/practical/page.tsx',
+  fs.existsSync(path.join(ROOT, 'src/app/[locale]/plan/page.tsx')),
+  'Missing src/app/[locale]/plan/page.tsx (Plan your trip hub with travel tips)',
 )
 
 const destSrc = fs.readFileSync(path.join(ROOT, 'src/data/gofa-destinations.ts'), 'utf8')
@@ -380,7 +380,7 @@ assert(!schemaSrc.includes('aggregateRating'), 'Schema.org helpers must never fa
 assert(!schemaSrc.includes('openingHours'), 'Schema.org helpers must never fabricate openingHours')
 
 const practicalPageSrc = fs.readFileSync(
-  path.join(ROOT, 'src/app/[locale]/practical/page.tsx'),
+  path.join(ROOT, 'src/app/[locale]/plan/page.tsx'),
   'utf8',
 )
 assert(
@@ -397,14 +397,14 @@ assert(fs.existsSync(path.join(ROOT, 'src/app/robots.ts')), 'Missing src/app/rob
 const sitemapSrc = fs.readFileSync(path.join(ROOT, 'src/app/sitemap.ts'), 'utf8')
 for (const requiredSitemapSegment of [
   '/destinations',
+  '/things-to-do',
   '/plan',
-  '/practical',
-  '/assistant',
-  '/directory',
+  '/news',
+  '/about',
+  '/search',
   '/map',
   '/events',
   '/stories',
-  '/categories/',
 ]) {
   assert(sitemapSrc.includes(requiredSitemapSegment), `Sitemap missing route segment ${requiredSitemapSegment}`)
 }
@@ -420,7 +420,7 @@ for (const pg of publicPages) {
   assert(src.includes('buildCanonicalAlternates'), `Missing buildCanonicalAlternates in ${rel}`)
   assert(src.includes('application/ld+json'), `Missing Schema.org application/ld+json script in ${rel}`)
 }
-console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /practical); sitemap route definitions and robots.ts present.`)
+console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /plan); sitemap route definitions and robots.ts present.`)
 
 // 5. Gate G: Security, RBAC, Immutable AuditLogs, GuideBookingRequests Non-Confirmation & PII Privacy, Production Headers, Prompt-Injection Guardrails & Zero Secrets
 const secretPatterns = [/sk_live_[0-9a-zA-Z]+/, /ghp_[0-9a-zA-Z]+/, /AIza[0-9A-Za-z\-_]{35}/]

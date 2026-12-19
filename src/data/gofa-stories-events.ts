@@ -1,4 +1,4 @@
-import type { BilingualText } from './gofa-destinations'
+import type { BilingualText, GofaVideo } from './gofa-destinations'
 
 export interface GofaEditorialStory {
   slug: string
@@ -13,6 +13,12 @@ export interface GofaEditorialStory {
   bodyParagraphs: BilingualText[]
   relatedDestinationSlugs: string[]
   heroGradient: string
+  // Videos play through YouTube's own player, credited to their channel.
+  videos?: GofaVideo[]
+  sources?: Array<{ label: string; url: string }>
+  // Kept in the code but not shown anywhere until the zone office confirms
+  // the details. Set to false once a source is added.
+  hiddenUntilConfirmed?: boolean
 }
 
 export interface GofaCulturalEvent {
@@ -24,10 +30,16 @@ export interface GofaCulturalEvent {
   endDate: string
   seasonWindow: BilingualText
   venueName: BilingualText
-  coordinates: { lat: number; lng: number }
+  // Left out when the place has not been checked.
+  coordinates?: { lat: number; lng: number }
   title: BilingualText
+  // A story that explains the event.
+  storySlug?: string
   summary: BilingualText
   visitorGuidance: BilingualText
+  // Kept in the code but not shown anywhere until the zone office confirms
+  // the details. Set to false once a source is added.
+  hiddenUntilConfirmed?: boolean
 }
 
 function validDate(value: string) {
@@ -42,9 +54,111 @@ export function isScheduledEvent(event: GofaCulturalEvent, now = new Date()) {
   return event.startDate <= event.endDate && event.endDate >= today
 }
 
-export const GOFA_STORIES: GofaEditorialStory[] = [
+// Every story, shown or not. Public pages use GOFA_STORIES.
+export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
+  // Written 19 Dec 2026 in VisitGofa's words from Gofa TV, EBC, Travel Ethiopia
+  // and the Gofa Zone Communication Affairs office, which allowed their use.
+  {
+    slug: 'gaze-masqala-and-yoo-masqala',
+    theme: 'cultural_heritage',
+    readingTimeMinutes: 3,
+    publishedAt: '2026-12-19',
+    title: {
+      en: 'How Gofa celebrates the new year: Gaze Masqala and Yo’o Masqala',
+      am: 'ጎፋ አዲሱን ዓመት እንዴት ያከብራል፦ ጋዜ ማስቃላና ዮኦ ማስቃላ',
+    },
+    authorName: { en: 'VisitGofa editors', am: 'የVisitGofa አዘጋጆች' },
+    authorRole: {
+      en: 'From Gofa TV, EBC and the zone’s communication office',
+      am: 'ከጎፋ ቴሌቪዥን፣ ከኢቢሲና ከዞኑ ኮሙኒኬሽን ጉዳዮች መምሪያ',
+    },
+    excerpt: {
+      en: 'Every year the Gofa people celebrate Gaze Masqala and their Oyda neighbours celebrate Yo’o Masqala. It is the biggest public celebration in the zone.',
+      am: 'በየዓመቱ የጎፋ ሕዝብ ጋዜ ማስቃላን፣ ጎረቤቶቻቸው የኦይዳ ሕዝብ ደግሞ ዮኦ ማስቃላን ያከብራሉ። ይህ በዞኑ ትልቁ ሕዝባዊ በዓል ነው።',
+    },
+    pullQuote: {
+      en: 'The zone’s communication office describes the festival as a new year celebration for the Gofa and Oyda peoples.',
+      am: 'የዞኑ ኮሙኒኬሽን ጉዳዮች መምሪያ በዓሉን የጎፋና የኦይዳ ሕዝቦች የዘመን መለወጫ በዓል አድርጎ ይገልጸዋል።',
+    },
+    bodyParagraphs: [
+      {
+        en: 'Masqala is the biggest public celebration in Gofa Zone. The Gofa call theirs Gaze Masqala and the Oyda call theirs Yo’o Masqala, and the zone marks both together.',
+        am: 'ማስቃላ በጎፋ ዞን ትልቁ ሕዝባዊ በዓል ነው። ጎፋዎች የራሳቸውን ጋዜ ማስቃላ፣ ኦይዳዎች ደግሞ ዮኦ ማስቃላ ብለው ይጠሩታል፤ ዞኑም ሁለቱን በአንድነት ያከብራል።',
+      },
+      {
+        en: 'The videos show people in the white Gofa cloth with green and red stripes, elders in traditional dress, and singing and dancing in groups. The same cloth gives VisitGofa its colours.',
+        am: 'ቪዲዮዎቹ አረንጓዴና ቀይ መስመር ያለው ነጭ የጎፋ ባህላዊ ልብስ የለበሱ ሰዎችን፣ ባህላዊ አልባሳት የለበሱ አዛውንቶችንና በቡድን የሚደረግ ዘፈንና ጭፈራን ያሳያሉ። የVisitGofa ቀለሞችም ከዚሁ ልብስ የተወሰዱ ናቸው።',
+      },
+      {
+        en: 'The celebration ends with Giya Kantho, which the zone’s Tourism Department describes as a “market crossing” day. In 2026 it was held in Galma town in Zala woreda.',
+        am: 'በዓሉ በጊያ ካንቶ ይጠናቀቃል፤ የዞኑ ቱሪዝም መምሪያ ይህን “የገበያ መሻገሪያ” ቀን ብሎ ይገልጸዋል። በ2026 (እ.ኤ.አ.) በዛላ ወረዳ በገልማ ከተማ ተካሂዷል።',
+      },
+      {
+        en: 'We are still confirming the dates each year, where the main public gathering takes place, and which parts visitors are welcome to join. Ask the zone’s Tourism Department before you plan a trip around it.',
+        am: 'በየዓመቱ የሚከበርበትን ቀን፣ ዋናው ሕዝባዊ ስብሰባ የሚካሄድበትን ቦታና ጎብኚዎች የሚሳተፉባቸውን ክፍሎች ገና እያረጋገጥን ነው። ጉዞዎን ከማቀድዎ በፊት የዞኑን ቱሪዝም መምሪያ ይጠይቁ።',
+      },
+    ],
+    relatedDestinationSlugs: ['sawla-highland-skyline-and-market', 'oyda-cultural-villages-and-terraces'],
+    heroGradient: '',
+    videos: [
+      { youtubeId: 'HaH0sDWqUo8', title: { en: 'Gofa Gaze and Oyda Yo’o Masqala (2026)', am: 'የጎፋ ጋዜና የኦይዳ ዮኦ ማስቃላ (2026)' }, channel: 'Gofa TV' },
+      { youtubeId: 'WBLg7jI3A7M', title: { en: 'Gofa Gaze Masqala and Oyda Yo’o Masqala, a documentary', am: 'የጎፋ ጋዜ ማስቃላና የኦይዳ ዮኦ ማስቃላ ዘጋቢ ፊልም' }, channel: 'EBC' },
+      { youtubeId: 'U-I9b0JtTuk', title: { en: 'Gofa Gaze Masqala', am: 'የጎፋ ጋዜ ማስቃላ' }, channel: 'Travel Ethiopia (Guzo Ethiopia)' },
+    ],
+    sources: [
+      { label: 'Gofa TV (YouTube)', url: 'https://www.youtube.com/watch?v=HaH0sDWqUo8' },
+      { label: 'EBC documentary (YouTube)', url: 'https://www.youtube.com/watch?v=WBLg7jI3A7M' },
+      { label: 'Travel Ethiopia (YouTube)', url: 'https://www.youtube.com/watch?v=U-I9b0JtTuk' },
+      { label: 'Gofa Zone Communication Affairs (Facebook)', url: 'https://www.facebook.com/gofazonecommunicationaffairs' },
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+  },
+  {
+    slug: 'sawla-the-zone-capital',
+    theme: 'history',
+    readingTimeMinutes: 2,
+    publishedAt: '2026-12-19',
+    title: { en: 'Sawla, the zone’s capital', am: 'ሳውላ፣ የዞኑ ዋና ከተማ' },
+    authorName: { en: 'VisitGofa editors', am: 'የVisitGofa አዘጋጆች' },
+    authorRole: {
+      en: 'From the Gofa Zone Administration and Tourism Department',
+      am: 'ከጎፋ ዞን አስተዳደርና ከቱሪዝም መምሪያ',
+    },
+    excerpt: {
+      en: 'Sawla is Gofa Zone’s administrative centre and the place most visitors reach first.',
+      am: 'ሳውላ የጎፋ ዞን የአስተዳደር ማዕከልና አብዛኞቹ ጎብኚዎች መጀመሪያ የሚደርሱባት ከተማ ናት።',
+    },
+    pullQuote: {
+      en: 'Because the zone administration sits in Sawla, it is the natural base for trips out to the woredas.',
+      am: 'የዞኑ አስተዳደር በሳውላ ስለሚገኝ ከተማዋ ወደ ወረዳዎች ለሚደረጉ ጉዞዎች ተስማሚ መነሻ ናት።',
+    },
+    bodyParagraphs: [
+      {
+        en: 'Sawla is where the zone administration sits, so it is the natural base for trips out to the woredas. Bulki, the centre of Geze Gofa, is the zone’s other main town.',
+        am: 'የዞኑ አስተዳደር በሳውላ ስለሚገኝ ከተማዋ ወደ ወረዳዎች ለሚደረጉ ጉዞዎች ተስማሚ መነሻ ናት። የገዜ ጎፋ ማዕከል የሆነችው ቡልቂ የዞኑ ሌላዋ ዋና ከተማ ናት።',
+      },
+      {
+        en: 'In December 2026 the Tourism Department reported that corridor works are under way to make the town better for leisure, tourism, trade and investment. The same month Sawla co-hosted the fourth South Ethiopia Region culture and sports festival.',
+        am: 'በታኅሣሥ 2019 ዓ.ም. የቱሪዝም መምሪያው ከተማዋን ለመዝናኛ፣ ለቱሪዝም፣ ለንግድና ለኢንቨስትመንት የተሻለ ለማድረግ የኮሪደር ልማት ሥራ እየተከናወነ መሆኑን ዘግቧል። በዚሁ ወር ሳውላ አራተኛውን የደቡብ ኢትዮጵያ ክልል የባህልና ስፖርት ፌስቲቫል በጋራ አስተናግዳለች።',
+      },
+      {
+        en: 'Start here by asking about local transport and market days before you head out of town.',
+        am: 'ከከተማ ከመውጣትዎ በፊት ስለ አካባቢው መጓጓዣና የገበያ ቀናት እዚሁ ይጠይቁ።',
+      },
+    ],
+    relatedDestinationSlugs: ['sawla-highland-skyline-and-market', 'bulki-and-gezei-gofa-cloud-ridges'],
+    heroGradient: '',
+    videos: [
+      { youtubeId: 'PLez8lXLZlc', title: { en: 'Sawla city', am: 'ሳውላ ከተማ' }, channel: 'Gofa Zone Communication Affairs' },
+    ],
+    sources: [
+      { label: 'Gofa Zone Communication Affairs (YouTube)', url: 'https://www.youtube.com/watch?v=PLez8lXLZlc' },
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+  },
   {
     slug: 'dunguze-threads-of-identity-in-gofa',
+    hiddenUntilConfirmed: true,
     theme: 'cultural_heritage',
     readingTimeMinutes: 6,
     publishedAt: '2026-10-14',
@@ -86,6 +200,7 @@ export const GOFA_STORIES: GofaEditorialStory[] = [
   },
   {
     slug: 'forest-coffee-korarima-and-white-honey-of-melo-koza',
+    hiddenUntilConfirmed: true,
     theme: 'gastronomy',
     readingTimeMinutes: 5,
     publishedAt: '2026-10-28',
@@ -164,40 +279,74 @@ export const GOFA_STORIES: GofaEditorialStory[] = [
   },
 ]
 
-export const GOFA_EVENTS: GofaCulturalEvent[] = [
+// Every event, shown or not. Public pages use GOFA_EVENTS.
+export const ALL_GOFA_EVENTS: GofaCulturalEvent[] = [
   {
     slug: 'gazze-gofa-cultural-new-year-festival',
     eventType: 'cultural_festival',
     woreda: {
-      en: 'Sawla, Bulki & Across Gofa Zone',
-      am: 'በሳውላ፣ ቡልቂ እና በመላው ጎፋ ዞን',
+      en: 'Across Gofa Zone',
+      am: 'በመላው ጎፋ ዞን',
     },
     startDate: '2026-09-26',
     endDate: '2026-09-30',
     seasonWindow: {
-      en: 'Annual · Late September (Meskerem)',
-      am: 'በየዓመቱ · መስከረም ወር',
+      en: 'Every year · dates to be confirmed',
+      am: 'በየዓመቱ · ቀኑ ገና ይረጋገጣል',
     },
     venueName: {
-      en: 'Sawla Central Stadium & Historic Highland Assembly Grounds',
-      am: 'የሳውላ ማዕከላዊ ስታዲየም እና ታሪካዊ የሸንጎ አደባባዮች',
+      en: 'To be confirmed',
+      am: 'ገና ይረጋገጣል',
     },
     coordinates: { lat: 6.2994, lng: 36.8852 },
     title: {
-      en: 'Gazze Maskala — Gofa Cultural New Year & Heritage Festival',
-      am: 'የጋዜ መስቀል — የጎፋ ባህላዊ የዘመን መለወጫ እና የቅርስ በዓል',
+      en: 'Gaze Masqala and Yo’o Masqala',
+      am: 'ጋዜ ማስቃላና ዮኦ ማስቃላ',
     },
     summary: {
-      en: 'A cultural celebration in Gofa Zone featuring handwoven Dunguze attire, traditional horsemanship, bamboo-flute ensembles, blessings by community elders, and communal feasts.',
-      am: 'ተሳታፊዎች በዱንጉዜ ባህላዊ አልባሳት ደምቀው የሚገኙበት፣ ባህላዊ ጭፈራዎች፣ የፈረስ ግልቢያ፣ የአዛውንቶች ምርቃት እና ባህላዊ ምግቦች የሚቀርቡበት ባህላዊ በዓል።',
+      en: 'The new year celebration of the Gofa and Oyda peoples, and the biggest public celebration in the zone. The zone marks the two together.',
+      am: 'የጎፋና የኦይዳ ሕዝቦች የዘመን መለወጫ በዓልና በዞኑ ትልቁ ሕዝባዊ በዓል። ዞኑ ሁለቱን በአንድነት ያከብራል።',
     },
     visitorGuidance: {
-      en: 'Book Sawla guesthouses and hotels at least 3 weeks in advance for late-September festivities.',
-      am: 'በመስከረም ወር ለሚከበረው በዓል ወደ ሳውላ ሲመጡ የሆቴል ማረፊያዎን ቢያንስ ከ3 ሳምንት በፊት ያሲዙ።',
+      en: 'Ask the zone’s Tourism Department which parts visitors can join and about photo rules.',
+      am: 'ጎብኚዎች የሚሳተፉባቸውን ክፍሎችና የፎቶ ደንቦችን የዞኑን ቱሪዝም መምሪያ ይጠይቁ።',
     },
+    storySlug: 'gaze-masqala-and-yoo-masqala',
+  },
+  {
+    slug: 'giya-kantho',
+    eventType: 'cultural_festival',
+    woreda: {
+      en: 'Galma town, Zala woreda (2026)',
+      am: 'ገልማ ከተማ፣ ዛላ ወረዳ (2026)',
+    },
+    startDate: '',
+    endDate: '',
+    seasonWindow: {
+      en: 'Every year, at the end of Masqala · dates to be confirmed',
+      am: 'በየዓመቱ፣ በማስቃላ መጨረሻ · ቀኑ ገና ይረጋገጣል',
+    },
+    venueName: {
+      en: 'To be confirmed',
+      am: 'ገና ይረጋገጣል',
+    },
+    title: {
+      en: 'Giya Kantho',
+      am: 'ጊያ ካንቶ',
+    },
+    summary: {
+      en: 'The day that closes the Masqala celebration, which the zone’s Tourism Department describes as a “market crossing” day. In 2026 it was held in Galma town.',
+      am: 'የማስቃላን በዓል የሚያጠናቅቀው ቀን ሲሆን የዞኑ ቱሪዝም መምሪያ “የገበያ መሻገሪያ” ቀን ብሎ ይገልጸዋል። በ2026 (እ.ኤ.አ.) በገልማ ከተማ ተካሂዷል።',
+    },
+    visitorGuidance: {
+      en: 'Check with the Tourism Department whether Galma hosts it every year, and on which day.',
+      am: 'በየዓመቱ በገልማ ይካሄድ እንደሆነና በየትኛው ቀን እንደሆነ ከቱሪዝም መምሪያው ያረጋግጡ።',
+    },
+    storySlug: 'gaze-masqala-and-yoo-masqala',
   },
   {
     slug: 'sawla-grand-weekly-artisan-and-spice-market',
+    hiddenUntilConfirmed: true,
     eventType: 'weekly_market',
     woreda: {
       en: 'Sawla City Administration',
@@ -229,6 +378,7 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
   },
   {
     slug: 'melo-koza-forest-coffee-and-honey-harvest-week',
+    hiddenUntilConfirmed: true,
     eventType: 'harvest_event',
     woreda: {
       en: 'Melo Koza & Gezei Gofa Highlands',
@@ -259,6 +409,11 @@ export const GOFA_EVENTS: GofaCulturalEvent[] = [
     },
   },
 ]
+
+// Only what visitors may see: items waiting on the office stay out of pages,
+// search, the sitemap and the database seed.
+export const GOFA_STORIES: GofaEditorialStory[] = ALL_GOFA_STORIES.filter((s) => !s.hiddenUntilConfirmed)
+export const GOFA_EVENTS: GofaCulturalEvent[] = ALL_GOFA_EVENTS.filter((e) => !e.hiddenUntilConfirmed)
 
 export function getStoryBySlug(slug: string): GofaEditorialStory | undefined {
   return GOFA_STORIES.find((s) => s.slug === slug)

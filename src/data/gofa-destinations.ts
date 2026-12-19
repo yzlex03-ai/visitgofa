@@ -41,6 +41,31 @@ export interface GofaDestination {
   practicalTips: BilingualText[]
   heroGradient: string
   featured: boolean
+  // Optional facts. Leave a field out rather than guess; list it in toConfirm instead.
+  facts?: {
+    bestSeason?: BilingualText
+    access?: BilingualText
+    fee?: BilingualText
+    timeToAllow?: BilingualText
+  }
+  // Things nobody has checked yet, shown to visitors as a list.
+  toConfirm?: BilingualText[]
+  // Added from the zone's posts and videos, with location still being checked.
+  addedFromZoneSources?: boolean
+  // Videos play through YouTube's own player, which keeps the owner's credit.
+  videos?: GofaVideo[]
+  // A 360° photo tour, once one has been shot with permission.
+  tour360?: {
+    url: string
+    title: BilingualText
+    credit: string
+  }
+}
+
+export interface GofaVideo {
+  youtubeId: string
+  title: BilingualText
+  channel: string
 }
 
 export const GOFA_CATEGORIES: GofaCategory[] = [
@@ -500,7 +525,142 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     heroGradient: 'linear-gradient(135deg, #0F172A 0%, #7C2D12 55%, #B45309 100%)',
     featured: true,
   },
+  // Added 19 Dec 2026 from the Gofa Zone Tourism Department's Facebook page and
+  // Gofa TV, with the Communication Office's permission. Locations not yet checked.
+  {
+    slug: 'kawucha-protected-forest',
+    category: 'nature',
+    woreda: { en: 'Galma town administration', am: 'የገልማ ከተማ አስተዳደር' },
+    title: { en: 'Kawucha protected forest', am: 'የካውቻ ጥብቅ ደን' },
+    tagline: { en: 'A protected forest near Galma', am: 'በገልማ አቅራቢያ የሚገኝ ጥብቅ ደን' },
+    summary: {
+      en: 'Kawucha is one of Gofa Zone’s protected forests. Gofa TV and the zone’s Tourism Department place it in the Galma town administration and describe it as a natural tourism site.',
+      am: 'ካውቻ ከጎፋ ዞን ጥብቅ ደኖች አንዱ ነው። ጎፋ ቴሌቪዥንና የዞኑ ቱሪዝም መምሪያ በገልማ ከተማ አስተዳደር ውስጥ እንደሚገኝና የተፈጥሮ የቱሪዝም መዳረሻ እንደሆነ ይገልጻሉ።',
+    },
+    story: [
+      {
+        en: 'Gofa TV’s 10-minute film follows a small group along a stone path through thick forest.',
+        am: 'የጎፋ ቴሌቪዥን የ10 ደቂቃ ፊልም ጥቂት ሰዎች ጥቅጥቅ ባለ ደን ውስጥ በድንጋይ መንገድ ሲጓዙ ያሳያል።',
+      },
+    ],
+    highlights: [
+      { en: 'Thick natural forest', am: 'ጥቅጥቅ ያለ የተፈጥሮ ደን' },
+      { en: 'A stone footpath through the trees', am: 'በዛፎቹ መካከል የሚያልፍ የድንጋይ የእግር መንገድ' },
+    ],
+    activities: [{ en: 'Walk the forest path with a local guide.', am: 'ከአካባቢው አስጎብኚ ጋር በደኑ መንገድ ይጓዙ።' }],
+    practicalTips: [
+      {
+        en: 'Ask the zone tourism office about access before you go.',
+        am: 'ከመሄድዎ በፊት ስለ መዳረሻው የዞኑን ቱሪዝም መምሪያ ይጠይቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Distance from Sawla and the road in', am: 'ከሳውላ ያለው ርቀትና የሚያደርሰው መንገድ' },
+      { en: 'Whether you need a guide or a permit', am: 'አስጎብኚ ወይም ፈቃድ ያስፈልግ እንደሆነ' },
+      { en: 'The best months to visit', am: 'ለጉብኝት ተስማሚ ወራት' },
+    ],
+    addedFromZoneSources: true,
+    videos: [
+      {
+        youtubeId: 'fE3uWOwON10',
+        title: { en: 'Kawucha protected forest', am: 'የካውቻ ጥብቅ ደን' },
+        channel: 'Gofa TV',
+      },
+    ],
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa TV · Kawucha protected forest (YouTube)', url: 'https://www.youtube.com/watch?v=fE3uWOwON10' },
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    heroGradient: '',
+    featured: false,
+  },
+  {
+    slug: 'womba-waterfall',
+    category: 'nature',
+    woreda: { en: 'Gofa Zone', am: 'ጎፋ ዞን' },
+    title: { en: 'Womba waterfall', am: 'የዎምባ ፏፏቴ' },
+    tagline: { en: 'A waterfall listed by the zone’s Tourism Department', am: 'የዞኑ ቱሪዝም መምሪያ የመዘገበው ፏፏቴ' },
+    summary: {
+      en: 'The Gofa Zone Tourism Department lists Womba waterfall among the zone’s natural attractions.',
+      am: 'የጎፋ ዞን ቱሪዝም መምሪያ የዎምባን ፏፏቴ ከዞኑ የተፈጥሮ መስህቦች አንዱ አድርጎ ይጠቅሳል።',
+    },
+    story: [
+      {
+        en: 'In November 2026 the department shared a short video of the falls from the South Ethiopia Region Tourism Bureau.',
+        am: 'መምሪያው በኅዳር 2019 ዓ.ም. ከደቡብ ኢትዮጵያ ክልል ቱሪዝም ቢሮ የተገኘ የፏፏቴውን አጭር ቪዲዮ አጋርቷል።',
+      },
+    ],
+    highlights: [{ en: 'A natural waterfall', am: 'የተፈጥሮ ፏፏቴ' }],
+    activities: [{ en: 'Ask a local guide about walking to the falls.', am: 'ወደ ፏፏቴው በእግር ስለመሄድ የአካባቢውን አስጎብኚ ይጠይቁ።' }],
+    practicalTips: [
+      {
+        en: 'Ask locally about the path and the safest months to visit.',
+        am: 'ስለ መንገዱና ለጉብኝት አስተማማኝ ስለሆኑት ወራት በአካባቢው ይጠይቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Which woreda it is in', am: 'የሚገኝበት ወረዳ' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'Whether there is a path or a guide', am: 'መንገድ ወይም አስጎብኚ መኖሩን' },
+      { en: 'The best months to visit', am: 'ለጉብኝት ተስማሚ ወራት' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    heroGradient: '',
+    featured: false,
+  },
+  {
+    slug: 'sirso-protected-forest',
+    category: 'nature',
+    woreda: { en: 'Gofa Zone', am: 'ጎፋ ዞን' },
+    title: { en: 'Sirso protected forest', am: 'የሲርሶ ጥብቅ ደን' },
+    tagline: { en: 'Forest and mountain views', am: 'ደንና የተራራ ዕይታዎች' },
+    summary: {
+      en: 'Sirso is a protected forest with mountain views, featured by the Gofa Zone Tourism Department in December 2026.',
+      am: 'ሲርሶ የተራራ ዕይታዎች ያሉት ጥብቅ ደን ሲሆን የጎፋ ዞን ቱሪዝም መምሪያ በታኅሣሥ 2019 ዓ.ም. አስተዋውቆታል።',
+    },
+    story: [
+      {
+        en: 'The department’s post shows dense forest and wide views over the mountains around it.',
+        am: 'የመምሪያው ልጥፍ ጥቅጥቅ ያለ ደንና በዙሪያው ያሉትን ተራሮች የሚያሳዩ ሰፊ ዕይታዎችን ያሳያል።',
+      },
+    ],
+    highlights: [
+      { en: 'Dense protected forest', am: 'ጥቅጥቅ ያለ ጥብቅ ደን' },
+      { en: 'Mountain views', am: 'የተራራ ዕይታዎች' },
+    ],
+    activities: [{ en: 'Ask the tourism office about walks in the forest.', am: 'በደኑ ውስጥ ስለሚደረጉ የእግር ጉዞዎች የቱሪዝም መምሪያውን ይጠይቁ።' }],
+    practicalTips: [
+      {
+        en: 'Protected forests can have entry rules. Check before you go.',
+        am: 'ጥብቅ ደኖች የመግቢያ ደንቦች ሊኖራቸው ይችላል። ከመሄድዎ በፊት ያረጋግጡ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Where the forest is', am: 'ደኑ የሚገኝበት ቦታ' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'Entry rules', am: 'የመግቢያ ደንቦች' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    heroGradient: '',
+    featured: false,
+  },
 ]
+
+// The trip builder plans day by day from each place's base town and tips.
+// Places added from the zone's own posts don't have those details yet, so the
+// builder leaves them out until they do.
+export const PLANNER_DESTINATIONS: GofaDestination[] = GOFA_DESTINATIONS.filter(
+  (d) => !d.addedFromZoneSources,
+)
 
 export type MappedDestination = GofaDestination & { coordinates: { lat: number; lng: number } }
 

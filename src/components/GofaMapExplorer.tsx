@@ -585,7 +585,7 @@ export function GofaMapExplorer({
                     {labels.matchingItinerariesHeading}
                   </h3>
                   <Link
-                    href={`/${locale}/plan`}
+                    href={`/${locale}/plan/builder`}
                     className="text-xs font-semibold text-gofa-terracotta hover:underline"
                   >
                     {labels.openTripPlanner} →

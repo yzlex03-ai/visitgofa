@@ -11,7 +11,7 @@ import {
   type ItineraryTransportMode,
 } from '@/data/gofa-itineraries'
 import {
-  GOFA_DESTINATIONS,
+  PLANNER_DESTINATIONS,
   getDestinationBySlug,
   tField,
 } from '@/data/gofa-destinations'
@@ -187,7 +187,7 @@ export function GofaItineraryBuilder({
     return Array.from({ length: effectiveDays }, (_, idx) => {
       const dest =
         activeDestinations[idx % activeDestinations.length] ||
-        GOFA_DESTINATIONS[0]
+        PLANNER_DESTINATIONS[0]
       return {
         dayNumber: idx + 1,
         stageTitle: {
@@ -302,7 +302,7 @@ export function GofaItineraryBuilder({
                 {labels.selectDestinationsLabel} ({customDestSlugs.length})
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
-                {GOFA_DESTINATIONS.map((dest) => {
+                {PLANNER_DESTINATIONS.map((dest) => {
                   const selected = customDestSlugs.includes(dest.slug)
                   return (
                     <button

@@ -82,18 +82,19 @@ async function checkPage(path, sample) {
   } else {
     assert(data.length > 0, path)
   }
-  if (path.length === 3 || path.endsWith('/assistant')) {
+  if (path.length === 3 || path.endsWith('/search')) {
     assert.match(json, /"@type":"WebSite"/)
     assert.doesNotMatch(json, /"@type":"SearchAction"|search_term_string/, path)
   }
   if (path.includes('/destinations/')) assert.match(json, /TouristDestination.*subjectOf/)
   if (path.includes('/stories/')) assert.match(json, /"@type":"Article"/)
-  if (path.endsWith('/practical')) assert.match(json, /"@type":"FAQPage"/)
+  if (path.endsWith('/plan')) assert.match(json, /"@type":"FAQPage"/)
   if (path.endsWith('/events')) {
     assert(visible.includes(labels.Events.unconfirmed))
     for (const ev of GOFA_EVENTS) {
       assert(visible.includes(ev.title[locale]), ev.slug)
-      for (const field of [ev.startDate, ev.endDate, ev.seasonWindow[locale], ev.venueName[locale]]) {
+      // An event with no date yet leaves its date fields empty, and an empty string can't leak.
+      for (const field of [ev.startDate, ev.endDate, ev.seasonWindow[locale], ev.venueName[locale]].filter(Boolean)) {
         assert(!visible.includes(field), field)
       }
     }
@@ -107,7 +108,8 @@ async function run() {
   assert.match(xml, /<urlset\b/)
   assert.doesNotMatch(xml + robots, /visitgofa\.com|\/directory\/sample-/i)
   const urls = sitemap.map(entry => entry.url)
-  assert.equal(new Set(urls).size, 52)
+  // 27 pages in each language: 12 main pages, 9 places, 3 itineraries and 3 shown stories.
+  assert.equal(new Set(urls).size, 54)
   assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), release ? urls : [])
   if (release) {
     assert(robots.includes('Sitemap: ' + fixture + '/sitemap.xml'))

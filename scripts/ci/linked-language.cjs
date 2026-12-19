@@ -27,8 +27,8 @@ module.exports = async function checkLinkedLanguage(context, origin, locale) {
 
   for (const path of [
     '/map#sawla-to-bulki-cloud-ridge-corridor',
-    '/plan#jinka-to-sawla-maze',
-    '/practical#banking-telebirr-and-mobile-connectivity',
+    '/plan/builder#jinka-to-sawla-maze',
+    '/plan#banking-telebirr-and-mobile-connectivity',
   ]) {
     await page.goto(origin + '/' + locale + path)
     await check(locale, path)
