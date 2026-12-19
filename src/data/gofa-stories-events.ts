@@ -64,8 +64,8 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
     readingTimeMinutes: 3,
     publishedAt: '2026-12-19',
     title: {
-      en: 'Gaze Masqala and Yo’o Masqala',
-      am: 'ጋዜ ማስቃላና ዮኦ ማስቃላ',
+      en: 'How Gofa celebrates the new year: Gaze Masqala and Yo’o Masqala',
+      am: 'ጎፋ አዲሱን ዓመት እንዴት ያከብራል፦ ጋዜ ማስቃላና ዮኦ ማስቃላ',
     },
     authorName: { en: 'VisitGofa editors', am: 'የVisitGofa አዘጋጆች' },
     authorRole: {
