@@ -10,6 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "qa:verify": "node scripts/verify-visitgofa-qa.mjs",
+    "qa:copy": "node scripts/ci/copy-check.mjs",
     "generate:types": "payload generate:types",
     "payload": "payload",
     "db:migrate:create": "payload migrate:create",
