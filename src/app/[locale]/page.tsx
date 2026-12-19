@@ -21,7 +21,7 @@ export async function generateMetadata({
   const tBrand = await getTranslations({ locale, namespace: 'Brand' })
   const tHome = await getTranslations({ locale, namespace: 'Home' })
   return {
-    title: `${tBrand('name')} — ${tBrand('tagline')}`,
+    title: `${tBrand('tagline')} | VisitGofa`,
     description: tHome('subheadline'),
     alternates: buildCanonicalAlternates(typedLocale, ''),
   }

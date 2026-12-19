@@ -93,7 +93,8 @@ async function checkPage(path, sample) {
     assert(visible.includes(labels.Events.unconfirmed))
     for (const ev of GOFA_EVENTS) {
       assert(visible.includes(ev.title[locale]), ev.slug)
-      for (const field of [ev.startDate, ev.endDate, ev.seasonWindow[locale], ev.venueName[locale]]) {
+      // An event with no date yet leaves its date fields empty, and an empty string can't leak.
+      for (const field of [ev.startDate, ev.endDate, ev.seasonWindow[locale], ev.venueName[locale]].filter(Boolean)) {
         assert(!visible.includes(field), field)
       }
     }

@@ -93,9 +93,6 @@ export default async function EventsPage({
                   </>
                 ) : tEvents('unconfirmed')}
               </p>
-              {!schedule && (
-                <p className="mt-1 text-sm text-gofa-slate">{tField(ev.seasonWindow, typedLocale)}</p>
-              )}
               <p className="mt-3 text-sm font-medium text-gofa-forest">
                 {tField(ev.woreda, typedLocale)}
               </p>
