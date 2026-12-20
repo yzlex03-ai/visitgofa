@@ -483,6 +483,10 @@
   "Contact": {
     "heading": "Contact",
     "intro": "How to reach VisitGofa, and where to ask travel questions.",
+    "contactHeading": "Email and phone",
+    "contactBody": "Write or call with questions about VisitGofa or a visit to Gofa.",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
     "siteHeading": "Corrections and ideas for this website",
     "siteBody": "VisitGofa is open source. Report a mistake or suggest a change on GitHub.",
     "siteCta": "Open an issue on GitHub",
