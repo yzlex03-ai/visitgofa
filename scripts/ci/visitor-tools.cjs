@@ -52,12 +52,17 @@ async function checkPublicRoutes(origin) {
     for (const path of [
       '',
       '/map',
-      '/practical',
       '/plan',
+      '/plan/builder',
+      '/things-to-do',
+      '/news',
+      '/about',
+      '/contact',
+      '/search',
       '/destinations',
       ...itineraries.map((item) => '/plan/' + item.slug),
       ...['nature', 'history', 'experiences', 'adventure', 'culture'].map(
-        (c) => '/categories/' + c,
+        (c) => '/things-to-do?interest=' + c,
       ),
     ]) {
       await read(origin, '/' + locale + path)
@@ -99,13 +104,16 @@ async function snapshot(page) {
 async function checkVisitorTools(context, origin, locale, labels) {
   const page = await context.newPage()
   const root = origin + '/' + locale
-  const plan = root + '/plan'
+  const plan = root + '/plan/builder'
   const t = labels.Plan
   await open(page, root + '/destinations')
   const guides = await page
     .locator('main a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
-  assert.equal(new Set(guides).size, 6)
+  assert.equal(new Set(guides).size, 9)
+  // The royal hilltop has no clear satellite crop, and the three places added
+  // from the zone's own posts have no photo yet.
+  const withoutPhoto = ['royal-hilltop', 'kawucha-protected-forest', 'womba-waterfall', 'sirso-protected-forest']
   let photos = 0
   for (const url of new Set(guides)) {
     await open(page, url)
@@ -118,7 +126,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
       /^\d{4}-\d\d-\d\d$/,
     )
     const figure = page.locator('main figure')
-    if (url.includes('royal-hilltop')) {
+    if (withoutPhoto.some((slug) => url.includes(slug))) {
       assert.equal(await figure.count(), 0)
       continue
     }
@@ -170,7 +178,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   assert.equal(photos, 5)
   console.log(
     locale,
-    'six sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
+    'nine sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.
@@ -243,7 +251,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   await page
     .getByRole('link', { name: locale === 'en' ? 'Switch to Amharic' : 'Switch to English' })
     .tap()
-  await page.waitForURL(origin + '/' + other + '/plan' + link.search + link.hash)
+  await page.waitForURL(origin + '/' + other + '/plan/builder' + link.search + link.hash)
   assert.deepEqual((await snapshot(page)).values, [
     '5',
     '6',
@@ -349,7 +357,8 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   `)
   assert.deepEqual(counts, {
     scheduled: 0,
-    guides: 6,
+    // Nine places; the three added from the zone's posts have no map pin yet.
+    guides: 9,
     pins: 5,
     distances: 0,
     plans: 3,

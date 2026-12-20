@@ -122,7 +122,7 @@ export default async function DirectoryIndexPage({
           </div>
           <div>
             <Link
-              href={`/${typedLocale}/practical#guide-booking-request`}
+              href={`/${typedLocale}/plan#guide-booking-request`}
               className="inline-block bg-white px-5 py-3 text-xs font-semibold text-gofa-forest transition-colors hover:bg-gofa-mist"
             >
               {tDir('guideBookingBannerCta')} →

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ClothStripe } from '@/components/ClothStripe'
+import { YouTubeEmbed } from '@/components/YouTubeEmbed'
+import { formatDualDate } from '@/lib/dates'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { GOFA_STORIES, getStoryBySlug } from '@/data/gofa-stories-events'
@@ -68,10 +71,7 @@ export default async function StoryDetailPage({
           __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
         }}
       />
-      <section
-        className="border-b border-gofa-hair text-white"
-        style={{ background: story.heroGradient }}
-      >
+      <section className="bg-gofa-forest text-white">
         <div className="mx-auto max-w-4xl px-6 py-16 md:py-24">
           <Link
             href={`/${typedLocale}/stories`}
@@ -79,9 +79,10 @@ export default async function StoryDetailPage({
           >
             ← {tStories('backToStories')}
           </Link>
-          <p className="mt-6 text-xs font-medium text-amber-300">
-            {story.publishedAt} · {story.readingTimeMinutes} min ·{' '}
-            {tField(story.authorName, typedLocale)}
+          <p className="mt-6 text-sm text-white/90">
+            <time dateTime={story.publishedAt}>{formatDualDate(story.publishedAt, typedLocale)}</time> ·{' '}
+            {story.readingTimeMinutes} {tStories('minutes')} · {tField(story.authorName, typedLocale)}
+            <span className="block text-white/80">{tField(story.authorRole, typedLocale)}</span>
           </p>
           <h1 className="mt-3 font-display text-3xl font-normal leading-tight sm:text-5xl">
             {tField(story.title, typedLocale)}
@@ -90,6 +91,7 @@ export default async function StoryDetailPage({
             {tField(story.excerpt, typedLocale)}
           </p>
         </div>
+        <ClothStripe />
       </section>
 
       <article className="mx-auto max-w-3xl px-6 py-16">
@@ -102,6 +104,35 @@ export default async function StoryDetailPage({
             <p key={idx}>{tField(p, typedLocale)}</p>
           ))}
         </div>
+
+        {story.videos && story.videos.length > 0 && (
+          <section aria-labelledby="story-videos" className="mt-12">
+            <h2 id="story-videos" className="font-display text-2xl text-gofa-ink">{tStories('videosHeading')}</h2>
+            <div className="mt-4 space-y-8">
+              {story.videos.map((video) => (
+                <figure key={video.youtubeId}>
+                  <YouTubeEmbed id={video.youtubeId} title={tField(video.title, typedLocale)} playLabel={tStories('videoPlay')} />
+                  <figcaption className="mt-2 text-sm text-gofa-slate">
+                    {tField(video.title, typedLocale)} · {tStories('videoBy')} {video.channel}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {story.sources && story.sources.length > 0 && (
+          <section aria-labelledby="story-sources" className="mt-12 border-t border-gofa-hair pt-6">
+            <h2 id="story-sources" className="font-semibold text-gofa-forest">{tStories('sourcesHeading')}</h2>
+            <ul className="mt-2 space-y-1 text-sm text-gofa-slate">
+              {story.sources.map((src) => (
+                <li key={src.url}>
+                  <a href={src.url} rel="noopener" className="underline underline-offset-4">{src.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
 
       {relatedDestinations.length > 0 && (

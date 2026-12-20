@@ -10,10 +10,10 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
   await page.goto(origin + '/' + locale, { waitUntil: 'networkidle' })
 
   // Use a non-default question so ignoring the deep link cannot pass.
-  const starter = page.locator('main a[href*="/assistant?q="]').nth(1)
+  const starter = page.locator('main a[href*="/search?q="]').nth(1)
   const url = new URL(await starter.getAttribute('href'), origin)
   const question = url.searchParams.get('q')
-  assert.equal(url.pathname, '/' + locale + '/assistant')
+  assert.equal(url.pathname, '/' + locale + '/search')
   assert.ok(question && (await starter.innerText()).includes(question))
   await starter.tap()
   await page.waitForURL(url.href)
@@ -189,7 +189,7 @@ module.exports = async function checkAssistantTabs(context, origin, locale) {
   await page.waitForURL(target.href)
   await page.locator('main h1').waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
-  await page.goto(origin + '/' + locale + '/assistant', { waitUntil: 'networkidle' })
+  await page.goto(origin + '/' + locale + '/search', { waitUntil: 'networkidle' })
   await checkSearchReflow(page, labels, am)
   console.log(locale, '200% text, destination story, empty and restored filter results passed')
   await page.close()

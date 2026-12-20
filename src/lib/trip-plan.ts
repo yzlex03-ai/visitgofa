@@ -1,4 +1,4 @@
-import { GOFA_DESTINATIONS } from '@/data/gofa-destinations'
+import { PLANNER_DESTINATIONS } from '@/data/gofa-destinations'
 import {
   GOFA_CURATED_ITINERARIES,
   type GofaCuratedItinerary,
@@ -58,7 +58,7 @@ export function tripPath(locale: AppLocale, plan: TripPlan) {
     stops: plan.stops.join(','),
     activities: plan.activities.join(','),
   })
-  return `/${locale}/plan?${query}#planner`
+  return `/${locale}/plan/builder?${query}#planner`
 }
 
 export type PlanQuery = Record<string, string | string[] | undefined>
@@ -103,7 +103,7 @@ export function readPlan(query: PlanQuery): TripPlan | null {
   if (mode !== 'custom' && itinerary?.durationDays !== Number(days)) return null
   const destinations = choices(
     stops,
-    GOFA_DESTINATIONS.map((item) => item.slug),
+    PLANNER_DESTINATIONS.map((item) => item.slug),
   )
   const interests = choices(
     activities,

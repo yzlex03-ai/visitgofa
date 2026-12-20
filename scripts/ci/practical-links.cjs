@@ -6,8 +6,8 @@ module.exports = async function checkPracticalLinks(context, origin, locale) {
   const page = await context.newPage()
   await page.setExtraHTTPHeaders({ 'x-forwarded-for': am ? '192.0.2.52' : '192.0.2.51' })
   await page.setViewportSize({ width: 390, height: 844 })
-  const route = origin + '/' + locale + '/assistant'
-  const base = '/' + locale + '/practical'
+  const route = origin + '/' + locale + '/search'
+  const base = '/' + locale + '/plan'
   const money = 'banking-telebirr-and-mobile-connectivity'
   const packing = 'packing-checklist-highlands-and-savanna'
 

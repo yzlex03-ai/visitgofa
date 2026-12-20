@@ -8,7 +8,7 @@ module.exports = async function checkFormFocus(page) {
   try {
     const fields = page.locator('main form').locator('input:visible,select:visible,textarea:visible,button:visible')
     const count = await fields.count()
-    assert.equal(count, new URL(page.url()).pathname.endsWith('/practical') ? 14 : 8)
+    assert.equal(count, new URL(page.url()).pathname.endsWith('/plan') ? 14 : 8)
     await fields.first().focus()
     for (let i = 0; i < count; i++) {
       if (i) await page.keyboard.press('Tab')

@@ -21,7 +21,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
 
   await checkDirectoryChat(origin, locale)
   const page = await context.newPage()
-  const route = origin + '/' + locale + '/assistant'
+  const route = origin + '/' + locale + '/search'
   const opened = await page.goto(route, { waitUntil: 'networkidle' })
   assert.equal(opened.status(), 200)
   const input = page.locator('#gofa-assistant-question')
@@ -74,7 +74,8 @@ module.exports = async function checkAssistant(context, origin, locale) {
 
   if (am) {
     await ask('ቡልኪ የት ነው?', '/destinations/bulki-and-gezei-gofa-cloud-ridges', /ገዜ ጎፋ/)
-    await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/stories/forest-coffee-korarima-and-white-honey-of-melo-koza', /ቡና/)
+    // The forest coffee story is hidden until the zone office confirms it.
+    await ask('ሜሎ ኮዛ በቡና ይታወቃል?', '/destinations/melo-koza-omo-gorge-escarpment', /ደኖች/)
   }
   const missing = await ask(am ? 'በቡልኪ ሆቴል አለ?' : 'Are there hotels in Bulki?',
     null, am ? /ተዛማጅ መዝገብ የለም/ : /no matching listing/)
@@ -97,7 +98,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
     '/directory/sample-sawla-', am ? /የሙከራ/ : /sample listings/, true)
   assert.ok(directory.disclosures.sampleRecordsReferenced && directory.disclosures.sampleRecordsNotice)
   await ask(am ? 'የአስጎብኚ ቦታ ተረጋግጧል?' : 'Is my guide booking confirmed?',
-    '/practical', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
+    '/plan', am ? /አያረጋግጥም/ : /does not contact a guide or confirm/)
   await ask(am ? 'ከሳውላ ወደ ቡልቂ ስንት ሰዓት ይፈጃል? GPX?' : 'Sawla to Bulki distance, travel time and GPX?',
     '/map#sawla-to-bulki-cloud-ridge-corridor', am ? /GPX ፋይል የለም/ : /No verified GPX download/)
   await ask(am ? 'የጨረቃ ክብደት ስንት ነው?' : 'What is the mass of the moon?',
@@ -105,7 +106,7 @@ module.exports = async function checkAssistant(context, origin, locale) {
   await ask(am ? 'ማዜ ብሔራዊ ፓርክ ዛሬ ክፍት ነው?' : 'Is Maze National Park open today?',
     '/destinations/maze-', am ? /ማረጋገጥ አልችልም/ : /cannot verify current/)
   await links.first().tap()
-  await page.waitForURL(route.replace('/assistant', '/destinations/maze-*'))
+  await page.waitForURL(route.replace('/search', '/destinations/maze-*'))
   await page.locator('main h1').waitFor()
   assert.equal(await page.locator('html').getAttribute('lang'), locale)
 
