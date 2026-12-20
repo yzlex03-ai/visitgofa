@@ -22,6 +22,7 @@ import {
 } from '@/data/gofa-trails'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { haversineDistanceKm } from '@/lib/geo'
+import { CLOTH } from '@/lib/cloth-colours'
 import type { AppLocale } from '@/i18n/routing'
 
 export interface MapExplorerLabels {
@@ -46,13 +47,10 @@ export interface MapExplorerLabels {
   flyTo: string
 }
 
-const CATEGORY_COLORS: Record<CategorySlug, string> = {
-  nature: '#1B5E3F',
-  culture: '#B45309',
-  history: '#7C2D12',
-  adventure: '#11422B',
-  experiences: '#92400E',
-}
+// Pin colours come from each category's cloth-palette colour.
+const CATEGORY_COLORS = Object.fromEntries(
+  GOFA_CATEGORIES.map((c) => [c.slug, c.accentColor]),
+) as Record<CategorySlug, string>
 
 function addPin(
   renderer: typeof MapLibre,
@@ -297,12 +295,12 @@ export function GofaMapExplorer({
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'gofa-map-pin h-[16px] w-[16px] aria-pressed:h-[22px] aria-pressed:w-[22px] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-ink'
-      const bg = CATEGORY_COLORS[dest.category] || '#1B5E3F'
+      const bg = CATEGORY_COLORS[dest.category] || CLOTH.greenDeep
       el.style.cssText = `
         border-radius: 9999px;
         background: ${bg};
-        border: 2.5px solid #FFFFFF;
-        box-shadow: 0 2px 6px rgba(15,23,42,0.35);
+        border: 2.5px solid ${CLOTH.white};
+        box-shadow: 0 2px 6px rgba(28,27,25,0.35);
         cursor: pointer;
       `
       el.title = tField(dest.title, locale)
@@ -350,9 +348,9 @@ export function GofaMapExplorer({
         width: 13px;
         height: 13px;
         border-radius: 2px;
-        background: ${isVerified ? '#065F46' : '#B45309'};
-        border: 2px solid #FEF3C7;
-        box-shadow: 0 1px 4px rgba(15,23,42,0.4);
+        background: ${isVerified ? CLOTH.greenDeep : CLOTH.redDeep};
+        border: 2px solid ${CLOTH.white};
+        box-shadow: 0 1px 4px rgba(28,27,25,0.4);
         cursor: pointer;
       `
       const statusText = isVerified

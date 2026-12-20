@@ -3,6 +3,8 @@
 //
 // 1. The CSS variables in src/app/globals.css match src/styles/tokens.json.
 // 2. Every text and background pair the site uses meets WCAG AA (4.5:1).
+// 3. No hex colour is written into src/ code: map pins, routes and the rest
+//    take their colours from tokens.json through src/lib/cloth-colours.ts.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -61,8 +63,27 @@ for (const [fg, bg, label] of pairs) {
   if (ratio < 4.5) errors.push(`${label} is ${ratio.toFixed(2)}:1, below 4.5:1`)
 }
 
+// 3. Hard-coded hex colours in src/ (TypeScript and TSX only; CSS is check 1).
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) return walk(full)
+    return /\.(ts|tsx)$/.test(entry.name) ? [full] : []
+  })
+}
+let scanned = 0
+for (const file of walk(path.join(ROOT, 'src'))) {
+  scanned++
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+      errors.push(`${path.relative(ROOT, file)}:${i + 1} hard-codes ${m[0]}; use a token from src/lib/cloth-colours.ts`)
+    }
+  })
+}
+
 if (errors.length) {
   for (const e of errors) console.error(`FAIL [tokens]: ${e}`)
   process.exit(1)
 }
-console.log(`PASS [tokens]: CSS variables match tokens.json; ${pairs.length} text and background pairs meet WCAG AA.`)
+console.log(`PASS [tokens]: CSS variables match tokens.json; ${pairs.length} text and background pairs meet WCAG AA; no hard-coded hex colours in ${scanned} source files.`)

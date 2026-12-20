@@ -1,4 +1,5 @@
 import { MAPPED_DESTINATIONS, type BilingualText } from './gofa-destinations'
+import { CLOTH } from '../lib/cloth-colours'
 
 export const TRAIL_CAUTION: BilingualText = {
   en: 'Route unverified. No GPX download is available.',
@@ -28,7 +29,7 @@ export const GOFA_TRAIL_CORRIDORS: GofaTrailCorridor[] = [
       am: 'ወደ ቡልቂ ስለሚደረገው ጉዞና በገዜ ጎፋ ስላሉ የጉብኝት አማራጮች በሳውላ ይጠይቁ።',
     },
     mode: 'trekking',
-    color: '#1B5E3F',
+    color: CLOTH.greenDeep,
     areas: [
       'sawla-highland-skyline-and-market',
       'bulki-and-gezei-gofa-cloud-ridges',
@@ -46,7 +47,7 @@ export const GOFA_TRAIL_CORRIDORS: GofaTrailCorridor[] = [
       am: 'የእግር ጉዞ ከማቀድዎ በፊት ከአካባቢው አስተናጋጅ ጋር ይነጋገሩ።',
     },
     mode: 'cultural_walk',
-    color: '#B45309',
+    color: CLOTH.redDeep,
     areas: [
       'bulki-and-gezei-gofa-cloud-ridges',
       'oyda-cultural-villages-and-terraces',
@@ -64,7 +65,7 @@ export const GOFA_TRAIL_CORRIDORS: GofaTrailCorridor[] = [
       am: 'ክፍት የሆነውን መግቢያና የሚያስፈልገውን ፈቃድ ከፓርኩ ሠራተኞች ያረጋግጡ።',
     },
     mode: 'overland_4x4',
-    color: '#7C2D12',
+    color: CLOTH.redDarker,
     areas: [
       'sawla-highland-skyline-and-market',
       'maze-valley-wildlife-corridor-zala',
@@ -82,7 +83,7 @@ export const GOFA_TRAIL_CORRIDORS: GofaTrailCorridor[] = [
       am: 'ከመነሳትዎ በፊት ወደ ቶባ የሚወስደውን መንገድ ሁኔታ ከአካባቢው አስጎብኚ ያረጋግጡ።',
     },
     mode: 'overland_4x4',
-    color: '#0F172A',
+    color: CLOTH.green,
     areas: [
       'sawla-highland-skyline-and-market',
       'melo-koza-omo-gorge-escarpment',
