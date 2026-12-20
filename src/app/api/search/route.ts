@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
   buildGofaKnowledgeCorpus,
-  buildPgVectorHybridSearchSql,
   sanitizeAssistantInput,
   searchDisclosure,
   searchGofaKnowledge,
@@ -63,7 +62,6 @@ export async function GET(request: NextRequest) {
     limit,
     totalIndexedForLocale: corpusTotal,
     count: results.length,
-    pgvectorHybridSqlTemplate: buildPgVectorHybridSearchSql(),
     results: results.map(({ chunk, score, matchedTerms }) => ({
       id: chunk.id,
       entityType: chunk.entityType,

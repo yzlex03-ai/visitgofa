@@ -78,7 +78,7 @@ async function checkPage(path, sample) {
   assert.doesNotMatch(json, /"(@type|eventStatus)":"(LocalBusiness|Hotel|LodgingBusiness|Restaurant|CafeOrCoffeeShop|TravelAgency|Store|Event|https:\/\/schema.org\/EventScheduled)"|\/directory\/sample-/, path)
   if (sample) {
     assert.equal(data.length, 0, path)
-    assert(html.includes(labels.Directory.badgeSample) && html.includes('<form'), path)
+    assert(html.includes(labels.Directory.badgeSample) && !html.includes('<form'), path)
   } else {
     assert(data.length > 0, path)
   }

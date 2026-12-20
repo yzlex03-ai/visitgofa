@@ -4,7 +4,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { GOFA_DESTINATIONS, tField } from '@/data/gofa-destinations'
 import { getStoryBySlug } from '@/data/gofa-stories-events'
 import { getLatestNews } from '@/data/gofa-news'
-import { GOFA_ASSISTANT_STARTER_PROMPTS } from '@/lib/rag'
 import { DestinationCard } from '@/components/DestinationCard'
 import { ClothStripe } from '@/components/ClothStripe'
 import { NewsList } from '@/components/NewsList'
@@ -198,22 +197,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 7. Questions people ask, answered from the guides */}
+      {/* 7. Search the guides (a plain GET form: works without JavaScript) */}
       <section aria-labelledby="ask-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 id="ask-heading" className="font-display text-3xl font-normal text-gofa-ink">{tHome('askHeading')}</h2>
         <p className="mt-2 text-gofa-slate">{tHome('askSub')}</p>
-        <ul className="mt-6 grid gap-3 md:grid-cols-2">
-          {GOFA_ASSISTANT_STARTER_PROMPTS.slice(0, 4).map((p) => (
-            <li key={p.id}>
-              <Link
-                href={`/${typedLocale}/search?q=${encodeURIComponent(p.prompt[typedLocale])}`}
-                className="flex min-h-11 items-center border border-gofa-hair bg-gofa-paper px-4 py-3 text-gofa-ink hover:border-gofa-emerald"
-              >
-                {p.prompt[typedLocale]}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <form
+          role="search"
+          action={`/${typedLocale}/search`}
+          method="get"
+          className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row"
+        >
+          <label htmlFor="home-search-input" className="sr-only">{tHome('askHeading')}</label>
+          <input
+            id="home-search-input"
+            type="search"
+            name="q"
+            maxLength={200}
+            className="min-h-11 min-w-0 flex-1 border border-gofa-hair bg-gofa-paper px-4 py-3 text-base text-gofa-ink focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-gofa-emerald"
+          />
+          <button
+            type="submit"
+            className="inline-flex min-h-11 items-center justify-center bg-gofa-forest px-6 font-semibold text-white hover:bg-gofa-emerald"
+          >
+            {tNav('search')}
+          </button>
+        </form>
       </section>
     </main>
   )

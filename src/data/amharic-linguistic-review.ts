@@ -149,7 +149,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     sourceFiles: [
       'messages/am.json',
       'src/lib/rag.ts',
-      'src/components/GofaAiAssistant.tsx',
     ],
     reviewPriority: 'medium',
     rationaleForHumanReview:
@@ -162,7 +161,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የተረጋገጠ የመድረኩ ምንጭ / ለእቅድ ግምት ብቻ / የሙከራ መዝገብ',
     sourceFiles: [
       'src/lib/rag.ts',
-      'src/app/api/chat/route.ts',
       'messages/am.json',
     ],
     reviewPriority: 'medium',
@@ -204,8 +202,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'ያልተረጋገጠ የአስጎብኚ ጥያቄ (Unconfirmed Request) · በሳውላ የቱሪዝም መምሪያ የሚረጋገጥ',
     sourceFiles: [
       'src/collections/GuideBookingRequests.ts',
-      'src/app/api/guides/book/route.ts',
-      'src/components/GuideBookingRequestForm.tsx',
       'messages/am.json',
     ],
     reviewPriority: 'high',
@@ -219,7 +215,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የሚፈለጉ የትርጉም ቋንቋዎች፦ ጎፋቶ (Gofatho)፣ ኦይዳኛ (Oyda)፣ አማርኛ (Amharic)፣ እንግሊዝኛ (English)',
     sourceFiles: [
       'src/collections/GuideBookingRequests.ts',
-      'src/components/GuideBookingRequestForm.tsx',
     ],
     reviewPriority: 'medium',
     rationaleForHumanReview:

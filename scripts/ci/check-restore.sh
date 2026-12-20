@@ -28,13 +28,14 @@ SQL
       AND to_regclass('business_inquiries') IS NULL AND to_regclass('guide_booking_requests') IS NULL") == t ]]
     echo 'Rollback rehearsal passed on a fresh database with the bootstrap schema only'
   else
-    for table in payload_migrations destinations destinations_locales business_inquiries \
+    # Visitors can no longer submit requests; the seeded sample request and its audit remain.
+    for table in payload_migrations destinations destinations_locales \
         guide_booking_requests guide_booking_requests_requested_languages audit_logs; do
       sql="SELECT md5(jsonb_agg(to_jsonb(t) ORDER BY id)::text) FROM $table t"
       expected=$(psql -XAt -v ON_ERROR_STOP=1 "$DATABASE_URI" -c "$sql")
       actual=$(psql -XAt -v ON_ERROR_STOP=1 "$restored" -c "$sql")
       [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "Restore mismatch for $table"; exit 1; }
     done
-    echo 'Migrated restore passed, seven nonempty tables matched including requests and audits'
+    echo 'Migrated restore passed, six nonempty tables matched including the seeded request and audits'
   fi
 done
