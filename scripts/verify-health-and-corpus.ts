@@ -3,10 +3,7 @@ import { GET as checkLive } from '../src/app/api/health/route'
 import { GET as checkReady } from '../src/app/api/ready/route'
 import { corpusHasCompletePairs } from '../src/lib/corpus-integrity'
 import { buildGofaKnowledgeCorpus } from '../src/lib/rag'
-import { NextRequest } from 'next/server'
-import { demoStorageEnabled, hostedDemoEnabled, sampleInput, storageUri } from '../src/lib/demo-storage'
-import { POST as inquire } from '../src/app/api/businesses/inquire/route'
-import { POST as book } from '../src/app/api/guides/book/route'
+import { demoStorageEnabled, hostedDemoEnabled, storageUri } from '../src/lib/demo-storage'
 
 async function verifyHostedDemo() {
   const before = { ...process.env }
@@ -30,21 +27,6 @@ async function verifyHostedDemo() {
     process.env.VISITGOFA_DEMO_DATABASE_URI = prefix + 'ep-fixture-pooler.example.neon.tech/neondb?sslmode=verify-full&channel_binding=require'
     assert.equal(demoStorageEnabled(), true)
     assert.equal(storageUri(), process.env.VISITGOFA_DEMO_DATABASE_URI)
-    const selection = { demo: true, partySize: 2, preferredLocale: 'am' }
-    const inquiry = { ...selection, businessSlug: 'sample-sawla-gateway-hotel' }
-    const guide = { ...selection, requestedLanguages: ['amharic'], serviceType: 'highland_heritage_guide',
-      targetRouteOrDestinationSlug: 'custom-gofa-circuit', durationDays: 2 }
-    for (const [kind, data, post] of [['inquiry', inquiry, inquire], ['guide', guide, book]] as const) {
-      assert.deepEqual(sampleInput({ ...data, message: 'no free text' }, kind), null)
-      assert.deepEqual(sampleInput({ ...data, demo: false }, kind), null)
-      const sample = sampleInput(data, kind) as { visitorEmail: string }
-      assert.equal(sample.visitorEmail, 'demo@example.invalid')
-      const response = await post(new NextRequest('http://127.0.0.1/', {
-        method: 'POST', body: JSON.stringify({ ...data, visitorEmail: 'reject@example.invalid' }),
-      }))
-      assert.equal(response.status, 400)
-      assert.equal('referenceCode' in await response.json(), false)
-    }
   } finally {
     for (const key of ['VERCEL_ENV', 'VISITGOFA_DEMO_DATABASE_URI', 'PAYLOAD_SECRET', 'VISITGOFA_DEMO_HOST']) {
       if (before[key] === undefined) delete process.env[key]
@@ -64,18 +46,6 @@ async function verifyReadOnlyDemo(databaseUri: string) {
     assert.equal(demoStorageEnabled(), false)
     assert.equal((await checkLive()).status, 200)
     assert.equal((await checkReady()).status, 503)
-    for (const post of [inquire, book]) {
-      const request = new NextRequest('http://127.0.0.1/', { method: 'POST', body: '{}' })
-      const response = await post(request)
-      assert.equal(request.bodyUsed, false)
-      assert.equal(response.status, 503)
-      const body = await response.json()
-      assert.deepEqual(Object.keys(body).sort(), ['code', 'error', 'ok'])
-      assert.equal(body.ok, false)
-      assert.equal(body.code, 'STORAGE_UNAVAILABLE')
-      assert.match(body.error.en, post === inquire ? /cannot save your inquiry/ : /cannot save your guide request/)
-      assert.match(body.error.am, /ጥያቄዎን/)
-    }
   } finally {
     process.env.DATABASE_URI = databaseUri
     if (previous === undefined) delete process.env.VERCEL

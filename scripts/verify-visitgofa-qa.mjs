@@ -5,10 +5,10 @@
  * Verifies:
  *  - Gate A: Local TypeScript module import path resolution across all .ts and .tsx files
  *  - Gate B: JSON validity across all .json files
- *  - Gate C: Payload collection registration (12 collections including PracticalGuides, GuideBookingRequests & AuditLogs), API endpoints (10 routes including /api/practical, /api/guides/book & /api/health), pgvector schema in docker/init-db.sql, RAG knowledge engine (localized records with /practical canonical paths), practical guides/packing/FAQ dataset integrity, GuideBookingRequestForm.tsx + UmamiAnalytics.tsx UI integration, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, public/preview-showcase.html, & bilingual AI Anti-Hallucination Evaluation Dataset
+ *  - Gate C: Payload collection registration (12 collections), API endpoints (7 routes including /api/search, /api/practical & /api/health), pgvector schema in docker/init-db.sql, the search corpus, practical guide data, UmamiAnalytics.tsx, Docker configs, DEPLOYMENT_AND_OPERATIONS.md, and that the chat assistant, eval suite, demo forms and showcase page stay removed
  *  - Gate D: 100% English/Amharic key parity + TS/TSX translation call resolution + 14 Amharic linguistic review flags
  *  - Gate E: Schema.org JSON-LD (including WebSite & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
- *  - Gate G: Security (sanitizer, rate-limiter, honeypot, prompt-injection guardrails, immutable AuditLogs RBAC, unconfirmed GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security & low-bandwidth caching headers in next.config.mjs, zero secrets)
+ *  - Gate G: Security (immutable AuditLogs RBAC, GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security headers in next.config.mjs, zero secrets, no public chat or form endpoints)
  */
 
 import { createHash } from 'node:crypto'
@@ -198,14 +198,11 @@ for (const col of expectedCollections) {
 
 const expectedApiRoutes = [
   'src/app/api/businesses/route.ts',
-  'src/app/api/businesses/inquire/route.ts',
   'src/app/api/itineraries/route.ts',
   'src/app/api/nearby/route.ts',
   'src/app/api/trails/[slug]/gpx/route.ts',
   'src/app/api/search/route.ts',
-  'src/app/api/chat/route.ts',
   'src/app/api/practical/route.ts',
-  'src/app/api/guides/book/route.ts',
   'src/app/api/health/route.ts',
 ]
 for (const apiRoute of expectedApiRoutes) {
@@ -222,8 +219,8 @@ assert(
   'Missing DEPLOYMENT_AND_OPERATIONS.md launch and operations guide',
 )
 assert(
-  fs.existsSync(path.join(ROOT, 'public/preview-showcase.html')),
-  'Missing public/preview-showcase.html standalone showcase',
+  !fs.existsSync(path.join(ROOT, 'public/preview-showcase.html')),
+  'The engineering showcase page is not public content',
 )
 const dockerfileSrc = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8')
 assert(dockerfileSrc.includes('/api/health'), 'Dockerfile must configure /api/health HEALTHCHECK')
@@ -238,13 +235,9 @@ assert(initDbSql.includes("'practical_guide'"), 'Missing practical_guide entity_
 const ragSrc = fs.readFileSync(path.join(ROOT, 'src/lib/rag.ts'), 'utf8')
 for (const requiredRagExport of [
   'buildGofaKnowledgeCorpus',
-  'buildPgVectorHybridSearchSql',
   'searchGofaKnowledge',
-  'generateGroundedTravelResponse',
+  'searchDisclosure',
   'sanitizeAssistantInput',
-  'detectPromptInjection',
-  'checkChatRateLimit',
-  'GOFA_ASSISTANT_STARTER_PROMPTS',
 ]) {
   assert(ragSrc.includes(requiredRagExport), `Missing export ${requiredRagExport} in src/lib/rag.ts`)
 }
@@ -259,31 +252,26 @@ assert(
   'Each practical citation must have a matching target in the guide list',
 )
 
-const assistantCompSrc = fs.readFileSync(
-  path.join(ROOT, 'src/components/GofaAiAssistant.tsx'),
-  'utf8',
-)
-assert(
-  assistantCompSrc.includes("'practical_guide'"),
-  'GofaAiAssistant.tsx Unified Search filter bar must include practical_guide',
-)
-
-assert(
-  fs.existsSync(path.join(ROOT, 'src/data/ai-eval-dataset.ts')),
-  'Missing src/data/ai-eval-dataset.ts',
-)
-const evalSrc = fs.readFileSync(path.join(ROOT, 'src/data/ai-eval-dataset.ts'), 'utf8')
-const evalIds = [...evalSrc.matchAll(/id:\s*'eval-([^']+)'/g)].map((m) => m[1])
-assert(evalIds.length >= 14, `Expected at least 14 AI evaluation benchmark cases, found ${evalIds.length}`)
-assert(evalSrc.includes('runGofaAiEvaluationSuite'), 'Missing runGofaAiEvaluationSuite in src/data/ai-eval-dataset.ts')
+// Search is rendered on the server; no chat assistant or answer generator ships.
+const searchPageSrc = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/search/page.tsx'), 'utf8')
+assert(searchPageSrc.includes("'practical_guide'"), 'Search filters must include practical_guide')
+assert(searchPageSrc.includes('searchGofaKnowledge'), 'Search page must render results on the server')
+assert(!searchPageSrc.includes("'use client'"), 'Search page must stay a server component')
+for (const removed of [
+  'src/app/api/chat/route.ts',
+  'src/components/GofaAiAssistant.tsx',
+  'src/data/ai-eval-dataset.ts',
+  'src/components/GuideBookingRequestForm.tsx',
+  'src/components/BusinessInquiryForm.tsx',
+  'src/app/api/guides/book/route.ts',
+  'src/app/api/businesses/inquire/route.ts',
+]) {
+  assert(!fs.existsSync(path.join(ROOT, removed)), `${removed} was removed with the demo forms and assistant`)
+}
 
 assert(
   fs.existsSync(path.join(ROOT, 'src/components/PracticalLogisticsExplorer.tsx')),
   'Missing src/components/PracticalLogisticsExplorer.tsx',
-)
-assert(
-  fs.existsSync(path.join(ROOT, 'src/components/GuideBookingRequestForm.tsx')),
-  'Missing src/components/GuideBookingRequestForm.tsx',
 )
 assert(
   fs.existsSync(path.join(ROOT, 'src/components/UmamiAnalytics.tsx')),
@@ -355,7 +343,7 @@ for (const blk of [...itinSrc.matchAll(/linkedTrailCorridorSlugs:\s*\[([^\]]+)\]
   }
 }
 console.log(
-  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, RAG knowledge engine wiring, GuideBookingRequestForm + UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, preview-showcase.html, and ${evalIds.length} AI benchmark definitions found. Production HTTP tests execute the cases.`,
+  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, search wiring, UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md and the server-rendered search page found; the chat assistant, eval suite and demo forms are gone.`,
 )
 
 // 4. Gate E: Site-wide Canonical Metadata, Sitemap/Robots & Structured Data across all 14 public page.tsx templates
@@ -388,8 +376,8 @@ assert(
   'Practical page must emit Schema.org FAQPage JSON-LD via buildPracticalFaqJsonLd',
 )
 assert(
-  practicalPageSrc.includes('GuideBookingRequestForm'),
-  'Practical page must render GuideBookingRequestForm',
+  practicalPageSrc.includes('id="guide-booking-request"') && practicalPageSrc.includes('/contact'),
+  'Plan page must point visitors to the zone office for guides and scouts',
 )
 
 assert(fs.existsSync(path.join(ROOT, 'src/app/sitemap.ts')), 'Missing src/app/sitemap.ts')
@@ -468,18 +456,6 @@ assert(
   'GuideBookingRequests must default to unconfirmed_request status',
 )
 
-const guideBookApi = fs.readFileSync(
-  path.join(ROOT, 'src/app/api/guides/book/route.ts'),
-  'utf8',
-)
-assert(
-  guideBookApi.includes('checkGuideBookingRateLimit'),
-  'POST /api/guides/book must enforce IP rate limiting',
-)
-assert(
-  guideBookApi.includes('isConfirmedBooking: false'),
-  'POST /api/guides/book must explicitly disclose isConfirmedBooking: false',
-)
 
 const auditLogsCol = fs.readFileSync(path.join(ROOT, 'src/collections/AuditLogs.ts'), 'utf8')
 assert(auditLogsCol.includes('read: isAdminOrEditor'), 'AuditLogs must restrict read access to admins and editors')
@@ -513,9 +489,4 @@ for (const file of fs.readdirSync(path.join(ROOT, 'src/collections'))) {
   }
 }
 
-const chatApiSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/chat/route.ts'), 'utf8')
-assert(chatApiSrc.includes('checkChatRateLimit'), 'POST /api/chat must enforce IP rate limiting')
-assert(chatApiSrc.includes('detectPromptInjection'), 'POST /api/chat must enforce prompt-injection guardrails')
-assert(chatApiSrc.includes('ChatRequestSchema'), 'POST /api/chat must enforce Zod schema validation')
-assert(chatApiSrc.includes('runGofaAiEvaluationSuite'), 'GET /api/chat?eval=true must wire runGofaAiEvaluationSuite')
-console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; every collection declares write access, user role escalation and cross-account reads are blocked, RBAC inquiry, guide-booking, category and media protections, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)
+console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; every collection declares write access, user role escalation and cross-account reads are blocked, RBAC inquiry, guide-booking, category and media protections, production security headers, immutable AuditLogs, and no public chat, eval or visitor-data endpoints remain.`)

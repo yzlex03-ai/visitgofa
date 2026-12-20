@@ -1,4 +1,3 @@
-import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -15,7 +14,6 @@ import {
   tField,
 } from '@/data/gofa-destinations'
 import { DestinationCard } from '@/components/DestinationCard'
-import { BusinessInquiryForm } from '@/components/BusinessInquiryForm'
 import {
   buildBreadcrumbJsonLd,
   buildBusinessJsonLd,
@@ -66,7 +64,6 @@ export default async function BusinessDetailPage({
 }) {
   const { locale, slug } = await params
   const typedLocale = locale as AppLocale
-  const sampleOnly = hostedDemoEnabled()
   const business = getBusinessBySlug(slug)
 
   if (!business) {
@@ -245,48 +242,46 @@ export default async function BusinessDetailPage({
           </div>
         </div>
 
-        {/* Structured Inquiry Sidebar */}
+        {/* Direct contact: verified listings open the visitor's own app. Nothing is stored here. */}
         <aside className="lg:col-span-5">
-          {!demoStorageEnabled() ? (
-            <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
-          ) : <BusinessInquiryForm
-            sampleOnly={sampleOnly}
-            businessSlug={business.slug}
-            locale={typedLocale}
-            isVerifiedBusiness={channels.isVerifiedBusiness}
-            labels={{
-              formHeading: sampleOnly ? (typedLocale === 'am' ? 'የአገልግሎት ጥያቄ ይሞክሩ' : 'Try a business inquiry') : tDir('formHeading'),
-              formSubheading: sampleOnly ? sampleNotice[typedLocale] : tDir('formSubheading'),
-              yourNameLabel: tDir('yourNameLabel'),
-              yourNamePlaceholder: tDir('yourNamePlaceholder'),
-              yourEmailLabel: tDir('yourEmailLabel'),
-              yourEmailPlaceholder: tDir('yourEmailPlaceholder'),
-              yourPhoneLabel: tDir('yourPhoneLabel'),
-              yourPhonePlaceholder: tDir('yourPhonePlaceholder'),
-              travelDateLabel: tDir('travelDateLabel'),
-              travelDatePlaceholder: tDir('travelDatePlaceholder'),
-              partySizeLabel: tDir('partySizeLabel'),
-              preferredChannelLabel: tDir('preferredChannelLabel'),
-              channelStructured: tDir('channelStructured'),
-              channelWhatsapp: tDir('channelWhatsapp'),
-              channelTelegram: tDir('channelTelegram'),
-              channelEmail: tDir('channelEmail'),
-              channelWebsite: tDir('channelWebsite'),
-              messageLabel: tDir('messageLabel'),
-              messagePlaceholder: tDir('messagePlaceholder'),
-              submitButton: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄ ይመዝግቡ' : 'Save demo inquiry') : tDir('submitButton'),
-              submittingButton: tDir('submittingButton'),
-              successTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። መልዕክት አልተላከም።' : 'Demo saved. No message sent.') : tDir('successTitle'),
-              referenceCodeLabel: tDir('referenceCodeLabel'),
-              openWhatsapp: tDir('openWhatsapp'),
-              openTelegram: tDir('openTelegram'),
-              openEmail: tDir('openEmail'),
-              openWebsite: tDir('openWebsite'),
-              directChannelsDisabledNote: tDir('directChannelsDisabledNote'),
-              errorGeneric: tDir('errorGeneric'),
-              fieldErrorCheck: tDir('fieldErrorCheck'),
-            }}
-          />}
+          <div className="border border-gofa-hair bg-gofa-paper p-6">
+            <h2 className="font-display text-2xl font-normal text-gofa-ink">{tDir('formHeading')}</h2>
+            {channels.isVerifiedBusiness &&
+            (channels.whatsappUrl || channels.telegramUrl || channels.mailtoUrl || channels.websiteUrl) ? (
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {channels.whatsappUrl && (
+                  <li>
+                    <a href={channels.whatsappUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center bg-gofa-forest px-5 font-semibold text-white hover:bg-gofa-emerald">
+                      {tDir('openWhatsapp')}
+                    </a>
+                  </li>
+                )}
+                {channels.telegramUrl && (
+                  <li>
+                    <a href={channels.telegramUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openTelegram')}
+                    </a>
+                  </li>
+                )}
+                {channels.mailtoUrl && (
+                  <li>
+                    <a href={channels.mailtoUrl} className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openEmail')}
+                    </a>
+                  </li>
+                )}
+                {channels.websiteUrl && (
+                  <li>
+                    <a href={channels.websiteUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openWebsite')}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm leading-relaxed text-gofa-slate">{tDir('directChannelsDisabledNote')}</p>
+            )}
+          </div>
         </aside>
       </section>
 
