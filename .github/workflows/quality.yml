@@ -21,6 +21,8 @@ jobs:
         run: node scripts/verify-visitgofa-qa.mjs
       - name: Check visitor copy for banned words, placeholders and missing alt text
         run: node scripts/ci/copy-check.mjs
+      - name: Check design tokens and colour contrast
+        run: node scripts/ci/tokens-check.mjs
 
   production-build:
     name: Production build and typecheck
