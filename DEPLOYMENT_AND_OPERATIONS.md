@@ -4,7 +4,7 @@
 - **Application**: Next.js 15 (App Router) + React 19 + TypeScript 5 + Tailwind CSS
 - **CMS & Backend**: Payload CMS 3.0 running natively inside Next.js (12 Collections, 10 Public API Routes)
 - **Database**: PostgreSQL 16 with **PostGIS** (`postgis`), **Trigram Search** (`pg_trgm`), and **Vector Embeddings** (`vector` / `pgvector`)
-- English and Amharic routes use next-intl and Noto Sans Ethiopic.
+- English and Amharic routes use next-intl. Type is the Noto family for both scripts: Noto Serif Display and Noto Serif Ethiopic for headings, Noto Sans and Noto Sans Ethiopic for text, two weights each.
 - MapLibre displays approximate area pins. Optional connections illustrate regions. GPX downloads stay disabled until both route and file are verified.
 - The assistant selects local bilingual content by topic. The database supports vector and trigram indexes. A successful schema check alone says nothing about answer quality.
 
