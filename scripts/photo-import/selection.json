@@ -165,6 +165,13 @@
           "en": "Duza St Gabriel church in Sawla on its feast day, with a crowd dressed in white.",
           "am": "የሳውላ ዱዛ ቅዱስ ገብርኤል ቤተ ክርስቲያን በዓመታዊ በዓሉ ቀን፣ ነጭ የለበሰ ሕዝብ።"
         }
+      },
+      {
+        "photoId": "122124857307250962",
+        "alt": {
+          "en": "Sawla from the air: the main road lined with trees, rooftops and new buildings, with green hills beyond.",
+          "am": "ሳውላ ከአየር ላይ ስትታይ፦ በዛፎች የታጀበው ዋና መንገድ፣ ጣሪያዎችና አዳዲስ ሕንፃዎች፣ ከኋላቸው አረንጓዴ ኮረብታዎች።"
+        }
       }
     ],
     "maze-valley-wildlife-corridor-zala": [
@@ -198,6 +205,27 @@
         "alt": {
           "en": "The old stone and brick Mindire mission building in Bulki woreda.",
           "am": "በቡልቂ ወረዳ የሚገኘው የሚንዲሬ ሚሲዮን አሮጌ የድንጋይና የጡብ ሕንፃ።"
+        }
+      },
+      {
+        "photoId": "122125028067250962",
+        "alt": {
+          "en": "Two white cattle grazing beside a dirt road at the edge of a tall eucalyptus forest with rows of beehives near Bulki.",
+          "am": "በቡልኪ አቅራቢያ ረጃጅም የባሕር ዛፍ ደን ጠርዝ ላይ ከንብ ቀፎዎች ረድፍ አጠገብ ሁለት ነጭ ከብቶች በአፈር መንገድ ዳር ሲግጡ።"
+        }
+      },
+      {
+        "photoId": "122125027809250962",
+        "alt": {
+          "en": "Tall eucalyptus trees on a green hillside near Bulki, with beehives set out along the slope.",
+          "am": "በቡልኪ አቅራቢያ በአረንጓዴ ተዳፋት ላይ ያሉ ረጃጅም የባሕር ዛፎችና በተዳፋቱ የተደረደሩ የንብ ቀፎዎች።"
+        }
+      },
+      {
+        "photoId": "122125028055250962",
+        "alt": {
+          "en": "Sunlit tall grass in a clearing among eucalyptus trees on a hillside near Bulki.",
+          "am": "በቡልኪ አቅራቢያ በተዳፋት ላይ በባሕር ዛፎች መካከል ባለ ሜዳ ፀሐይ ያረፈበት ረጅም ሣር።"
         }
       }
     ],
@@ -279,6 +307,23 @@
         "alt": {
           "en": "A large clay pot in a rope holder next to a decorated gourd.",
           "am": "በገመድ መያዣ ውስጥ ያለ ትልቅ የሸክላ ዕቃ ከያጌጠ ቅል አጠገብ።"
+        }
+      }
+    ],
+    "oyda-cultural-villages-and-terraces": [
+      {
+        "photoId": "122115236325250962",
+        "alt": {
+          "en": "The orange and grey face of Kintti Shallo rock in Oyda under a clear blue sky, with a few visitors on top.",
+          "am": "በኦይዳ የሚገኘው የክንቲሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
+        },
+        "hero": true
+      },
+      {
+        "photoId": "122115236487250962",
+        "alt": {
+          "en": "A red dirt path between piles of stones and green trees on the way to Kintti Shallo in Oyda.",
+          "am": "በኦይዳ ወደ ክንቲሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
         }
       }
     ]

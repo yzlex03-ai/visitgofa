@@ -366,6 +366,22 @@ export const GOFA_PHOTOS: GofaPhoto[] = [
     "photoUrl": "https://www.facebook.com/photo/?fbid=122135891859250962"
   },
   {
+    "id": "122124857307250962",
+    "placeSlug": "sawla-highland-skyline-and-market",
+    "src": "/photos/sawla-highland-skyline-and-market/122124857307250962.jpg",
+    "width": 720,
+    "height": 405,
+    "sha256": "9b2d87d29369f68a96c7d8f6ab3f296f78376022a3a3aae38cb8bcf4388a7bb1",
+    "alt": {
+      "en": "Sawla from the air: the main road lined with trees, rooftops and new buildings, with green hills beyond.",
+      "am": "ሳውላ ከአየር ላይ ስትታይ፦ በዛፎች የታጀበው ዋና መንገድ፣ ጣሪያዎችና አዳዲስ ሕንፃዎች፣ ከኋላቸው አረንጓዴ ኮረብታዎች።"
+    },
+    "hero": false,
+    "postedOn": "2026-08-02",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122124858669250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122124857307250962"
+  },
+  {
     "id": "122139065217250962",
     "placeSlug": "maze-valley-wildlife-corridor-zala",
     "src": "/photos/maze-valley-wildlife-corridor-zala/122139065217250962.jpg",
@@ -428,6 +444,54 @@ export const GOFA_PHOTOS: GofaPhoto[] = [
     "postedOn": "2026-04-07",
     "postUrl": "https://www.facebook.com/story.php?story_fbid=122112718863250962&id=61587528870161",
     "photoUrl": "https://www.facebook.com/photo/?fbid=122112717471250962"
+  },
+  {
+    "id": "122125028067250962",
+    "placeSlug": "bulki-and-gezei-gofa-cloud-ridges",
+    "src": "/photos/bulki-and-gezei-gofa-cloud-ridges/122125028067250962.jpg",
+    "width": 1040,
+    "height": 619,
+    "sha256": "fb5960a5bdeb81fcf65cc6db45a57a04a754bd62042232f960f49202acf30547",
+    "alt": {
+      "en": "Two white cattle grazing beside a dirt road at the edge of a tall eucalyptus forest with rows of beehives near Bulki.",
+      "am": "በቡልኪ አቅራቢያ ረጃጅም የባሕር ዛፍ ደን ጠርዝ ላይ ከንብ ቀፎዎች ረድፍ አጠገብ ሁለት ነጭ ከብቶች በአፈር መንገድ ዳር ሲግጡ።"
+    },
+    "hero": false,
+    "postedOn": "2026-08-04",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122125029237250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122125028067250962"
+  },
+  {
+    "id": "122125027809250962",
+    "placeSlug": "bulki-and-gezei-gofa-cloud-ridges",
+    "src": "/photos/bulki-and-gezei-gofa-cloud-ridges/122125027809250962.jpg",
+    "width": 780,
+    "height": 868,
+    "sha256": "d60e7ea66bbc6c0c295f97e13be6a7ce4f618adfe5487e8c43ccbb296e9042fd",
+    "alt": {
+      "en": "Tall eucalyptus trees on a green hillside near Bulki, with beehives set out along the slope.",
+      "am": "በቡልኪ አቅራቢያ በአረንጓዴ ተዳፋት ላይ ያሉ ረጃጅም የባሕር ዛፎችና በተዳፋቱ የተደረደሩ የንብ ቀፎዎች።"
+    },
+    "hero": false,
+    "postedOn": "2026-08-04",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122125029237250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122125027809250962"
+  },
+  {
+    "id": "122125028055250962",
+    "placeSlug": "bulki-and-gezei-gofa-cloud-ridges",
+    "src": "/photos/bulki-and-gezei-gofa-cloud-ridges/122125028055250962.jpg",
+    "width": 1040,
+    "height": 751,
+    "sha256": "bb8352ea8897bbf38ff5914965b4fa1e218901572da587e5684068bbaaba254e",
+    "alt": {
+      "en": "Sunlit tall grass in a clearing among eucalyptus trees on a hillside near Bulki.",
+      "am": "በቡልኪ አቅራቢያ በተዳፋት ላይ በባሕር ዛፎች መካከል ባለ ሜዳ ፀሐይ ያረፈበት ረጅም ሣር።"
+    },
+    "hero": false,
+    "postedOn": "2026-08-04",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122125029237250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122125028055250962"
   },
   {
     "id": "122137152357250962",
@@ -588,6 +652,38 @@ export const GOFA_PHOTOS: GofaPhoto[] = [
     "postedOn": "2026-03-21",
     "postUrl": "https://www.facebook.com/story.php?story_fbid=122110079793250962&id=61587528870161",
     "photoUrl": "https://www.facebook.com/photo/?fbid=122110078593250962"
+  },
+  {
+    "id": "122115236325250962",
+    "placeSlug": "oyda-cultural-villages-and-terraces",
+    "src": "/photos/oyda-cultural-villages-and-terraces/122115236325250962.jpg",
+    "width": 720,
+    "height": 480,
+    "sha256": "4a6ceb7c9bf770d010faf86f8945b011923b3b3e857eacd87f9f2cef7fab2c37",
+    "alt": {
+      "en": "The orange and grey face of Kintti Shallo rock in Oyda under a clear blue sky, with a few visitors on top.",
+      "am": "በኦይዳ የሚገኘው የክንቲሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
+    },
+    "hero": true,
+    "postedOn": "2026-04-27",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122115236613250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122115236325250962"
+  },
+  {
+    "id": "122115236487250962",
+    "placeSlug": "oyda-cultural-villages-and-terraces",
+    "src": "/photos/oyda-cultural-villages-and-terraces/122115236487250962.jpg",
+    "width": 720,
+    "height": 480,
+    "sha256": "afe5e6454e4902f95877ee87b0c479e989068c00b2a0b84e5c3e8753b3074047",
+    "alt": {
+      "en": "A red dirt path between piles of stones and green trees on the way to Kintti Shallo in Oyda.",
+      "am": "በኦይዳ ወደ ክንቲሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
+    },
+    "hero": false,
+    "postedOn": "2026-04-27",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122115236613250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122115236487250962"
   }
 ]
 

@@ -233,6 +233,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     ],
     reviewPriority: 'high',
     rationaleForHumanReview:
-      'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
+      'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
 ]

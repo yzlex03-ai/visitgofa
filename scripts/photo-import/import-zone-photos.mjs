@@ -39,8 +39,13 @@ for (const batch of batches) {
     }
     posts.set(post.postId, merged)
   }
+  // A correction batch can relist photos from earlier batches without the
+  // files. Take the newest record, but read the file from the newest batch
+  // folder that actually holds it.
   for (const photo of manifest.photos ?? []) {
-    photos.set(photo.photoId, { ...photo, batch })
+    const earlier = photos.get(photo.photoId)
+    const hasFile = photo.fileName && existsSync(join(batchesDir, batch, photo.fileName))
+    photos.set(photo.photoId, { ...(earlier ?? {}), ...photo, batch: hasFile ? batch : earlier?.batch })
   }
 }
 
@@ -56,9 +61,12 @@ for (const [placeSlug, picks] of Object.entries(selection.places)) {
     if (!photo) throw new Error(`Photo ${pick.photoId} is not in any manifest`)
     const post = posts.get(photo.postId)
     if (!post) throw new Error(`Post ${photo.postId} is not in any manifest`)
-    if (!post.ownPost || excludedRights.has(post.rightsStatus)) {
+    if (post.ownPost !== true || excludedRights.has(post.rightsStatus)) {
       throw new Error(`Photo ${pick.photoId} comes from a post that isn't cleared for use`)
     }
+    if (excludedRights.has(photo.rightsStatus)) throw new Error(`Photo ${pick.photoId} isn't cleared for use`)
+    if (photo.isRender) throw new Error(`Photo ${pick.photoId} is a design drawing, not a photograph`)
+    if (!photo.batch) throw new Error(`No batch folder holds ${photo.fileName}`)
     if (pick.hero && photo.peopleVisible === 'child') throw new Error(`Hero ${pick.photoId} shows a child`)
     const source = join(batchesDir, photo.batch, photo.fileName)
     const bytes = readFileSync(source)

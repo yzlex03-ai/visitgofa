@@ -203,7 +203,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
     photos++
   }
   assert.equal(photos, 5)
-  assert.equal(zonePhotos, 35)
+  assert.equal(zonePhotos, 41)
   console.log(
     locale,
     'thirteen sourced destination guides, five decoded satellite views and 35 credited zone photos with source links and times on mobile',
