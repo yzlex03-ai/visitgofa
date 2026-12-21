@@ -15,11 +15,13 @@ import {
   isPublicBusiness,
 } from '@/data/gofa-businesses'
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
+import { PHOTO_CREDIT, getPhotosForPlace, type GofaPhoto } from '@/data/gofa-photos'
 import satelliteSources from '@/data/satellite-sources.json'
 import { DestinationCard } from '@/components/DestinationCard'
 import { ClothStripe } from '@/components/ClothStripe'
 import { YouTubeEmbed } from '@/components/YouTubeEmbed'
 import { findNearbyDestinations } from '@/lib/geo'
+import { formatGregorian } from '@/lib/dates'
 import {
   buildBreadcrumbJsonLd,
   buildCanonicalAlternates,
@@ -109,6 +111,17 @@ export default async function DestinationDetailPage({
     destination.facts?.fee && { label: tDest('factFee'), value: tField(destination.facts.fee, typedLocale) },
     destination.facts?.timeToAllow && { label: tDest('factTime'), value: tField(destination.facts.timeToAllow, typedLocale) },
   ].filter((f): f is { label: string; value: string } => Boolean(f))
+  const photos = getPhotosForPlace(destination.slug)
+  // Credit line under each photo: who posted it, when, and a link to the post.
+  const photoCredit = (photo: GofaPhoto) => (
+    <>
+      {tDest('photoBy')} {tField(PHOTO_CREDIT, typedLocale)} ·{' '}
+      <time dateTime={photo.postedOn}>{formatGregorian(photo.postedOn, typedLocale)}</time> ·{' '}
+      <a href={photo.postUrl} className="underline underline-offset-4">
+        {tDest('photoOriginal')}
+      </a>
+    </>
+  )
   const matchingItineraries = GOFA_CURATED_ITINERARIES.filter((it) =>
     it.destinationSlugs.includes(destination.slug),
   )
@@ -182,6 +195,21 @@ export default async function DestinationDetailPage({
       {/* Main Content Body */}
       <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-12">
         <div className="lg:col-span-7">
+          {photos.hero && (
+            <figure data-photo={photos.hero.id} className="mb-10">
+              <Image
+                src={photos.hero.src}
+                alt={tField(photos.hero.alt, typedLocale)}
+                width={photos.hero.width}
+                height={photos.hero.height}
+                sizes="(min-width: 1024px) 700px, 100vw"
+                className="h-auto w-full"
+              />
+              <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
+                {photoCredit(photos.hero)}
+              </figcaption>
+            </figure>
+          )}
           <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
             {tDest('story')}
           </h2>
@@ -195,7 +223,7 @@ export default async function DestinationDetailPage({
           </div>
 
           {destination.satellite && source?.destination === destination.slug && (
-            <figure className="mt-8">
+            <figure data-satellite className="mt-8">
               <Image
                 src={destination.satellite.src}
                 alt={tField(destination.satellite.alt, typedLocale)}
@@ -300,6 +328,36 @@ export default async function DestinationDetailPage({
         </aside>
       </section>
 
+      {photos.gallery.length > 0 && (
+        <section aria-labelledby="photos-heading" className="border-t border-gofa-hair py-14">
+          <div className="mx-auto max-w-7xl px-6">
+            <h2 id="photos-heading" className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
+              {tDest('photosHeading')}
+            </h2>
+            <p className="mt-2 text-sm text-gofa-slate">{tDest('photosNotice')}</p>
+            <ul className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {photos.gallery.map((photo) => (
+                <li key={photo.id}>
+                  <figure data-photo={photo.id}>
+                    <Image
+                      src={photo.src}
+                      alt={tField(photo.alt, typedLocale)}
+                      width={photo.width}
+                      height={photo.height}
+                      sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                      className="h-auto w-full"
+                    />
+                    <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
+                      {photoCredit(photo)}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {destination.videos && destination.videos.length > 0 && (
         <section aria-labelledby="videos-heading" className="border-t border-gofa-hair py-14">
           <div className="mx-auto max-w-7xl px-6">
@@ -309,7 +367,7 @@ export default async function DestinationDetailPage({
             <p className="mt-2 text-sm text-gofa-slate">{tDest('videoNotice')}</p>
             <div className="mt-6 grid gap-8 md:grid-cols-2">
               {destination.videos.map((video) => (
-                // A plain block, not a figure: the page's one figure is its satellite image.
+                // A plain block, not a figure: figures here are the satellite view and photos.
                 <div key={video.youtubeId}>
                   <YouTubeEmbed
                     id={video.youtubeId}

@@ -1,0 +1,286 @@
+{
+  "source": {
+    "pageName": {
+      "en": "Gofa Zone Tourism Department",
+      "am": "የጎፋ ዞን ቱሪዝም መምሪያ"
+    },
+    "pageUrl": "https://www.facebook.com/profile.php?id=61587528870161"
+  },
+  "places": {
+    "melo-koza-omo-gorge-escarpment": [
+      {
+        "photoId": "122101101147250962",
+        "hero": true,
+        "alt": {
+          "en": "The Turmo twin waterfall falling into a green gorge, with a stream over rocks in front.",
+          "am": "የቱርሞ መንትያ ፏፏቴ ወደ አረንጓዴ ሸለቆ ሲወርድ፣ ከፊቱ በድንጋዮች ላይ የሚፈስ ጅረት።"
+        }
+      },
+      {
+        "photoId": "122101101159250962",
+        "alt": {
+          "en": "Several waterfalls across a forested gorge at Toba.",
+          "am": "በቶባ በደን በተሸፈነ ሸለቆ ላይ ያሉ በርካታ ፏፏቴዎች።"
+        }
+      },
+      {
+        "photoId": "122101101213250962",
+        "alt": {
+          "en": "The two falls of the Turmo twin waterfall side by side.",
+          "am": "የቱርሞ መንትያ ፏፏቴ ሁለቱ ፏፏቴዎች ጎን ለጎን።"
+        }
+      },
+      {
+        "photoId": "122137075581250962",
+        "alt": {
+          "en": "The Turmo twin waterfall in a misty green gorge.",
+          "am": "የቱርሞ መንትያ ፏፏቴ ጭጋጋማ በሆነ አረንጓዴ ሸለቆ ውስጥ።"
+        }
+      },
+      {
+        "photoId": "122133017811250962",
+        "alt": {
+          "en": "The Turmo twin waterfall seen from a viewpoint with a metal rail.",
+          "am": "የቱርሞ መንትያ ፏፏቴ የብረት መከለያ ካለው መመልከቻ ሲታይ።"
+        }
+      },
+      {
+        "photoId": "122137075791250962",
+        "alt": {
+          "en": "Stone steps zigzag down the slope beside the Turmo waterfall.",
+          "am": "ከቱርሞ ፏፏቴ አጠገብ በዳገቱ ላይ ዚግዛግ የሚወርዱ የድንጋይ ደረጃዎች።"
+        }
+      },
+      {
+        "photoId": "122129775807250962",
+        "alt": {
+          "en": "Visitors on the zigzag steps beside the Turmo waterfall.",
+          "am": "ከቱርሞ ፏፏቴ አጠገብ ባሉ ዚግዛግ ደረጃዎች ላይ ጎብኚዎች።"
+        },
+        "note": "Filed under Kawucha by Muse; it shows the Turmo steps, the same view as 122137075791250962."
+      },
+      {
+        "photoId": "122101101195250962",
+        "alt": {
+          "en": "The tall Turmo twin waterfall, with people small at its foot.",
+          "am": "ረጅሙ የቱርሞ መንትያ ፏፏቴ፣ ከሥሩ ትንሽ ሆነው የሚታዩ ሰዎች።"
+        }
+      },
+      {
+        "photoId": "122133018099250962",
+        "alt": {
+          "en": "A close view of one tall fall at Turmo.",
+          "am": "በቱርሞ ያለ አንድ ረጅም ፏፏቴ በቅርብ ሲታይ።"
+        }
+      }
+    ],
+    "sirso-protected-forest": [
+      {
+        "photoId": "122137479957250962",
+        "hero": true,
+        "alt": {
+          "en": "A forested mountain slope in Sirso protected forest under a blue sky.",
+          "am": "በሲርሶ ጥብቅ ደን በሰማያዊ ሰማይ ስር በደን የተሸፈነ የተራራ ቁልቁለት።"
+        }
+      },
+      {
+        "photoId": "122137479585250962",
+        "alt": {
+          "en": "The dense green canopy of Sirso forest seen from above.",
+          "am": "የሲርሶ ደን ጥቅጥቅ ያለ አረንጓዴ የዛፍ ጣሪያ ከላይ ሲታይ።"
+        }
+      },
+      {
+        "photoId": "122137479693250962",
+        "alt": {
+          "en": "Sirso forest and a mountain ridge seen from above.",
+          "am": "የሲርሶ ደንና የተራራ ሸንተረር ከላይ ሲታዩ።"
+        }
+      },
+      {
+        "photoId": "122137479657250962",
+        "alt": {
+          "en": "Green fields in front of the forest at Sirso.",
+          "am": "በሲርሶ ከደኑ ፊት ያሉ አረንጓዴ ማሳዎች።"
+        }
+      },
+      {
+        "photoId": "122125745061250962",
+        "alt": {
+          "en": "Tents and a small campfire among the trees at Sirso.",
+          "am": "በሲርሶ በዛፎች መካከል ድንኳኖችና ትንሽ የካምፕ እሳት።"
+        }
+      },
+      {
+        "photoId": "122125745157250962",
+        "alt": {
+          "en": "A large tree crown in Sirso forest.",
+          "am": "በሲርሶ ደን ያለ ትልቅ የዛፍ ቅርንጫፍ።"
+        }
+      },
+      {
+        "photoId": "122137479633250962",
+        "alt": {
+          "en": "A forested hillside at Sirso.",
+          "am": "በሲርሶ በደን የተሸፈነ ኮረብታ።"
+        }
+      },
+      {
+        "photoId": "122137479723250962",
+        "alt": {
+          "en": "A forested mountain at Sirso.",
+          "am": "በሲርሶ በደን የተሸፈነ ተራራ።"
+        }
+      }
+    ],
+    "kawucha-protected-forest": [
+      {
+        "photoId": "122125497297250962",
+        "hero": true,
+        "alt": {
+          "en": "A stone-paved path between trees in Kawucha forest.",
+          "am": "በቃውጫ ደን በዛፎች መካከል በድንጋይ የተነጠፈ መንገድ።"
+        }
+      }
+    ],
+    "sawla-highland-skyline-and-market": [
+      {
+        "photoId": "122120896977250962",
+        "hero": true,
+        "alt": {
+          "en": "Sawla town from the air, with a main road running between houses and trees.",
+          "am": "የሳውላ ከተማ ከአየር ላይ፤ በቤቶችና በዛፎች መካከል የሚያልፍ ዋና መንገድ።"
+        }
+      },
+      {
+        "photoId": "122136806271250962",
+        "alt": {
+          "en": "The new paved walkway with street lamps on the Awla corridor in Sawla.",
+          "am": "በሳውላ አውላ ኮሪደር ላይ የመንገድ መብራቶች ያሉት አዲሱ የእግረኛ መንገድ።"
+        }
+      },
+      {
+        "photoId": "122135891859250962",
+        "alt": {
+          "en": "Duza St Gabriel church in Sawla on its feast day, with a crowd dressed in white.",
+          "am": "የሳውላ ዱዛ ቅዱስ ገብርኤል ቤተ ክርስቲያን በዓመታዊ በዓሉ ቀን፣ ነጭ የለበሰ ሕዝብ።"
+        }
+      }
+    ],
+    "maze-valley-wildlife-corridor-zala": [
+      {
+        "photoId": "122139065217250962",
+        "hero": true,
+        "alt": {
+          "en": "A wide steaming pool at Bilbo Fil Wuha in Maze National Park, with visitors behind it.",
+          "am": "በማዜ ብሔራዊ ፓርክ ብልቦ ፍል ውሃ ሰፊ የሚተን ኩሬ፣ ከኋላው ጎብኚዎች።"
+        }
+      },
+      {
+        "photoId": "122139065091250962",
+        "alt": {
+          "en": "Steam rising from a channel of hot water through tall grass at Bilbo Fil Wuha.",
+          "am": "በብልቦ ፍል ውሃ በረጅም ሣር መካከል ከሚፈስ ሙቅ ውሃ የሚወጣ እንፋሎት።"
+        }
+      },
+      {
+        "photoId": "122139065259250962",
+        "alt": {
+          "en": "Visitors walking through tall green grass in Maze National Park.",
+          "am": "በማዜ ብሔራዊ ፓርክ በረጅም አረንጓዴ ሣር ውስጥ የሚጓዙ ጎብኚዎች።"
+        }
+      }
+    ],
+    "bulki-and-gezei-gofa-cloud-ridges": [
+      {
+        "photoId": "122112717471250962",
+        "hero": true,
+        "alt": {
+          "en": "The old stone and brick Mindire mission building in Bulki woreda.",
+          "am": "በቡልቂ ወረዳ የሚገኘው የሚንዲሬ ሚሲዮን አሮጌ የድንጋይና የጡብ ሕንፃ።"
+        }
+      }
+    ],
+    "silo-protected-forest": [
+      {
+        "photoId": "122137152357250962",
+        "hero": true,
+        "alt": {
+          "en": "Mist over forested hills in Silo protected forest.",
+          "am": "በሲሎ ጥብቅ ደን በደን በተሸፈኑ ኮረብታዎች ላይ ያለ ጭጋግ።"
+        }
+      },
+      {
+        "photoId": "122137152483250962",
+        "alt": {
+          "en": "Forest canopy on a hillside at Silo.",
+          "am": "በሲሎ በኮረብታ ላይ ያለ የደን ሽፋን።"
+        }
+      },
+      {
+        "photoId": "122137152465250962",
+        "alt": {
+          "en": "Flowering shrubs below forested hills at Silo.",
+          "am": "በሲሎ በደን ከተሸፈኑ ኮረብታዎች በታች ያሉ አበባ ያላቸው ቁጥቋጦዎች።"
+        }
+      }
+    ],
+    "omo-river-demba-gofa": [
+      {
+        "photoId": "122107600491250962",
+        "hero": true,
+        "alt": {
+          "en": "The Omo River in a valley between forested mountains in Demba Gofa.",
+          "am": "በደምባ ጎፋ በደን በተሸፈኑ ተራሮች መካከል ባለ ሸለቆ ውስጥ የሚፈሰው የኦሞ ወንዝ።"
+        }
+      },
+      {
+        "photoId": "122130427797250962",
+        "alt": {
+          "en": "The wide, muddy Omo River with green hills behind.",
+          "am": "ሰፊውና ደፍራሳው የኦሞ ወንዝ፣ ከኋላው አረንጓዴ ኮረብታዎች።"
+        }
+      },
+      {
+        "photoId": "122130428025250962",
+        "alt": {
+          "en": "An orange-coloured spring among rocks and grass, from the same post.",
+          "am": "በዚሁ ልጥፍ የሚታይ በድንጋዮችና በሣር መካከል ያለ ብርቱካናማ ቀለም ያለው ምንጭ።"
+        }
+      }
+    ],
+    "gelta-st-michael-church": [
+      {
+        "photoId": "122110187379250962",
+        "hero": true,
+        "alt": {
+          "en": "Gelta St Michael church, a round building with a yellow conical roof, among tall trees.",
+          "am": "የገልታ ቅዱስ ሚካኤል ቤተ ክርስቲያን፤ ቢጫ ሾጣጣ ጣሪያ ያለው ክብ ሕንፃ በረጃጅም ዛፎች መካከል።"
+        }
+      },
+      {
+        "photoId": "122110187415250962",
+        "alt": {
+          "en": "Gelta St Michael church with a red and turquoise roof, seen across the grass.",
+          "am": "ቀይና ሰማያዊ ጣሪያ ያለው የገልታ ቅዱስ ሚካኤል ቤተ ክርስቲያን ከሣሩ ማዶ ሲታይ።"
+        }
+      }
+    ],
+    "uba-debre-tsehay-museum": [
+      {
+        "photoId": "122110078227250962",
+        "alt": {
+          "en": "Clay pots, gourds, spears and an animal skin on display at the museum.",
+          "am": "በሙዝየሙ ለዕይታ የቀረቡ የሸክላ ዕቃዎች፣ ቅሎች፣ ጦሮችና የእንስሳ ቆዳ።"
+        }
+      },
+      {
+        "photoId": "122110078593250962",
+        "alt": {
+          "en": "A large clay pot in a rope holder next to a decorated gourd.",
+          "am": "በገመድ መያዣ ውስጥ ያለ ትልቅ የሸክላ ዕቃ ከያጌጠ ቅል አጠገብ።"
+        }
+      }
+    ]
+  }
+}

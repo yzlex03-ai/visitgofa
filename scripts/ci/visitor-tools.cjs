@@ -110,11 +110,21 @@ async function checkVisitorTools(context, origin, locale, labels) {
   const guides = await page
     .locator('main a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
-  assert.equal(new Set(guides).size, 9)
-  // The royal hilltop has no clear satellite crop, and the three places added
-  // from the zone's own posts have no photo yet.
-  const withoutPhoto = ['royal-hilltop', 'kawucha-protected-forest', 'womba-waterfall', 'sirso-protected-forest']
+  assert.equal(new Set(guides).size, 13)
+  // The royal hilltop has no clear satellite crop, and the places added from
+  // the zone's own posts have none either.
+  const withoutSatellite = [
+    'royal-hilltop',
+    'kawucha-protected-forest',
+    'womba-waterfall',
+    'sirso-protected-forest',
+    'silo-protected-forest',
+    'omo-river-demba-gofa',
+    'gelta-st-michael-church',
+    'uba-debre-tsehay-museum',
+  ]
   let photos = 0
+  let zonePhotos = 0
   for (const url of new Set(guides)) {
     await open(page, url)
     assert.ok((await page.locator('main h1').innerText()).length > 0)
@@ -125,8 +135,25 @@ async function checkVisitorTools(context, origin, locale, labels) {
       await page.locator('section[aria-labelledby=sources] h2#sources time').innerText(),
       /^\d{4}-\d\d-\d\d$/,
     )
-    const figure = page.locator('main figure')
-    if (withoutPhoto.some((slug) => url.includes(slug))) {
+    // Photos from the Tourism Department's posts: each one loads, has alt
+    // text, and is credited with its date and a link to the original post.
+    const zoneFigures = page.locator('main figure[data-photo]')
+    for (let i = 0; i < (await zoneFigures.count()); i++) {
+      const zoneFigure = zoneFigures.nth(i)
+      await zoneFigure.scrollIntoViewIfNeeded()
+      const img = zoneFigure.locator('img')
+      await img.evaluate((el) => el.decode())
+      assert.ok(await img.evaluate((el) => el.naturalWidth > 0 && el.alt.length > 10), url)
+      const postLink = zoneFigure.locator('figcaption a')
+      assert.match(
+        await postLink.getAttribute('href'),
+        /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+      )
+      assert.match(await zoneFigure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+      zonePhotos++
+    }
+    const figure = page.locator('main figure[data-satellite]')
+    if (withoutSatellite.some((slug) => url.includes(slug))) {
       assert.equal(await figure.count(), 0)
       continue
     }
@@ -176,9 +203,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
     photos++
   }
   assert.equal(photos, 5)
+  assert.equal(zonePhotos, 35)
   console.log(
     locale,
-    'nine sourced destination guides and five decoded satellite views with matched source links, times and attribution on mobile',
+    'thirteen sourced destination guides, five decoded satellite views and 35 credited zone photos with source links and times on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.
@@ -357,8 +385,8 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   `)
   assert.deepEqual(counts, {
     scheduled: 0,
-    // Nine places; the three added from the zone's posts have no map pin yet.
-    guides: 9,
+    // Thirteen places; the seven added from the zone's posts have no map pin yet.
+    guides: 13,
     pins: 5,
     distances: 0,
     plans: 3,

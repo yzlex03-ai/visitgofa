@@ -113,7 +113,11 @@
     "tour360Heading": "360° tour",
     "tour360Credit": "Tour by",
     "kmAway": "km in a straight line",
-    "newPlaceNotice": "This place was added from the zone's own posts and videos. Its location and access are still being checked."
+    "newPlaceNotice": "This place was added from the zone's own posts and videos. Its location and access are still being checked.",
+    "photoBy": "Photo:",
+    "photoOriginal": "Original post",
+    "photosHeading": "Photos",
+    "photosNotice": "These photos come from the Gofa Zone Tourism Department's Facebook page, used with the zone's permission."
   },
   "Footer": {
     "about": "VisitGofa is an independent, open-source guide to Gofa Zone in English and Amharic. Each guide lists its sources and the date it was checked.",
