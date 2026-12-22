@@ -203,6 +203,11 @@ export default async function DestinationDetailPage({
                 width={photos.hero.width}
                 height={photos.hero.height}
                 sizes="(min-width: 1024px) 700px, 100vw"
+                // The department's photos are already small JPEGs (1040 px wide
+                // at most), so serve them as they are, like the satellite view.
+                // The image optimizer under next start left the Maze photo's
+                // request open in CI until the browser test gave up.
+                unoptimized
                 className="h-auto w-full"
               />
               <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
@@ -345,6 +350,7 @@ export default async function DestinationDetailPage({
                       width={photo.width}
                       height={photo.height}
                       sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                      unoptimized
                       className="h-auto w-full"
                     />
                     <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
