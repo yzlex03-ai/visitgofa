@@ -90,8 +90,8 @@ export const ILLUSTRATIVE_FX_CONVERSION_CONFIG = {
   configuredAtDate: '2026-11-26',
   rateType: 'manually_configured_illustrative_rate' as const,
   disclosure: {
-    en: 'Illustrative planning conversion rate manually configured on 2026-11-26 at 1 USD = 125.00 ETB. All ETB and USD figures below are non-binding planning estimates and are NOT confirmed supplier quotations.',
-    am: 'ለጉዞ እቅድ ማሳያ ብቻ በ2026-11-26 የተቀመጠ የምንዛሬ ተመን (1 USD = 125.00 ETB)። ከታች የተዘረዘሩት የብር (ETB) እና የዶላር (USD) ዋጋዎች ለእቅድ ግምት ብቻ የቀረቡ ሲሆኑ የተረጋገጡ የአቅራቢዎች ዋጋ አይደሉም።',
+    en: 'Example exchange rate set by hand on 26 November 2026: 1 USD = 125.00 ETB. All ETB and USD amounts below are rough planning estimates, not prices from any hotel, guide or driver.',
+    am: 'በእጅ የተቀመጠ የምሳሌ ምንዛሬ ተመን፣ ኅዳር 26 ቀን 2026 (እ.ኤ.አ.)፦ 1 USD = 125.00 ETB። ከታች ያሉት የብርና የዶላር መጠኖች ለእቅድ የሚሆኑ ግምቶች ብቻ ናቸው፤ ከሆቴል፣ ከአስጎብኚ ወይም ከሹፌር የተገኙ ዋጋዎች አይደሉም።',
   },
 }
 
@@ -135,16 +135,16 @@ export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
     key: 'green_harvest_shoulder',
     monthsLabel: { en: 'March – May', am: 'መጋቢት – ግንቦት' },
     title: {
-      en: 'Emerald Shoulder Season, White Honey Flora & Coffee Flowering',
-      am: 'የበልግ አረንጓዴ ወቅት፣ የነጭ ማር አበባ እና የደን ቡና ወቅት',
+      en: 'Short rains, March to May',
+      am: 'የበልግ ዝናብ፣ ከመጋቢት እስከ ግንቦት',
     },
     weatherAndTerrainSummary: {
-      en: 'Intermittent spring showers turn the Gezei Gofa and Oyda terraces vibrant green, coinciding with highland honey flora and shade-coffee blossoms.',
-      am: 'መጠነኛ የበልግ ዝናብ የገዜ ጎፋ እና የኦይዳ እርከኖችን አረንጓዴ የሚያለብስበት፣ የደጋ ነጭ ማር አበባ እና የደን ቡና የሚያብብበት ወቅት።',
+      en: 'Short spring rains turn the hills and terraces green. Expect showers on some afternoons.',
+      am: 'የበልግ ዝናብ ኮረብታዎቹንና እርከኖቹን አረንጓዴ ያደርጋል። አንዳንድ ከሰዓቶች ዝናብ ሊኖር ይችላል።',
     },
     roadAnd4x4Advisory: {
-      en: 'Afternoon showers can make clay ridge tracks slippery; schedule escarpment drives in the morning with a 4x4 vehicle.',
-      am: 'የከሰዓት ዝናብ የሸክላ መንገዶችን ሊያዳልጥ ስለሚችል የተራራ ጉዞዎችን በማለዳ በ4x4 ተሽከርካሪ ማድረግ ይመከራል።',
+      en: 'Rain can make dirt roads slippery in the afternoon, so plan longer drives for the morning.',
+      am: 'ዝናብ ከሰዓት በኋላ የአፈር መንገዶችን ሊያዳልጥ ስለሚችል ረጅም ጉዞዎችን ለጠዋት ያቅዱ።',
     },
     recommendedDestinationSlugs: [
       'sawla-highland-skyline-and-market',
@@ -165,8 +165,8 @@ export const GOFA_SEASONAL_GUIDES: SeasonalPlanningGuide[] = [
       am: 'በቡልቂና በመሎ ኮዛ ደጋማ አካባቢዎች ከባድ ዝናብና ጥቅጥቅ ያለ ጭጋግ እይታን ሊጋርዱ ይችላሉ።',
     },
     roadAnd4x4Advisory: {
-      en: 'ADVISORY: Unpaved escarpment tracks require experienced local drivers and 4WD with low-range gearing; check local road conditions in Sawla before departing.',
-      am: 'ማሳሰቢያ፦ ያልተነጠፉ የተራራ መንገዶች ልምድ ያለው ሹፌር እና ጠንካራ 4x4 ተሽከርካሪ ይጠይቃሉ፤ ከመነሳትዎ በፊት በሳውላ የመንገድ ሁኔታን ያረጋግጡ።',
+      en: 'Some dirt roads need an experienced local driver and a four-wheel-drive vehicle in the rains. Ask in Sawla about road conditions before you leave.',
+      am: 'በዝናብ ወቅት አንዳንድ የአፈር መንገዶች ልምድ ያለው የአካባቢ ሹፌርና ባለ አራት እግር ተሽከርካሪ ይጠይቃሉ። ከመነሳትዎ በፊት ስለ መንገዱ ሁኔታ በሳውላ ይጠይቁ።',
     },
     recommendedDestinationSlugs: [
       'sawla-highland-skyline-and-market',
@@ -179,46 +179,46 @@ export const GOFA_GATEWAY_CORRIDORS: GatewayAccessCorridor[] = [
   {
     id: 'arba-minch-to-sawla',
     originName: {
-      en: 'Arba Minch Airport (AMH) → Sawla Administrative Capital',
-      am: 'ከአርባ ምንጭ አውሮፕላን ማረፊያ (AMH) → ሳውላ ዋና ከተማ',
+      en: 'From Arba Minch airport to Sawla',
+      am: 'ከአርባ ምንጭ አውሮፕላን ማረፊያ ወደ ሳውላ',
     },
     transportModeLabel: {
-      en: 'Domestic Flight to AMH + Overland 4x4 or Regional Minibus',
-      am: 'የአገር ውስጥ በረራ ወደ አርባ ምንጭ + የ4x4 ወይም የሕዝብ ትራንስፖርት',
+      en: 'Fly to Arba Minch, then go on by car or minibus',
+      am: 'ወደ አርባ ምንጭ በአውሮፕላን፣ ከዚያም በመኪና ወይም በሚኒባስ',
     },
     logisticsAdvisory: {
-      en: 'Primary air-to-road gateway for domestic and international visitors connecting from Addis Ababa Bole International Airport (ADD).',
-      am: 'ከአዲስ አበባ ቦሌ አውሮፕላን ማረፊያ (ADD) በአርባ ምንጭ በኩል ወደ ጎፋ ዞን ለሚገቡ ጎብኚዎች ዋና መግቢያ መስመር።',
+      en: 'The usual way in for visitors flying from Addis Ababa. Ask locally how long the road to Sawla takes.',
+      am: 'ከአዲስ አበባ በአውሮፕላን ለሚመጡ ጎብኚዎች የተለመደው መግቢያ። ወደ ሳውላ ያለው መንገድ ምን ያህል ጊዜ እንደሚወስድ በአካባቢው ይጠይቁ።',
     },
   },
   {
     id: 'wolaita-sodo-to-sawla',
     originName: {
-      en: 'Wolaita Sodo → Sawla Northern Overland Corridor',
-      am: 'ከወላይታ ሶዶ → ሳውላ ሰሜናዊ የየብስ መስመር',
+      en: 'From Wolaita Sodo to Sawla by road',
+      am: 'ከወላይታ ሶዶ ወደ ሳውላ በመንገድ',
     },
     transportModeLabel: {
-      en: 'Overland 4x4 or Inter-City Bus from Addis Ababa / Hawassa / Sodo',
-      am: 'ከአዲስ አበባ / ሀዋሳ / ሶዶ በ4x4 ወይም በአገር አቋራጭ አውቶቡስ',
+      en: 'By car or long-distance bus from Addis Ababa, Hawassa or Sodo',
+      am: 'ከአዲስ አበባ፣ ከሀዋሳ ወይም ከሶዶ በመኪና ወይም በአገር አቋራጭ አውቶቡስ',
     },
     logisticsAdvisory: {
-      en: 'Direct northern approach descending into the Gofa Zone highlands via Sawla.',
-      am: 'ከሰሜን አቅጣጫ በቀጥታ ወደ ሳውላ እና የጎፋ ደጋማ አካባቢዎች የሚያስገባ መስመር።',
+      en: 'The road route from the north, arriving in Sawla.',
+      am: 'ከሰሜን በኩል ሳውላ የሚደርሰው የመንገድ መስመር።',
     },
   },
   {
     id: 'jinka-to-sawla-maze',
     originName: {
-      en: 'Jinka Airport (BCO) → Maze Valley & Sawla Southern Circuit',
-      am: 'ከጂንካ አውሮፕላን ማረፊያ (BCO) → የማዜ ሸለቆ እና ሳውላ ደቡባዊ መስመር',
+      en: 'From Jinka airport to Maze and Sawla',
+      am: 'ከጂንካ አውሮፕላን ማረፊያ ወደ ማዜና ሳውላ',
     },
     transportModeLabel: {
-      en: '4x4 Overland Circuit Linking Lower Omo & Gofa Highlands',
-      am: 'የታችኛውን ኦሞ ሸለቆ ከጎፋ ደጋማ ተራሮች ጋር የሚያገናኝ የ4x4 መስመር',
+      en: 'By four-wheel-drive car from South Omo',
+      am: 'ከደቡብ ኦሞ በባለ አራት እግር መኪና',
     },
     logisticsAdvisory: {
-      en: 'Ideal for travelers combining a lower Omo Valley cultural circuit with Gofa’s cooler cloud forests and Maze wildlife tracking.',
-      am: 'የታችኛውን ኦሞ ሸለቆ ጉብኝት ከጎፋ ቀዝቃዛ ደጋማ ደኖች እና ከማዜ የዱር እንስሳት ጉብኝት ጋር ለሚያጣምሩ ተጓዦች ተመራጭ መስመር።',
+      en: 'For visitors who are also visiting South Omo. Ask a local operator whether the road is open before you plan it.',
+      am: 'ደቡብ ኦሞንም ለሚጎበኙ ጎብኚዎች። ከማቀድዎ በፊት መንገዱ ክፍት መሆኑን የአካባቢ አስጎብኚ ድርጅት ይጠይቁ።',
     },
   },
 ]
@@ -260,8 +260,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 1,
         stageTitle: {
-          en: 'Day 1: Sawla Highland Skyline, Dunguze Looms & Traditional Buna Ceremony',
-          am: 'ቀን 1፦ የሳውላ ከተማ እይታ፣ የዱንጉዜ ሽመና እና ባህላዊ የቡና ሥነ-ሥርዓት',
+          en: 'Day 1 · Sawla town and a coffee ceremony',
+          am: 'ቀን 1 · የሳውላ ከተማና የቡና ሥነ ሥርዓት',
         },
         overnightBase: { en: 'Sawla Town', am: 'ሳውላ ከተማ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
@@ -270,8 +270,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           am: 'የትኞቹ መንገዶች ክፍት እንደሆኑ ይጠይቁ። ገበያ ውስጥ ፎቶ ከማንሳትዎ በፊት ፈቃድ ያግኙ።',
         },
         accommodationRecommendation: {
-          en: 'Town hotel in Sawla (see Sample Listing: Sawla Gateway Hotel [Sample Listing] in Directory)',
-          am: 'በሳውላ የከተማ ሆቴል (በማውጫው ውስጥ የሙከራ ዝርዝር፦ ሳውላ ጌትዌይ ሆቴል ይመልከቱ)',
+          en: 'A hotel in Sawla town',
+          am: 'በሳውላ ከተማ ያለ ሆቴል',
         },
         relatedBusinessSlugs: [
           'sample-sawla-gateway-hotel',
@@ -280,12 +280,12 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Explore Sawla’s Dunguze handwoven textile and highland white-honey market stalls',
-            am: 'የሳውላ የዱንጉዜ ባህላዊ ሽመና እና የደጋ ነጭ ማር የገበያ ማዕከላትን መጎብኘት',
+            en: 'Walk around Sawla town and its market. Ask locally which day the market is busiest.',
+            am: 'በሳውላ ከተማና በገበያው ይዘዋወሩ። ገበያው በየትኛው ቀን እንደሚደምቅ በአካባቢው ይጠይቁ።',
           },
           {
-            en: 'Attend an evening highland coffee ceremony and traditional Gofa dinner',
-            am: 'የምሽት ባህላዊ የቡና ሥነ-ሥርዓት እና የጎፋ ባህላዊ እራት መቋደስ',
+            en: 'Ask your host or guide about joining a coffee ceremony',
+            am: 'በቡና ሥነ ሥርዓት ስለመሳተፍ አስተናጋጅዎን ወይም አስጎብኚዎን ይጠይቁ',
           },
         ],
       },
@@ -312,20 +312,20 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
             am: 'ስለ ሎቴ የንጉሥ መቀመጫ የአካባቢውን ታሪክ አዋቂ ይጠይቁ',
           },
           {
-            en: 'Panoramic photography over the Sawla basin and Demba Gofa ridges',
-            am: 'የሳውላ ሸለቆን እና የደምባ ጎፋ ተራሮችን ከከፍታ ላይ መመልከት',
+            en: 'Look out over Sawla and the hills around it',
+            am: 'ሳውላንና ዙሪያውን ያሉ ኮረብታዎች ይመልከቱ',
           },
         ],
       },
     ],
     recommendedSeasons: ['dry_highland_peak', 'green_harvest_shoulder'],
     bestSeasonSummary: {
-      en: 'Best from October to May for clear hilltop vistas and dry ridge footpaths.',
-      am: 'ከጥቅምት እስከ ግንቦት ለጠራ የተራራ እይታ እና ለደረቅ የእግር ጉዞ መስመር ተመራጭ ነው።',
+      en: 'October to May is usually drier, which makes walking easier.',
+      am: 'ከጥቅምት እስከ ግንቦት ብዙ ጊዜ ደረቅ ስለሆነ የእግር ጉዞ ይቀላል።',
     },
     safetyAndLogisticsGuidance: {
-      en: 'Respect local community protocol at royal heritage sites by travelling with an accredited local guide and requesting permission before photographing elders.',
-      am: 'በታሪካዊ የነገሥታት ስፍራዎች የአካባቢውን ባህል ለማክበር ከአካባቢው አስጎብኚ ጋር ይጓዙ፤ ፎቶ ከማንሳትዎ በፊት ፈቃድ ይጠይቁ።',
+      en: 'Visit heritage sites with a local guide, and ask before you photograph people.',
+      am: 'ታሪካዊ ስፍራዎችን ከአካባቢ አስጎብኚ ጋር ይጎብኙ፤ ሰዎችን ፎቶ ከማንሳትዎ በፊት ይጠይቁ።',
     },
     illustrativeDefaultBudget: {
       partySizeBasis: 2,
@@ -389,12 +389,12 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           'ancient-gofa-royal-hilltop-heritage',
         ],
         roadAndTrailConditionNote: {
-          en: 'Gravel and mountain track; bring layered clothing for cooler hilltop breezes.',
-          am: 'የጠጠር እና የተራራ መንገድ፤ ለደጋው ቅዝቃዜ ተደራራቢ ልብስ ይያዙ።',
+          en: 'Gravel and mountain roads. Bring warm layers for the hills.',
+          am: 'የጠጠርና የተራራ መንገዶች። ለደጋው ሙቀት የሚሰጡ ተደራራቢ ልብሶች ይያዙ።',
         },
         accommodationRecommendation: {
-          en: 'Sawla town hotel (Sample Listing: Sawla Gateway Hotel [Sample Listing])',
-          am: 'የሳውላ ከተማ ሆቴል (የሙከራ ዝርዝር፦ ሳውላ ጌትዌይ ሆቴል)',
+          en: 'A hotel in Sawla town',
+          am: 'በሳውላ ከተማ ያለ ሆቴል',
         },
         relatedBusinessSlugs: [
           'sample-sawla-gateway-hotel',
@@ -410,12 +410,12 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 2,
         stageTitle: {
-          en: 'Day 2: Sawla → Bulki (Gezei Gofa) Cloud Forest Corridor',
-          am: 'ቀን 2፦ ከሳውላ → ቡልቂ (ገዜ ጎፋ) ጭጋጋማ ደን መስመር',
+          en: 'Day 2 · Sawla to Bulki',
+          am: 'ቀን 2 · ከሳውላ ወደ ቡልቂ',
         },
         overnightBase: {
-          en: 'Bulki Highland Town',
-          am: 'ቡልቂ ደጋማ ከተማ',
+          en: 'Bulki',
+          am: 'ቡልቂ',
         },
         destinationSlugs: ['bulki-and-gezei-gofa-cloud-ridges'],
         roadAndTrailConditionNote: {
@@ -423,8 +423,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           am: 'ለእግር ጉዞ ከከተማ ከመውጣትዎ በፊት የገዜ ጎፋን የመንገድ ሁኔታ ያረጋግጡ።',
         },
         accommodationRecommendation: {
-          en: 'Highland guesthouse in Bulki (Sample Listing: Bulki Cloud Ridge Guesthouse [Sample Listing])',
-          am: 'በቡልቂ የደጋ እንግዳ ማረፊያ (የሙከራ ዝርዝር፦ ቡልኪ ደጋ እንግዳ ማረፊያ)',
+          en: 'A guesthouse in Bulki',
+          am: 'በቡልቂ ያለ የእንግዳ ማረፊያ',
         },
         relatedBusinessSlugs: [
           'sample-bulki-highland-guesthouse',
@@ -432,71 +432,71 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Trek through highland bamboo groves and giant enset gardens around Bulki',
-            am: 'በቡልቂ ዙሪያ በሚገኙ የቀርከሃ ደኖች እና የእንሰት ማሳዎች ውስጥ የእግር ጉዞ',
+            en: 'Walk with a local guide among the farms and bamboo around Bulki',
+            am: 'በቡልቂ ዙሪያ ባሉ እርሻዎችና የቀርከሃ ቦታዎች ከአካባቢ አስጎብኚ ጋር በእግር ይጓዙ',
           },
           {
-            en: 'Visit Gezei Gofa Dunguze weavers and white-honey apiculture homesteads',
-            am: 'የገዜ ጎፋ የዱንጉዜ ሸማኔዎችን እና የደጋ ነጭ ማር አምራቾችን መጎብኘት',
+            en: 'Ask your guide which craft workshops or farms welcome visitors',
+            am: 'የትኞቹ የእጅ ሥራ ቦታዎች ወይም እርሻዎች ጎብኚዎችን እንደሚቀበሉ አስጎብኚዎን ይጠይቁ',
           },
         ],
       },
       {
         dayNumber: 3,
         stageTitle: {
-          en: 'Day 3: Bulki → Oyda Cultural Villages & Sculpted Terraces Traverse',
-          am: 'ቀን 3፦ ከቡልቂ → የኦይዳ ባህላዊ መንደሮች እና የእርከን ተራሮች ጉዞ',
+          en: 'Day 3 · Bulki to Oyda',
+          am: 'ቀን 3 · ከቡልቂ ወደ ኦይዳ',
         },
         overnightBase: {
-          en: 'Oyda / Bulki Highland Base',
-          am: 'ኦይዳ / ቡልቂ ማረፊያ',
+          en: 'Oyda or Bulki',
+          am: 'ኦይዳ ወይም ቡልቂ',
         },
         destinationSlugs: ['oyda-cultural-villages-and-terraces'],
         roadAndTrailConditionNote: {
-          en: 'Stepped agricultural footpaths and hillside tracks; sturdy hiking boots required.',
-          am: 'የእርከን መንገዶች እና ኮረብታማ መስመሮች፤ ለእግር ጉዞ ምቹ ጫማ ያስፈልጋል።',
+          en: 'Footpaths between terraced fields. Wear shoes with a good grip.',
+          am: 'በእርከን ማሳዎች መካከል ያሉ የእግር መንገዶች። የማያዳልጥ ጫማ ያድርጉ።',
         },
         accommodationRecommendation: {
-          en: 'Bulki guesthouse or return transfer to Sawla',
-          am: 'በቡልቂ እንግዳ ማረፊያ ወይም ወደ ሳውላ መመለስ',
+          en: 'A guesthouse in Bulki, or back to Sawla',
+          am: 'በቡልቂ ያለ የእንግዳ ማረፊያ፣ ወይም ወደ ሳውላ መመለስ',
         },
         relatedBusinessSlugs: ['sample-oyda-buna-house'],
         activities: [
           {
-            en: 'Experience Oyda bamboo homestead architecture and highland Buna hospitality',
-            am: 'የኦይዳ ባህላዊ የቀርከሃ ቤት አሠራርን እና የደጋ ቡና መስተንግዶን መካፈል',
+            en: 'Visit an Oyda village with a host you have arranged in advance',
+            am: 'አስቀድመው ካዘጋጁት አስተናጋጅ ጋር የኦይዳ መንደርን ይጎብኙ',
           },
         ],
       },
       {
         dayNumber: 4,
         stageTitle: {
-          en: 'Day 4: Highland Descent to Sawla Spice & Textile Market',
-          am: 'ቀን 4፦ ወደ ሳውላ የቅመማ ቅመም እና የሸማ ገበያ መመለስ',
+          en: 'Day 4 · Back to Sawla',
+          am: 'ቀን 4 · ወደ ሳውላ መመለስ',
         },
-        overnightBase: { en: 'Sawla Departure Hub', am: 'ሳውላ የመልስ መነሻ' },
+        overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
         roadAndTrailConditionNote: {
-          en: 'Mountain descent; allow extra buffer time during wet months.',
-          am: 'ቁልቁለታማ የተራራ መንገድ፤ በዝናብ ወቅት ተጨማሪ ጊዜ ይመድቡ።',
+          en: 'A long downhill drive. Allow extra time in the rainy months.',
+          am: 'ረጅም ቁልቁለት መንገድ። በዝናብ ወራት ተጨማሪ ጊዜ ይመድቡ።',
         },
         accommodationRecommendation: {
-          en: 'Onward connection toward Arba Minch, Wolaita Sodo, or Jinka',
+          en: 'Travel on to Arba Minch, Wolaita Sodo or Jinka',
           am: 'ወደ አርባ ምንጭ፣ ወላይታ ሶዶ ወይም ጂንካ ጉዞ መቀጠል',
         },
         relatedBusinessSlugs: ['sample-sawla-cultural-kitchen'],
         activities: [
           {
-            en: 'Purchase traceable Gezei Gofa white honey, korarima pods, and Dunguze textiles in Sawla',
-            am: 'በሳውላ የገዜ ጎፋ ነጭ ማር፣ ኮረሪማ እና የዱንጉዜ ልብሶችን መሸመት',
+            en: 'Buy local goods at the Sawla market before you leave',
+            am: 'ከመነሳትዎ በፊት በሳውላ ገበያ የአካባቢ ምርቶችን ይግዙ',
           },
         ],
       },
     ],
     recommendedSeasons: ['dry_highland_peak', 'green_harvest_shoulder'],
     bestSeasonSummary: {
-      en: 'Ideal October–February for dry ridge trekking, or March–May for lush green terrace photography.',
-      am: 'ለደረቅ የእግር ጉዞ ከጥቅምት–የካቲት፣ ለአረንጓዴ የተፈጥሮ ውበት ከመጋቢት–ግንቦት ተመራጭ ነው።',
+      en: 'October to February is drier for walking. March to May is greener, with some rain.',
+      am: 'ከጥቅምት እስከ የካቲት ለእግር ጉዞ ደረቅ ነው። ከመጋቢት እስከ ግንቦት የበለጠ አረንጓዴ ሲሆን አንዳንድ ዝናብ አለ።',
     },
     safetyAndLogisticsGuidance: {
       en: 'Confirm transport and local access for each day. Carry warm clothing and rain protection.',
@@ -560,18 +560,18 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 1,
         stageTitle: {
-          en: 'Day 1: Arrival in Sawla & Highland Market Cultural Immersion',
-          am: 'ቀን 1፦ በሳውላ መድረስ እና የከተማው ባህላዊ ገበያ ጉብኝት',
+          en: 'Day 1 · Arrive in Sawla',
+          am: 'ቀን 1 · ሳውላ መድረስ',
         },
         overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
         roadAndTrailConditionNote: {
-          en: 'Confirm multi-day fuel, drinking water, and local guide coordination in Sawla.',
-          am: 'ለብዙ ቀናት የሚሆን ነዳጅ፣ የመጠጥ ውሃ እና የአስጎብኚ ቅንጅትን በሳውላ ያረጋግጡ።',
+          en: 'In Sawla, arrange fuel, drinking water and a guide for the days ahead.',
+          am: 'በሳውላ ለሚቀጥሉት ቀናት ነዳጅ፣ የመጠጥ ውሃና አስጎብኚ ያዘጋጁ።',
         },
         accommodationRecommendation: {
-          en: 'Sawla town hotel (Sample Listing: Sawla Gateway Hotel [Sample Listing])',
-          am: 'የሳውላ ከተማ ሆቴል (የሙከራ ዝርዝር፦ ሳውላ ጌትዌይ ሆቴል)',
+          en: 'A hotel in Sawla town',
+          am: 'በሳውላ ከተማ ያለ ሆቴል',
         },
         relatedBusinessSlugs: [
           'sample-sawla-gateway-hotel',
@@ -579,8 +579,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Meet expedition driver/guide and inspect Sawla’s Dunguze weaving quarter',
-            am: 'ከአስጎብኚው ጋር መገናኘት እና የሳውላ የዱንጉዜ ሽመና ሰፈርን መጎብኘት',
+            en: 'Meet your driver and guide, and walk around Sawla town',
+            am: 'ከሹፌርዎና ከአስጎብኚዎ ጋር ይገናኙ፤ በሳውላ ከተማ ይዘዋወሩ',
           },
         ],
       },
@@ -600,8 +600,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           am: 'ስለ ቡልቂ መንገድ ሁኔታ የአካባቢውን አሽከርካሪ ይጠይቁ።',
         },
         accommodationRecommendation: {
-          en: 'Bulki highland guesthouse (Sample Listing: Bulki Cloud Ridge Guesthouse [Sample Listing])',
-          am: 'የቡልቂ እንግዳ ማረፊያ (የሙከራ ዝርዝር፦ ቡልኪ ደጋ እንግዳ ማረፊያ)',
+          en: 'A guesthouse in Bulki',
+          am: 'በቡልቂ ያለ የእንግዳ ማረፊያ',
         },
         relatedBusinessSlugs: [
           'sample-bulki-highland-guesthouse',
@@ -617,14 +617,14 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 3,
         stageTitle: {
-          en: 'Day 3: Bulki → Oyda Terraced Villages Cultural Walk & Return to Sawla',
-          am: 'ቀን 3፦ ከቡልቂ → የኦይዳ ባህላዊ የእርከን መንደሮች ጉብኝት እና መልስ ወደ ሳውላ',
+          en: 'Day 3 · Oyda, then back to Sawla',
+          am: 'ቀን 3 · ኦይዳ፣ ከዚያም ወደ ሳውላ መመለስ',
         },
         overnightBase: { en: 'Sawla', am: 'ሳውላ' },
         destinationSlugs: ['oyda-cultural-villages-and-terraces'],
         roadAndTrailConditionNote: {
-          en: 'Terraced village footpaths and mountain road descent.',
-          am: 'የመንደር የእግር መንገዶች እና የተራራ መውረጃ።',
+          en: 'Village footpaths, then a downhill drive.',
+          am: 'የመንደር የእግር መንገዶች፣ ከዚያም ቁልቁለት የመኪና መንገድ።',
         },
         accommodationRecommendation: {
           en: 'Sawla town hotel',
@@ -633,8 +633,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         relatedBusinessSlugs: ['sample-oyda-buna-house'],
         activities: [
           {
-            en: 'Guided walk through Oyda’s contoured terraces and traditional bamboo compounds',
-            am: 'በኦይዳ የተራራ እርከኖች እና የቀርከሃ መንደሮች ውስጥ በአስጎብኚ የሚመራ ጉብኝት',
+            en: 'Walk through Oyda’s terraced fields with a local guide',
+            am: 'ከአካባቢ አስጎብኚ ጋር በኦይዳ የእርከን ማሳዎች ውስጥ ይጓዙ',
           },
         ],
       },
@@ -645,23 +645,23 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           am: 'ቀን 4፦ የመሎ ኮዛ ጉብኝት',
         },
         overnightBase: {
-          en: 'Laha / Melo Koza Highland Base',
-          am: 'ላሃ / መሎ ኮዛ ማረፊያ',
+          en: 'Laha, Melo Koza',
+          am: 'ላሃ፣ መሎ ኮዛ',
         },
         destinationSlugs: ['melo-koza-omo-gorge-escarpment'],
         roadAndTrailConditionNote: {
-          en: 'Remote northwestern escarpment corridor; high-clearance 4x4 mandatory.',
-          am: 'ሰሜን ምዕራብ የተራራ መስመር፤ ከፍ ያለ የ4x4 ተሽከርካሪ የግድ ያስፈልጋል።',
+          en: 'A long road to the far side of the zone. You need a four-wheel-drive vehicle with good clearance.',
+          am: 'ወደ ዞኑ ሩቅ ክፍል የሚወስድ ረጅም መንገድ። ከፍ ያለ ባለ አራት እግር ተሽከርካሪ ያስፈልጋል።',
         },
         accommodationRecommendation: {
-          en: 'Local guesthouse in Laha (Melo Koza) arranged via tour operator',
-          am: 'በላሃ (መሎ ኮዛ) በአስጎብኚ ድርጅት በኩል የሚዘጋጅ የእንግዳ ማረፊያ',
+          en: 'A local guesthouse in Laha, booked through a tour operator',
+          am: 'በአስጎብኚ ድርጅት በኩል የሚያዝ በላሃ ያለ የእንግዳ ማረፊያ',
         },
         relatedBusinessSlugs: ['sample-gofa-4x4-overland'],
         activities: [
           {
-            en: 'Walk beneath wild shade-grown Arabica coffee canopies and korarima spice gardens',
-            am: 'በተፈጥሮ ጥላ ስር በሚበቅሉ የአረቢካ ቡና ደኖች እና የኮረሪማ ማሳዎች ውስጥ መዘዋወር',
+            en: 'Walk in the Melo Koza countryside with a local guide',
+            am: 'ከአካባቢ አስጎብኚ ጋር በመሎ ኮዛ ገጠር ይጓዙ',
           },
         ],
       },
@@ -677,8 +677,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
           'sawla-highland-skyline-and-market',
         ],
         roadAndTrailConditionNote: {
-          en: 'Depart Laha by mid-morning to complete the highland drive in full daylight.',
-          am: 'ጉዞውን በቀን ብርሃን ለማጠናቀቅ ከላሃ በማለዳ መነሳት ይመከራል።',
+          en: 'Leave Laha by mid-morning so you finish the drive in daylight.',
+          am: 'ጉዞውን በቀን ብርሃን እንዲጨርሱ ከላሃ እስከ ረፋድ ይነሱ።',
         },
         accommodationRecommendation: {
           en: 'Sawla town hotel',
@@ -695,21 +695,21 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
       {
         dayNumber: 6,
         stageTitle: {
-          en: 'Day 6: Sawla → Zala → Maze Valley Wildlife & Savanna Corridor',
-          am: 'ቀን 6፦ ከሳውላ → ዛላ → የማዜ ሸለቆ የዱር እንስሳት እና ሳቫና መስመር',
+          en: 'Day 6 · Sawla to Maze National Park',
+          am: 'ቀን 6 · ከሳውላ ወደ ማዜ ብሔራዊ ፓርክ',
         },
         overnightBase: {
-          en: 'Maze Corridor Camp or Sawla Return',
-          am: 'የማዜ ካምፕ ወይም ሳውላ መልስ',
+          en: 'Near Maze, or back in Sawla',
+          am: 'በማዜ አቅራቢያ፣ ወይም ወደ ሳውላ መመለስ',
         },
         destinationSlugs: ['maze-valley-wildlife-corridor-zala'],
         roadAndTrailConditionNote: {
-          en: 'Lowland savanna tracks; coordinate park scout permits in advance.',
-          am: 'የቆላ ሳቫና መስመር፤ የፓርክ መግቢያ እና የስካውት ፈቃድ አስቀድመው ያዘጋጁ።',
+          en: 'Lowland dirt roads. Ask park staff about entry and a scout before you go.',
+          am: 'የቆላ የአፈር መንገዶች። ከመሄድዎ በፊት ስለ መግቢያና ስለ ስካውት የፓርኩን ሠራተኞች ይጠይቁ።',
         },
         accommodationRecommendation: {
-          en: 'Organized savanna camp or return to Sawla hotel',
-          am: 'የተዘጋጀ የሳቫና ካምፕ ወይም ወደ ሳውላ ሆቴል መመለስ',
+          en: 'A camp the park allows, or back to a hotel in Sawla',
+          am: 'ፓርኩ የሚፈቅደው ካምፕ፣ ወይም ወደ ሳውላ ሆቴል መመለስ',
         },
         relatedBusinessSlugs: [
           'sample-gofa-expeditions-operator',
@@ -717,22 +717,22 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         ],
         activities: [
           {
-            en: 'Guided wildlife walk tracking endemic Swayne’s hartebeest and riverine birdlife',
-            am: 'ብርቅዬውን የስዌይን ቆርኬ እና የወንዝ ዳርቻ አዕዋፋትን ከስካውት ጋር መመልከት',
+            en: 'Look for Swayne’s hartebeest and birds with a park scout',
+            am: 'ከፓርኩ ስካውት ጋር የስዌይን ቆርኬንና ወፎችን ይመልከቱ',
           },
         ],
       },
       {
         dayNumber: 7,
         stageTitle: {
-          en: 'Day 7: Morning Thermal Springs Walk, Return to Sawla & Onward Gateway Transfer',
-          am: 'ቀን 7፦ የማለዳ የፍልውሃ ጉብኝት፣ መልስ ወደ ሳውላ እና የመጨረሻ ሽኝት',
+          en: 'Day 7 · Back to Sawla and on your way',
+          am: 'ቀን 7 · ወደ ሳውላ መመለስና ጉዞ መቀጠል',
         },
         overnightBase: { en: 'Onward Departure', am: 'የመልስ ጉዞ' },
         destinationSlugs: ['sawla-highland-skyline-and-market'],
         roadAndTrailConditionNote: {
-          en: 'Allow sufficient buffer time for afternoon domestic flight check-ins at AMH or BCO.',
-          am: 'ለአውሮፕላን በረራ ተጨማሪ የመንገድ መጠባበቂያ ጊዜ ይመድቡ።',
+          en: 'If you are flying out of Arba Minch or Jinka, leave plenty of time for the road.',
+          am: 'ከአርባ ምንጭ ወይም ከጂንካ የሚበሩ ከሆነ ለመንገዱ በቂ ጊዜ ይተዉ።',
         },
         accommodationRecommendation: {
           en: 'Departure day',
@@ -741,8 +741,8 @@ export const GOFA_CURATED_ITINERARIES: GofaCuratedItinerary[] = [
         relatedBusinessSlugs: ['sample-dunguze-weaving-coop'],
         activities: [
           {
-            en: 'Final artisan souvenir stop in Sawla before onward departure',
-            am: 'ከመነሳትዎ በፊት በሳውላ የመጨረሻ የባህል ስጦታዎች ግብይት',
+            en: 'A last stop at the Sawla market before you leave',
+            am: 'ከመነሳትዎ በፊት በሳውላ ገበያ የመጨረሻ ጉብኝት',
           },
         ],
       },

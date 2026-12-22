@@ -1,4 +1,5 @@
 import type { AppLocale } from '@/i18n/routing'
+import { CLOTH } from '../lib/cloth-colours'
 
 export type CategorySlug = 'nature' | 'culture' | 'history' | 'adventure' | 'experiences'
 
@@ -12,6 +13,7 @@ export interface GofaCategory {
   title: BilingualText
   subtitle: BilingualText
   description: BilingualText
+  // The category's map pin colour, from the cloth palette.
   accentColor: string
   highlightStat: BilingualText
 }
@@ -39,7 +41,6 @@ export interface GofaDestination {
   highlights: BilingualText[]
   activities: BilingualText[]
   practicalTips: BilingualText[]
-  heroGradient: string
   featured: boolean
   // Optional facts. Leave a field out rather than guess; list it in toConfirm instead.
   facts?: {
@@ -80,7 +81,7 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Explore the grasslands of Maze National Park and the changing landscape of Melo Koza.',
       am: 'የማዜ ብሔራዊ ፓርክን የሣር ሜዳዎችና የመሎ ኮዛን የመሬት ገጽታ ይተዋወቁ።',
     },
-    accentColor: '#1B5E3F',
+    accentColor: CLOTH.greenDeep,
     highlightStat: { en: 'Maze and Melo Koza', am: 'ማዜና መሎ ኮዛ' },
   },
   {
@@ -94,7 +95,7 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Learn about Oyda through its language and the people who speak it. Ask a host before joining a community event.',
       am: 'ኦይዳን በቋንቋዋና በተናጋሪዎቿ ይተዋወቁ። በማኅበረሰቡ ዝግጅት ከመሳተፍዎ በፊት አስተናጋጅዎን ይጠይቁ።',
     },
-    accentColor: '#B45309',
+    accentColor: CLOTH.redDeep,
     highlightStat: { en: 'Language and community', am: 'ቋንቋና ማኅበረሰብ' },
   },
   {
@@ -108,7 +109,7 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Read about Lote, the royal court and the customary system of Woga.',
       am: 'ስለ ሎቴ፣ ስለ ንጉሣዊው መንበርና ስለ ዎጋ ባህላዊ ሥርዓት ያንብቡ።',
     },
-    accentColor: '#7C2D12',
+    accentColor: CLOTH.redDarker,
     highlightStat: { en: 'History and oral traditions', am: 'ታሪክና የቃል ትውፊት' },
   },
   {
@@ -122,7 +123,7 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Start in Bulki and check local access before planning excursions around the district.',
       am: 'ከቡልቂ ይጀምሩ። በወረዳው ውስጥ ጉዞ ከማቀድዎ በፊት የመንገድ ሁኔታን ያረጋግጡ።',
     },
-    accentColor: '#11422B',
+    accentColor: CLOTH.green,
     highlightStat: { en: 'Bulki and its surroundings', am: 'ቡልቂና አካባቢዋ' },
   },
   {
@@ -136,7 +137,7 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Find out what is in season and ask sellers about the crops grown around Sawla.',
       am: 'በወቅቱ ስለሚገኙና በሳውላ አካባቢ ስለሚበቅሉ ሰብሎች ነጋዴዎችን ይጠይቁ።',
     },
-    accentColor: '#92400E',
+    accentColor: CLOTH.ink,
     highlightStat: { en: 'Town and market', am: 'ከተማና ገበያ' },
   },
 ]
@@ -206,7 +207,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'መንገዶች በሳውላ ከተማ መሃል ሲገናኙ።',
       },
     },
-    heroGradient: 'linear-gradient(135deg, #11422B 0%, #1B5E3F 55%, #B45309 100%)',
     featured: true,
   },
   {
@@ -273,7 +273,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'በሁለት አረንጓዴ ሸለቆዎች መካከል የምትገኘው ቡልቂ ከላይ ስትታይ።',
       },
     },
-    heroGradient: 'linear-gradient(135deg, #0F172A 0%, #11422B 55%, #1B5E3F 100%)',
     featured: true,
   },
   {
@@ -335,7 +334,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'በማዜ አካባቢ ጠመዝማዛ መስመር የሚሠሩ ዕፅዋት።',
       },
     },
-    heroGradient: 'linear-gradient(135deg, #7C2D12 0%, #B45309 50%, #1B5E3F 100%)',
     featured: true,
   },
   {
@@ -402,7 +400,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'በመሎ ኮዛ አረንጓዴ ኮረብቶች መካከል የሚታዩ እርሻዎች።',
       },
     },
-    heroGradient: 'linear-gradient(135deg, #11422B 0%, #0F172A 60%, #7C2D12 100%)',
     featured: true,
   },
   {
@@ -469,7 +466,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'በኦይዳ የሚገኙ እርሻዎችና በዛፍ የተሸፈኑ ተዳፋቶች ከላይ ሲታዩ።',
       },
     },
-    heroGradient: 'linear-gradient(135deg, #B45309 0%, #7C2D12 55%, #0F172A 100%)',
     featured: true,
   },
   {
@@ -522,7 +518,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         url: 'https://endf.et/wp-content/uploads/2025/04/History-G11-M2.pdf#page=103',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #0F172A 0%, #7C2D12 55%, #B45309 100%)',
     featured: true,
   },
   // Added 19 Dec 2026 from the Gofa Zone Tourism Department's Facebook page and
@@ -572,7 +567,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
       { label: 'Gofa TV · Kawucha protected forest (YouTube)', url: 'https://www.youtube.com/watch?v=fE3uWOwON10' },
       { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
     ],
-    heroGradient: '',
     featured: false,
   },
   {
@@ -610,7 +604,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     sources: [
       { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
     ],
-    heroGradient: '',
     featured: false,
   },
   {
@@ -650,7 +643,6 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     sources: [
       { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
     ],
-    heroGradient: '',
     featured: false,
   },
 ]

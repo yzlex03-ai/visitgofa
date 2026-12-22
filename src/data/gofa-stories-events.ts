@@ -12,7 +12,6 @@ export interface GofaEditorialStory {
   pullQuote: BilingualText
   bodyParagraphs: BilingualText[]
   relatedDestinationSlugs: string[]
-  heroGradient: string
   // Videos play through YouTube's own player, credited to their channel.
   videos?: GofaVideo[]
   sources?: Array<{ label: string; url: string }>
@@ -99,7 +98,6 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
       },
     ],
     relatedDestinationSlugs: ['sawla-highland-skyline-and-market', 'oyda-cultural-villages-and-terraces'],
-    heroGradient: '',
     videos: [
       { youtubeId: 'HaH0sDWqUo8', title: { en: 'Gofa Gaze and Oyda Yo’o Masqala (2026)', am: 'የጎፋ ጋዜና የኦይዳ ዮኦ ማስቃላ (2026)' }, channel: 'Gofa TV' },
       { youtubeId: 'WBLg7jI3A7M', title: { en: 'Gofa Gaze Masqala and Oyda Yo’o Masqala, a documentary', am: 'የጎፋ ጋዜ ማስቃላና የኦይዳ ዮኦ ማስቃላ ዘጋቢ ፊልም' }, channel: 'EBC' },
@@ -147,7 +145,6 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
       },
     ],
     relatedDestinationSlugs: ['sawla-highland-skyline-and-market', 'bulki-and-gezei-gofa-cloud-ridges'],
-    heroGradient: '',
     videos: [
       { youtubeId: 'PLez8lXLZlc', title: { en: 'Sawla city', am: 'ሳውላ ከተማ' }, channel: 'Gofa Zone Communication Affairs' },
     ],
@@ -196,7 +193,6 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
       'sawla-highland-skyline-and-market',
       'oyda-cultural-villages-and-terraces',
     ],
-    heroGradient: 'linear-gradient(135deg, #7C2D12 0%, #B45309 50%, #0F172A 100%)',
   },
   {
     slug: 'forest-coffee-korarima-and-white-honey-of-melo-koza',
@@ -238,7 +234,6 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
       'melo-koza-omo-gorge-escarpment',
       'bulki-and-gezei-gofa-cloud-ridges',
     ],
-    heroGradient: 'linear-gradient(135deg, #11422B 0%, #1B5E3F 55%, #7C2D12 100%)',
   },
   {
     slug: 'bamboo-homesteads-and-enset-gardens-of-bulki',
@@ -275,7 +270,6 @@ export const ALL_GOFA_STORIES: GofaEditorialStory[] = [
       'bulki-and-gezei-gofa-cloud-ridges',
       'ancient-gofa-royal-hilltop-heritage',
     ],
-    heroGradient: 'linear-gradient(135deg, #0F172A 0%, #11422B 60%, #1B5E3F 100%)',
   },
 ]
 
