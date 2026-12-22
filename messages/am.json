@@ -487,6 +487,10 @@
   "Contact": {
     "heading": "ያግኙን",
     "intro": "VisitGofaን እንዴት ማግኘት እንደሚችሉና የጉዞ ጥያቄዎችን የት እንደሚጠይቁ።",
+    "contactHeading": "ኢሜይልና ስልክ",
+    "contactBody": "ስለ VisitGofa ወይም ስለ ጎፋ ጉብኝት ጥያቄ ካለዎት ይጻፉልን ወይም ይደውሉልን።",
+    "emailLabel": "ኢሜይል",
+    "phoneLabel": "ስልክ",
     "siteHeading": "ለዚህ ድረ ገጽ እርማቶችና ሐሳቦች",
     "siteBody": "VisitGofa ክፍት ምንጭ ነው። ስህተት ካገኙ ወይም ለውጥ ማቅረብ ከፈለጉ በGitHub ያሳውቁ።",
     "siteCta": "በGitHub ላይ ያሳውቁ",
