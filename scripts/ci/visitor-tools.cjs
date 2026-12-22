@@ -74,7 +74,10 @@ async function checkPublicRoutes(origin) {
 }
 
 async function open(page, url) {
-  const response = await page.goto(url, { waitUntil: 'networkidle' })
+  // Place pages now carry photos, and next start encodes each image size as
+  // AVIF on its first request. On a busy CI runner that can take longer than
+  // Playwright's 15 s default before the network goes idle, so allow 45 s.
+  const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 })
   assert.equal(response.status(), 200, url)
   assert.equal(
     await page.locator('html').getAttribute('lang'),
