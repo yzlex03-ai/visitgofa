@@ -677,3 +677,9 @@ export function tField(field: BilingualText, locale: AppLocale): string {
   return field[locale] || field.en
 }
 export type LocalizedText = BilingualText
+
+// Places added from the Tourism Department's own posts live in their own file.
+// They join the list here, after the planner and map lists above are built,
+// because they have no base town for the planner and no checked map point yet.
+import { ZONE_PLACES } from './gofa-zone-places'
+GOFA_DESTINATIONS.push(...ZONE_PLACES)

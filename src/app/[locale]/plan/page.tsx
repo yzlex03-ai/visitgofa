@@ -1,9 +1,7 @@
-import { demoStorageEnabled, hostedDemoEnabled, readOnlyNotice, sampleNotice } from '@/lib/demo-storage'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { PracticalLogisticsExplorer } from '@/components/PracticalLogisticsExplorer'
-import { GuideBookingRequestForm } from '@/components/GuideBookingRequestForm'
 import {
   buildBreadcrumbJsonLd,
   buildCanonicalAlternates,
@@ -42,7 +40,6 @@ export default async function PlanYourTripPage({
   const { locale } = await params
   const { topic } = await searchParams
   const typedLocale = locale as AppLocale
-  const sampleOnly = hostedDemoEnabled()
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tPractical = await getTranslations('Practical')
@@ -175,41 +172,21 @@ export default async function PlanYourTripPage({
       </div>
       </section>
 
-      {/* Accredited Guide & Maze National Park Wildlife Scout Booking-Request Section (M9-C) */}
+      {/* Guides and park scouts are arranged by the zone office; the site stores nothing. */}
       <section
         id="guide-booking-request"
         className="mt-16 border-t border-gofa-hair pt-12"
       >
-        {!demoStorageEnabled() ? (
-          <p className="border border-gofa-hair bg-gofa-paper p-6 text-gofa-forest">{readOnlyNotice[typedLocale]}</p>
-        ) : <GuideBookingRequestForm
-          sampleOnly={sampleOnly}
-          locale={typedLocale}
-          labels={{
-            guideFormHeading: sampleOnly ? (typedLocale === 'am' ? 'የአስጎብኚ ጥያቄ ይሞክሩ' : 'Try a guide request') : tPractical('guideFormHeading'),
-            guideFormSub: sampleOnly ? sampleNotice[typedLocale] : tPractical('guideFormSub'),
-            guideUnconfirmedBadge: tPractical('guideUnconfirmedBadge'),
-            guideServiceTypeLabel: tPractical('guideServiceTypeLabel'),
-            guideTargetRouteLabel: tPractical('guideTargetRouteLabel'),
-            guideCustomCircuitOption: tPractical('guideCustomCircuitOption'),
-            guideLanguagesLabel: tPractical('guideLanguagesLabel'),
-            guideNameLabel: tPractical('guideNameLabel'),
-            guideEmailLabel: tPractical('guideEmailLabel'),
-            guidePhoneLabel: tPractical('guidePhoneLabel'),
-            guideStartDateLabel: tPractical('guideStartDateLabel'),
-            guideStartDatePlaceholder: tPractical('guideStartDatePlaceholder'),
-            guideDurationDaysLabel: tPractical('guideDurationDaysLabel'),
-            guidePartySizeLabel: tPractical('guidePartySizeLabel'),
-            guideNotesLabel: tPractical('guideNotesLabel'),
-            guideNotesPlaceholder: tPractical('guideNotesPlaceholder'),
-            guideSubmitBtn: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄ ይመዝግቡ' : 'Save demo request') : tPractical('guideSubmitBtn'),
-            guideSubmittingBtn: tPractical('guideSubmittingBtn'),
-            guideSuccessTitle: sampleOnly ? (typedLocale === 'am' ? 'የሙከራ ጥያቄው ተመዝግቧል። ቦታ አልተያዘም።' : 'Demo saved. No booking made.') : tPractical('guideSuccessTitle'),
-            guideReferenceCodeLabel: tPractical('guideReferenceCodeLabel'),
-            guideErrorGeneric: tPractical('guideErrorGeneric'),
-            fieldErrorCheck: tPractical('fieldErrorCheck'),
-          }}
-        />}
+        <div className="max-w-3xl border-l-4 border-gofa-stripe bg-gofa-paper p-6">
+          <h2 className="font-display text-2xl font-normal text-gofa-ink">{tPractical('guideFormHeading')}</h2>
+          <p className="mt-3 leading-relaxed text-gofa-slate">{tPractical('guideFormSub')}</p>
+          <Link
+            href={`/${typedLocale}/contact`}
+            className="mt-5 inline-flex min-h-11 items-center bg-gofa-forest px-5 font-semibold text-white hover:bg-gofa-emerald"
+          >
+            {tNav('contact')}
+          </Link>
+        </div>
       </section>
     </main>
   )

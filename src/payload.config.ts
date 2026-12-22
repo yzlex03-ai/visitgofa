@@ -21,6 +21,17 @@ import { PracticalGuides } from './collections/PracticalGuides'
 import { GuideBookingRequests } from './collections/GuideBookingRequests'
 import { AuditLogs } from './collections/AuditLogs'
 
+// A missing secret must never fall back to a value that anyone can read in this
+// public repository. Only a developer's own machine gets a throwaway default.
+function payloadSecret(): string {
+  const secret = process.env.PAYLOAD_SECRET?.trim()
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+    throw new Error('PAYLOAD_SECRET is not set. Set it in the hosting environment before building or serving VisitGofa.')
+  }
+  return 'visitgofa-local-development-only'
+}
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
@@ -54,7 +65,7 @@ export default buildConfig({
   ],
   editor: lexicalEditor(),
   sharp,
-  secret: process.env.PAYLOAD_SECRET || 'visitgofa-dev-secret-change-me',
+  secret: payloadSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

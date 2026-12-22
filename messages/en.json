@@ -66,8 +66,8 @@
     "mapHeading": "See Gofa on a map",
     "mapBody": "Area centres and rough routes between towns. The map works on slow connections, and the guides still load if it can’t.",
     "mapCta": "Open the map",
-    "askHeading": "Ask about Gofa",
-    "askSub": "Search the guides in English or Amharic. Try one of these questions:"
+    "askHeading": "Search the guides",
+    "askSub": "Search places, trip ideas, stories and travel tips in English or Amharic."
   },
   "Categories": {
     "nature": "Nature & Highlands",
@@ -113,7 +113,11 @@
     "tour360Heading": "360° tour",
     "tour360Credit": "Tour by",
     "kmAway": "km in a straight line",
-    "newPlaceNotice": "This place was added from the zone's own posts and videos. Its location and access are still being checked."
+    "newPlaceNotice": "This place was added from the zone's own posts and videos. Its location and access are still being checked.",
+    "photoBy": "Photo:",
+    "photoOriginal": "Original post",
+    "photosHeading": "Photos",
+    "photosNotice": "These photos come from the Gofa Zone Tourism Department's Facebook page, used with the zone's permission."
   },
   "Footer": {
     "about": "VisitGofa is an independent, open-source guide to Gofa Zone in English and Amharic. Each guide lists its sources and the date it was checked.",
@@ -123,7 +127,7 @@
     "directoryLink": "Local services",
     "assistantLink": "Search",
     "practicalLink": "Travel tips",
-    "copyright": "© 2026 VisitGofa · An open-source project built with Next.js and Payload CMS.",
+    "copyright": "© 2026 VisitGofa · An open-source travel guide to Gofa Zone.",
     "exploreTitle": "Explore",
     "planTitle": "Plan",
     "aboutTitle": "About",
@@ -156,7 +160,7 @@
     "readStory": "Read about it"
   },
   "Map": {
-    "kicker": "Geospatial Discovery · MapLibre GL JS + OpenFreeMap + PostGIS",
+    "kicker": "Map of Gofa Zone",
     "heading": "Explore Gofa on the map",
     "subheading": "Choose a place from the list or select a pin. Pins show approximate areas. Dashed lines connect ideas for a trip. Do not use this map for navigation.",
     "unavailable": "The map is unavailable. Choose a place below to read its guide.",
@@ -179,7 +183,7 @@
     "flyTo": "Jump to Landmark"
   },
   "Directory": {
-    "kicker": "Local Business & Service Directory · Gofa Zone",
+    "kicker": "Local services",
     "heading": "Local services directory",
     "subheading": "Explore sample listings for accommodation, guides and transport. Demo inquiries do not reach providers or reserve services.",
     "sampleTransparencyTitle": "Data Integrity & Verification Transparency",
@@ -207,7 +211,7 @@
     "priceCustom": "Custom Quote",
     "languagesLabel": "Languages Spoken",
     "locationAreaLabel": "General Locality",
-    "coordinatesLabel": "PostGIS / GPS Coordinates",
+    "coordinatesLabel": "Map coordinates",
     "servicesHeading": "Services & Amenities Offered",
     "aboutHeading": "Listing Overview",
     "relatedDestinationsHeading": "Connected Gofa Destinations",
@@ -215,7 +219,7 @@
     "viewDetails": "View Listing & Inquire",
     "viewOnMap": "Explore Area on Interactive Map",
     "backToDirectory": "Back to Business Directory",
-    "formHeading": "Send a Structured Service Inquiry",
+    "formHeading": "Contact this listing",
     "formSubheading": "Protected by server-side validation, spam protection, and rate limiting. Your private contact details are never exposed publicly.",
     "yourNameLabel": "Your Full Name",
     "yourNamePlaceholder": "e.g., Abebe Kebede",
@@ -246,11 +250,11 @@
     "errorGeneric": "Unable to submit your inquiry right now. Please check your inputs and try again.",
     "fieldErrorCheck": "Please check this field.",
     "guideBookingBannerHeading": "Need an Accredited Gofatho/Oyda Heritage Guide or Maze Wildlife Scout?",
-    "guideBookingBannerBody": "Try a demo guide or scout request with fictional details. It does not contact anyone or confirm a booking.",
-    "guideBookingBannerCta": "Request Accredited Guide or Scout"
+    "guideBookingBannerBody": "Before you travel, ask the Gofa Zone Culture and Tourism Department about accredited guides and park scouts.",
+    "guideBookingBannerCta": "Contact"
   },
   "Plan": {
-    "kicker": "Travel Planning & Curated Itineraries · Gofa Zone",
+    "kicker": "Trip ideas",
     "heading": "2-Day, 4-Day & 7-Day Gofa Itineraries + ETB/USD Budget Estimator",
     "subheading": "Choose a trip or build your own. Share a link to reopen your choices and estimated budget in English or Amharic.",
     "curatedCircuitsHeading": "Curated Gofa Zone Route Templates",
@@ -313,10 +317,10 @@
   },
   "Assistant": {
     "kicker": "VisitGofa travel guide",
-    "heading": "Ask about your trip to Gofa",
-    "subheading": "Ask in English or Amharic and search destinations, sample itineraries, local stories and practical guides.",
+    "heading": "Search the guides",
+    "subheading": "Search places, trip ideas, stories and travel tips in English or Amharic.",
     "groundingBannerTitle": "Before you travel",
-    "groundingBannerBody": "Answers use VisitGofa pages. Check access and dates locally. Sample listings cannot take bookings. Budget estimates use an illustrative exchange rate.",
+    "groundingBannerBody": "Results come from VisitGofa pages. Check access and dates locally before you travel.",
     "modeLabel": "Travel assistant and site search",
     "tabAssistant": "Travel assistant",
     "tabSearch": "Search VisitGofa",
@@ -345,9 +349,9 @@
     "foodLabel": "Food & Coffee",
     "guideLabel": "Guides & Permits",
     "disclosuresHeading": "About this answer",
-    "searchInputLabel": "Search Across All Gofa Zone Knowledge Sources",
+    "searchInputLabel": "What are you looking for?",
     "searchInputPlaceholder": "Search destinations, trip ideas and practical guides…",
-    "filterEntityTypeLabel": "Filter by Knowledge Type",
+    "filterEntityTypeLabel": "Show",
     "typeAll": "All sources",
     "typeDestination": "Destinations",
     "typeItinerary": "Itineraries (3)",
@@ -359,7 +363,7 @@
     "typeEvent": "Events (3)",
     "typePractical": "Practical Guides (6)",
     "searchResultsCount": "Results shown",
-    "noSearchResults": "No matching records found. Try clearing your filter or searching for Sawla, Bulki, Maze, Oyda, or Dunguze.",
+    "noSearchResults": "Nothing matched. Try another word, or search for Sawla, Bulki, Maze or Oyda.",
     "badgeVerified": "VisitGofa guide",
     "badgeEstimate": "Planning Estimate Only",
     "badgeSample": "Sample / Test Record"
@@ -394,8 +398,8 @@
     "faqSectionHeading": "Frequently Asked Questions for Gofa Zone Travelers",
     "faqSectionSub": "Direct answers on airport gateways, 4x4 vehicle requirements, photography rules, ATMs, and seasonal windows.",
     "askAssistantAboutFaq": "Explore Deeper in AI Travel Assistant",
-    "guideFormHeading": "Request an Accredited Gofa Guide or Maze National Park Wildlife Scout",
-    "guideFormSub": "Try a demo guide or scout request with fictional details. It does not contact anyone or confirm a booking.",
+    "guideFormHeading": "Hire an accredited guide or a Maze National Park scout",
+    "guideFormSub": "Before you travel, ask the Gofa Zone Culture and Tourism Department about accredited guides and park scouts.",
     "guideUnconfirmedBadge": "Unconfirmed Request Workflow",
     "guideServiceTypeLabel": "Guide or Scout Service Role",
     "guideTargetRouteLabel": "Target Gofa Itinerary or Landmark",
