@@ -41,10 +41,7 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   images: {
-    // WebP only. Under next start, the AVIF encode of the Maze page's main
-    // photo at 640 px never finished in CI (the browser test waited 45 s),
-    // and AVIF encoding is the slow step for every first request.
-    formats: ['image/webp'],
+    formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 86400,
     remotePatterns: [
       { protocol: 'https', hostname: '**.r2.dev' },
