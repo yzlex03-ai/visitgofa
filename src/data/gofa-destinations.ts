@@ -1,11 +1,7 @@
 import type { AppLocale } from '@/i18n/routing'
+import { CLOTH } from '../lib/cloth-colours'
 
-export type CategorySlug =
-  | 'nature'
-  | 'culture'
-  | 'history'
-  | 'adventure'
-  | 'experiences'
+export type CategorySlug = 'nature' | 'culture' | 'history' | 'adventure' | 'experiences'
 
 export interface BilingualText {
   en: string
@@ -17,6 +13,7 @@ export interface GofaCategory {
   title: BilingualText
   subtitle: BilingualText
   description: BilingualText
+  // The category's map pin colour, from the cloth palette.
   accentColor: string
   highlightStat: BilingualText
 }
@@ -29,20 +26,47 @@ export interface GofaDestination {
   tagline: BilingualText
   summary: BilingualText
   story: BilingualText[]
-  elevationMeters: number
-  distanceFromSawlaKm: number
-  bestSeason: BilingualText
-  travelTime: BilingualText
-  difficulty: BilingualText
-  coordinates: {
+  // These are broad area centres for orientation, never trailheads or entrances.
+  sources: Array<{ label: string; url: string; indexed?: boolean }>
+  reviewedOn: string
+  satellite?: {
+    src: keyof typeof import('./satellite-sources.json')
+    caption: BilingualText
+    alt: BilingualText
+  }
+  coordinates?: {
     lat: number
     lng: number
   }
   highlights: BilingualText[]
   activities: BilingualText[]
   practicalTips: BilingualText[]
-  heroGradient: string
   featured: boolean
+  // Optional facts. Leave a field out rather than guess; list it in toConfirm instead.
+  facts?: {
+    bestSeason?: BilingualText
+    access?: BilingualText
+    fee?: BilingualText
+    timeToAllow?: BilingualText
+  }
+  // Things nobody has checked yet, shown to visitors as a list.
+  toConfirm?: BilingualText[]
+  // Added from the zone's posts and videos, with location still being checked.
+  addedFromZoneSources?: boolean
+  // Videos play through YouTube's own player, which keeps the owner's credit.
+  videos?: GofaVideo[]
+  // A 360° photo tour, once one has been shot with permission.
+  tour360?: {
+    url: string
+    title: BilingualText
+    credit: string
+  }
+}
+
+export interface GofaVideo {
+  youtubeId: string
+  title: BilingualText
+  channel: string
 }
 
 export const GOFA_CATEGORIES: GofaCategory[] = [
@@ -52,19 +76,13 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Nature & Highlands',
       am: 'ተፈጥሮ እና ደጋማ አካባቢዎች',
     },
-    subtitle: {
-      en: 'Cloud forests, bamboo ridges, and Maze-bordering river valleys',
-      am: 'የደመና ደኖች፣ የቀርከሃ ተራሮች እና የማዜ ወንዝ ሸለቆዎች',
-    },
+    subtitle: { en: 'Grasslands, forests and farms', am: 'የሣር ሜዳዎች፣ ደኖችና እርሻዎች' },
     description: {
-      en: 'Gofa Zone rises from lush river gorges at 900 meters to misty afro-montane ridges above 2,800 meters across Gezei Gofa, Melo Koza, and Oyda.',
-      am: 'የጎፋ ዞን ከ900 ሜትር የወንዝ ሸለቆዎች ተነስቶ በገዜ ጎፋ፣ መሎ ኮዛ እና ኦይዳ ከ2,800 ሜትር በላይ እስከሚደርሱ ጭጋጋማ ተራሮች ይዘረጋል።',
+      en: 'Explore the grasslands of Maze National Park and the changing landscape of Melo Koza.',
+      am: 'የማዜ ብሔራዊ ፓርክን የሣር ሜዳዎችና የመሎ ኮዛን የመሬት ገጽታ ይተዋወቁ።',
     },
-    accentColor: '#1B5E3F',
-    highlightStat: {
-      en: '900m – 2,850m Elevation Range',
-      am: 'ከ900 – 2,850 ሜትር ከፍታ',
-    },
+    accentColor: CLOTH.greenDeep,
+    highlightStat: { en: 'Maze and Melo Koza', am: 'ማዜና መሎ ኮዛ' },
   },
   {
     slug: 'culture',
@@ -72,19 +90,13 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Living Culture',
       am: 'ሕያው ባህል',
     },
-    subtitle: {
-      en: 'Gofa & Oyda polyphonic music, woven textiles, and Gazze celebrations',
-      am: 'የጎፋ እና ኦይዳ ባህላዊ ሙዚቃ፣ የጥበብ አልባሳት እና የጋዜ በዓላት',
-    },
+    subtitle: { en: 'The languages of Gofa and Oyda', am: 'የጎፋና የኦይዳ ቋንቋዎች' },
     description: {
-      en: 'Experience daily cultural life in Sawla, Bulki, and Laska—from colorful cotton Dunguze weaving and bamboo architecture to vibrant seasonal ceremonies.',
-      am: 'በሳውላ፣ ቡልቂ እና ላስካ የዕለት ተዕለት ባህላዊ ሕይወትን፣ የዱንጉዜ ጥበብ አልባሳትን፣ የቀርከሃ ስነ-ሕንፃን እና ደማቅ ባህላዊ በዓላትን ይጎብኙ።',
+      en: 'Learn about Oyda through its language and the people who speak it. Ask a host before joining a community event.',
+      am: 'ኦይዳን በቋንቋዋና በተናጋሪዎቿ ይተዋወቁ። በማኅበረሰቡ ዝግጅት ከመሳተፍዎ በፊት አስተናጋጅዎን ይጠይቁ።',
     },
-    accentColor: '#B45309',
-    highlightStat: {
-      en: '7 Woredas & 2 City Administrations',
-      am: '7 ወረዳዎች እና 2 የከተማ አስተዳደሮች',
-    },
+    accentColor: CLOTH.redDeep,
+    highlightStat: { en: 'Language and community', am: 'ቋንቋና ማኅበረሰብ' },
   },
   {
     slug: 'history',
@@ -92,19 +104,13 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Historical Heritage',
       am: 'ታሪካዊ ቅርሶች',
     },
-    subtitle: {
-      en: 'Royal hilltop compounds, sacred groves, and ancient trade paths',
-      am: 'የቀድሞ ነገሥታት መቀመጫዎች፣ ጥንታዊ ደኖች እና የንግድ መስመሮች',
-    },
+    subtitle: { en: 'The kingdom of Gofa', am: 'የጎፋ መንግሥት' },
     description: {
-      en: 'Trace the history of the former Gofa Kingdom across hilltop defensive trenches, royal assembly grounds, and centuries-old megalithic markers.',
-      am: 'የቀድሞውን የጎፋ መንግሥት ታሪክ በተራራ ላይ በተገነቡ ምሽጎች፣ የሸንጎ አደባባዮች እና ጥንታዊ የድንጋይ ምልክቶች ይመርምሩ።',
+      en: 'Read about Lote, the royal court and the customary system of Woga.',
+      am: 'ስለ ሎቴ፣ ስለ ንጉሣዊው መንበርና ስለ ዎጋ ባህላዊ ሥርዓት ያንብቡ።',
     },
-    accentColor: '#7C2D12',
-    highlightStat: {
-      en: 'Centuries of Highland Sovereignty',
-      am: 'የብዙ መቶ ዓመታት ታሪካዊ ቅርስ',
-    },
+    accentColor: CLOTH.redDarker,
+    highlightStat: { en: 'History and oral traditions', am: 'ታሪክና የቃል ትውፊት' },
   },
   {
     slug: 'adventure',
@@ -112,19 +118,13 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Trekking & Adventure',
       am: 'የእግር ጉዞ እና ጀብዱ',
     },
-    subtitle: {
-      en: 'Multi-day escarpment trails, waterfall descents, and 4x4 circuits',
-      am: 'የተራራ የእግር ጉዞ መስመሮች፣ ፏፏቴዎች እና የ4x4 ጉዞዎች',
-    },
+    subtitle: { en: 'Explore Geze Gofa', am: 'ገዜ ጎፋን ይተዋወቁ' },
     description: {
-      en: 'Hike scenic ridgelines linking Sawla to Bulki and Oyda, or traverse the dramatic western escarpment toward the Omo River gorge.',
-      am: 'ሳውላን ከቡልቂ እና ኦይዳ ጋር የሚያገናኙ የተራራ መስመሮችን በእግር ይጓዙ፤ ወይም ወደ ኦሞ ወንዝ ሸለቆ የሚወርዱ አስደናቂ መልክዓ ምድሮችን ያስሱ።',
+      en: 'Start in Bulki and check local access before planning excursions around the district.',
+      am: 'ከቡልቂ ይጀምሩ። በወረዳው ውስጥ ጉዞ ከማቀድዎ በፊት የመንገድ ሁኔታን ያረጋግጡ።',
     },
-    accentColor: '#11422B',
-    highlightStat: {
-      en: '12+ Mapped Highland Trail Corridors',
-      am: '12+ የተመረጡ የተራራ የእግር ጉዞ መስመሮች',
-    },
+    accentColor: CLOTH.green,
+    highlightStat: { en: 'Bulki and its surroundings', am: 'ቡልቂና አካባቢዋ' },
   },
   {
     slug: 'experiences',
@@ -132,19 +132,13 @@ export const GOFA_CATEGORIES: GofaCategory[] = [
       en: 'Local Experiences',
       am: 'የአካባቢ ተሞክሮዎች',
     },
-    subtitle: {
-      en: 'Highland coffee ceremonies, enset gastronomy, and weekly markets',
-      am: 'የደጋ ቡና ሥነ-ሥርዓት፣ የእንሰት ምግቦች እና ሳምንታዊ ገበያዎች',
-    },
+    subtitle: { en: 'A market visit in Sawla', am: 'የሳውላ ገበያ ጉብኝት' },
     description: {
-      en: 'Share forest-grown organic coffee, organic highland honey, and traditional dishes with host families in Sawla, Beto, and Galma.',
-      am: 'በሳውላ፣ ቤቶ እና ጋልማ ከአካባቢው ማኅበረሰብ ጋር የተፈጥሮ የደን ቡና፣ የደጋ ማር እና ባህላዊ ምግቦችን ይቋደሱ።',
+      en: 'Find out what is in season and ask sellers about the crops grown around Sawla.',
+      am: 'በወቅቱ ስለሚገኙና በሳውላ አካባቢ ስለሚበቅሉ ሰብሎች ነጋዴዎችን ይጠይቁ።',
     },
-    accentColor: '#92400E',
-    highlightStat: {
-      en: '100% Community-Hosted Encounters',
-      am: '100% በማኅበረሰቡ የሚመሩ ተሞክሮዎች',
-    },
+    accentColor: CLOTH.ink,
+    highlightStat: { en: 'Town and market', am: 'ከተማና ገበያ' },
   },
 ]
 
@@ -153,428 +147,518 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
     slug: 'sawla-highland-skyline-and-market',
     category: 'experiences',
     woreda: {
-      en: 'Sawla City Administration',
-      am: 'ሳውላ ከተማ አስተዳደር',
+      en: 'Sawla',
+      am: 'ሳውላ',
     },
     title: {
-      en: 'Sawla Highland Skyline & Cultural Market',
-      am: 'የሳውላ ከተማ እይታ እና ባህላዊ ገበያ',
+      en: 'Sawla town and market',
+      am: 'ሳውላ ከተማና ገበያ',
     },
     tagline: {
-      en: 'The vibrant administrative and commercial gateway to Gofa Zone',
-      am: 'የጎፋ ዞን ዋና ከተማ እና የባህልና የንግድ መግቢያ በር',
+      en: 'A starting point for exploring Gofa',
+      am: 'ጎፋን ለማወቅ መነሻ ከተማ',
     },
     summary: {
-      en: 'Set at the foot of emerald hills in Demba Gofa, Sawla blends bustling weekly artisan markets, garden coffee houses, and panoramic sunset viewpoints.',
-      am: 'በአረንጓዴ ተራሮች ግርጌ የምትገኘው ሳውላ ከተማ ደማቅ የዕደ-ጥበብ ገበያዎችን፣ የቡና መዝናኛዎችን እና ማራኪ የተራራ እይታዎችን አጣምራ ይዛለች።',
+      en: 'Sawla is the administrative centre of Gofa Zone. If you are planning several stops, start here by asking about local transport and market days.',
+      am: 'ሳውላ የጎፋ ዞን የአስተዳደር ማዕከል ናት። ብዙ ቦታዎችን ለመጎብኘት ካሰቡ ስለ አካባቢው መጓጓዣና የገበያ ቀናት ከዚህ ጀምረው ይጠይቁ።',
     },
     story: [
       {
-        en: 'As the administrative capital of Gofa Zone, Sawla welcomes visitors arriving from Arba Minch, Wolaita Sodo, and Jinka with tree-lined avenues and immediate access to surrounding highland ridges.',
-        am: 'የጎፋ ዞን ዋና ከተማ የሆነችው ሳውላ ከአርባ ምንጭ፣ ከወላይታ ሶዶ እና ከጂንካ የሚመጡ እንግዶችን በአረንጓዴ ጎዳናዎቿ እና በዙሪያዋ በሚገኙ ውብ ተራሮች ትቀበላለች።',
-      },
-      {
-        en: 'On market days, traders from high-altitude kebeles bring woven Dunguze cloth, organic white and forest honey, spices,korarima (Ethiopian cardamom), and hand-carved calabashes into the heart of town.',
-        am: 'በገበያ ቀናት ከደጋማ ቀበሌዎች የሚመጡ ነጋዴዎች የዱንጉዜ ባህላዊ ልብሶችን፣ የተፈጥሮ ማር፣ ኮረሪማ፣ ቅመማ ቅመሞችን እና የእጅ ጥበብ ውጤቶችን ያቀርባሉ።',
+        en: 'The agricultural research centre in Sawla works across Gofa and neighbouring areas. At the market, ask a trader which produce comes from nearby farms and what changes with the season.',
+        am: 'በሳውላ የሚገኘው የግብርና ምርምር ማዕከል በጎፋና በአጎራባች አካባቢዎች ይሠራል። ገበያ ሲሄዱ የትኞቹ ምርቶች ከአካባቢው እርሻዎች እንደሚመጡና እንደ ወቅቱ ምን እንደሚለዋወጥ ነጋዴዎቹን ይጠይቁ።',
       },
     ],
-    elevationMeters: 1520,
-    distanceFromSawlaKm: 0,
-    bestSeason: {
-      en: 'Year-round (Peak clarity: October – March)',
-      am: 'ዓመቱን ሙሉ (ከጥቅምት – መጋቢት ምቹ ወቅት)',
-    },
-    travelTime: {
-      en: 'City center & 20-minute ridge walk',
-      am: 'በከተማው ውስጥ እና የ20 ደቂቃ የእግር ጉዞ',
-    },
-    difficulty: {
-      en: 'Easy · Suitable for all travelers',
-      am: 'ቀላል · ለሁሉም ጎብኚዎች ተስማሚ',
-    },
-    coordinates: { lat: 6.2994, lng: 36.8852 },
     highlights: [
       {
-        en: 'Weekly Sawla Cultural & Spice Market featuring korarima and Dunguze textiles',
-        am: 'ኮረሪማ እና የዱንጉዜ ጥበብ የሚገኝበት የሳውላ ሳምንታዊ ባህላዊ ገበያ',
-      },
-      {
-        en: 'Golden-hour panoramic lookout above the northern Sawla ridge',
-        am: 'በሰሜናዊ ሳውላ ተራራ ላይ የሚገኝ የጀምበር መጥለቂያ ማራኪ እይታ',
-      },
-      {
-        en: 'Traditional garden coffee ceremonies roasted with local highland spices',
-        am: 'በአካባቢው ቅመማ ቅመም የሚዘጋጅ ባህላዊ የቡና ሥነ-ሥርዓት',
+        en: 'Town life and seasonal produce',
+        am: 'የከተማ ሕይወትና ወቅታዊ ምርቶች',
       },
     ],
     activities: [
-      { en: 'Guided market & artisan workshop walk', am: 'የገበያ እና የዕደ-ጥበብ ጉብኝት' },
-      { en: 'Sunset ridge photography hike', am: 'የጀምበር መጥለቂያ የፎቶግራፍ የእግር ጉዞ' },
-      { en: 'Farm-to-cup Gofa coffee tasting', am: 'የጎፋ ቡና ቅምሻ' },
+      {
+        en: 'Arrange a market walk with a local host.',
+        am: 'ከአካባቢው አስተናጋጅ ጋር ገበያውን ይጎብኙ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'Visit the central market between 8:30 AM and 11:30 AM for the liveliest craft and spice trading.',
-        am: 'የዕደ-ጥበብ እና የቅመማ ቅመም ገበያውን በደንብ ለመመልከት ከጠዋቱ 2፡30 እስከ 5፡30 ይጎብኙ።',
-      },
-      {
-        en: 'Sawla serves as the best base for arranging 4x4 transport and licensed local guides across Gofa Zone.',
-        am: 'ወደ ሌሎች የጎፋ ዞን ወረዳዎች ለመጓዝ የተሽከርካሪ እና የአስጎብኚ አገልግሎት በሳውላ ማዘጋጀት ይመከራል።',
+        en: 'Check the trading day and ask permission before taking portraits.',
+        am: 'የገበያውን ቀን ያረጋግጡ። የሰዎችን ፎቶ ከማንሳትዎ በፊት ፈቃዳቸውን ይጠይቁ።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #11422B 0%, #1B5E3F 55%, #B45309 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'Sawla town study · PMC13276040',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13276040/',
+      },
+      {
+        label: 'South Ethiopia Agricultural Research Institute · Sawulla',
+        url: 'https://seari.gov.et/sawulla/',
+        indexed: true,
+      },
+    ],
+    coordinates: { lat: 6.3, lng: 36.883 },
+    satellite: {
+      src: '/destinations/sawla.webp',
+      caption: { en: 'Sawla and the surrounding farmland', am: 'ሳውላና በዙሪያዋ ያሉ እርሻዎች' },
+      alt: {
+        en: 'Roads converge on the built-up area of Sawla.',
+        am: 'መንገዶች በሳውላ ከተማ መሃል ሲገናኙ።',
+      },
+    },
     featured: true,
   },
   {
     slug: 'bulki-and-gezei-gofa-cloud-ridges',
     category: 'adventure',
     woreda: {
-      en: 'Gezei Gofa Woreda (Bulki)',
-      am: 'ገዜ ጎፋ ወረዳ (ቡልቂ)',
+      en: 'Geze Gofa',
+      am: 'ገዜ ጎፋ',
     },
     title: {
-      en: 'Bulki & Gezei Gofa Cloud Forest Ridges',
-      am: 'የቡልቂ እና ገዜ ጎፋ ጭጋጋማ የተራራ ሰንሰለቶች',
+      en: 'Bulki and Geze Gofa',
+      am: 'ቡልቂና ገዜ ጎፋ',
     },
     tagline: {
-      en: 'Cool alpine pastures, bamboo groves, and sweeping Rift-to-Omo vistas',
-      am: 'ቀዝቃዛ ደጋማ መልክዓ ምድር፣ የቀርከሃ ደኖች እና አስደናቂ የተራራ እይታዎች',
+      en: 'A town, a cave and a waterfall',
+      am: 'ከተማ፣ ዋሻና ፏፏቴ',
     },
     summary: {
-      en: 'Climbing rapidly south of Sawla to over 2,500 meters, Bulki and the Gezei Gofa highlands offer dramatic terraced valleys, waterfalls, and cool trekking trails.',
-      am: 'ከሳውላ በስተደቡብ ከ2,500 ሜትር በላይ ከፍታ ላይ የሚገኘው የቡልቂ እና ገዜ ጎፋ ደጋማ አካባቢ በእርከን የተሸፈኑ ሸለቆዎችን፣ ፏፏቴዎችን እና የእግር ጉዞ መስመሮችን ያቀርባል።',
+      en: 'Bulki is the administrative centre of Geze Gofa district. Ask here about places to visit outside the town.',
+      am: 'ቡልቂ የገዜ ጎፋ ወረዳ የአስተዳደር ማዕከል ናት። ከከተማዋ ውጭ ስለሚገኙ የጉብኝት ቦታዎች እዚሁ ይጠይቁ።',
     },
     story: [
       {
-        en: 'The winding ascent from Sawla to Bulki town passes through three distinct ecological zones in under an hour—transitioning from warm fruit orchards into dense enset gardens and highland bamboo stands.',
-        am: 'ከሳውላ ወደ ቡልቂ የሚወስደው ጠመዝማዛ መንገድ በአንድ ሰዓት ውስጥ ከሞቃታማ የፍራፍሬ አትክልቶች ወደ ጥቅጥቅ ያሉ የእንሰት ማሳዎች እና የደጋ ቀርከሃ ደኖች ይሸጋገራል።',
-      },
-      {
-        en: 'Trekkers walking the ridgelines around Bulki are rewarded with morning mist rolling across deep valleys and authentic encounters with highland farming homesteads built from split bamboo.',
-        am: 'በቡልቂ ተራሮች ላይ የሚጓዙ ጎብኚዎች በሸለቆዎቹ ላይ የሚንሳፈፈውን የማለዳ ጭጋግ እና ከቀርከሃ የተሠሩ ውብ የገጠር መኖሪያ ቤቶችን ይመለከታሉ።',
+        en: 'The regional tourism bureau describes a cave and Zigo waterfall beside one another in Gore Oda kebele. The map marks Bulki. A guide can help check whether a visit to Gore Oda is possible.',
+        am: 'የክልሉ ቱሪዝም ቢሮ በጎሬ ኦዳ ቀበሌ አንድ ዋሻና የዚጎ ፏፏቴ ጎን ለጎን እንደሚገኙ ይገልጻል። በካርታው ላይ የተመለከተችው ቡልቂ ናት። ጎሬ ኦዳን መጎብኘት እንደሚቻል ከአስጎብኚ ጋር ያረጋግጡ።',
       },
     ],
-    elevationMeters: 2540,
-    distanceFromSawlaKm: 22,
-    bestSeason: {
-      en: 'October – April (dry trails & crisp mountain views)',
-      am: 'ከጥቅምት – ሚያዝያ (ለእግር ጉዞ እና ለእይታ ምቹ ወቅት)',
-    },
-    travelTime: {
-      en: '45 mins by 4x4 from Sawla + half-day or full-day trek',
-      am: 'ከሳውላ የ45 ደቂቃ የመኪና ጉዞ እና የግማሽ/ሙሉ ቀን የእግር ጉዞ',
-    },
-    difficulty: {
-      en: 'Moderate · Highland trail walking',
-      am: 'መካከለኛ · የተራራ ላይ የእግር ጉዞ',
-    },
-    coordinates: { lat: 6.2167, lng: 36.8333 },
     highlights: [
       {
-        en: '2,500m+ escarpment viewpoints overlooking southwestern Gofa valleys',
-        am: 'ከ2,500 ሜትር በላይ ከፍታ ያላቸው የሸለቆ መመልከቻ ስፍራዎች',
-      },
-      {
-        en: 'Indigenous highland bamboo architecture and enset agroforestry',
-        am: 'ባህላዊ የቀርከሃ አሠራር እና የእንሰት ጥምር ግብርና',
-      },
-      {
-        en: 'Seasonal mountain cascades and cold mineral springs',
-        am: 'የተራራ ላይ ፏፏቴዎች እና ቀዝቃዛ የተፈጥሮ ምንጮች',
+        en: 'Gore Oda cave and waterfall',
+        am: 'የጎሬ ኦዳ ዋሻና ፏፏቴ',
       },
     ],
     activities: [
-      { en: 'Ridge-to-ridge guided day trek', am: 'በአስጎብኚ የሚመራ የተራራ የእግር ጉዞ' },
-      { en: 'Highland birdwatching & botany walk', am: 'የአዕዋፍ እና የዕፅዋት ጉብኝት' },
-      { en: 'Homestead honey & roasted barley visit', am: 'የደጋ ማር እና የገብስ ቆሎ ቅምሻ' },
+      {
+        en: 'Ask about a guided outing from Bulki.',
+        am: 'ከቡልቂ ስለሚጀምር የአስጎብኚ አገልግሎት ይጠይቁ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'Pack a warm fleece or windproof layer; Bulki temperatures drop quickly in the late afternoon.',
-        am: 'በቡልቂ ከሰዓት በኋላ አየሩ ስለሚቀዘቅዝ ሙቀት የሚሰጥ ልብስ ይያዙ።',
-      },
-      {
-        en: 'Start before 7:00 AM from Sawla to catch crystal-clear valley views before midday clouds gather.',
-        am: 'የማለዳውን ጥርት ያለ እይታ ለማግኘት ከሳውላ ከጠዋቱ 1፡00 ሰዓት በፊት ይነሱ።',
+        en: 'Confirm access, permission and the return journey first.',
+        am: 'የመግቢያ ፈቃድን፣ የመንገዱን ሁኔታና የመመለሻ መጓጓዣን ቀድመው ያረጋግጡ።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #0F172A 0%, #11422B 55%, #1B5E3F 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'Global Journal of Management and Business Research · Geze Gofa',
+        url: 'https://journalofbusiness.org/index.php/GJMBR/article/download/2088/6-An-Empirical-Analysis_html?inline=1',
+      },
+      {
+        label: 'South Ethiopia Tourism Bureau · Gore Gojo Seli and Zigo',
+        url: 'https://setourismbureau.gov.et/gore-gojo-seli-cave-zigo-waterfall/',
+        indexed: true,
+      },
+    ],
+    coordinates: { lat: 6.282, lng: 36.811 },
+    satellite: {
+      src: '/destinations/bulki.webp',
+      caption: { en: 'Bulki in Geze Gofa', am: 'ቡልቂ በገዜ ጎፋ' },
+      alt: {
+        en: 'Bulki between two green valleys, seen from above.',
+        am: 'በሁለት አረንጓዴ ሸለቆዎች መካከል የምትገኘው ቡልቂ ከላይ ስትታይ።',
+      },
+    },
     featured: true,
   },
   {
     slug: 'maze-valley-wildlife-corridor-zala',
     category: 'nature',
     woreda: {
-      en: 'Zala & Uba Debretsehay Corridor',
-      am: 'ዛላ እና ኡባ ደብረፀሐይ መስመር',
+      en: 'Maze area',
+      am: 'የማዜ አካባቢ',
     },
     title: {
-      en: 'Maze Valley & Savanna Wildlife Corridor',
-      am: 'የማዜ ሸለቆ እና የዱር እንስሳት መስመር',
+      en: 'Maze National Park',
+      am: 'ማዜ ብሔራዊ ፓርክ',
     },
     tagline: {
-      en: 'Golden savanna plains and riverine gallery forests on Gofa’s eastern frontier',
-      am: 'በጎፋ ምሥራቃዊ ወሰን የሚገኝ የሳቫና መስክ እና የወንዝ ዳርቻ ደን',
+      en: 'Grassland habitat of Swayne’s hartebeest',
+      am: 'የስዌይን ቆርኬ መኖሪያ የሆነው የሣር ሜዳ',
     },
     summary: {
-      en: 'Along the lower elevations of Zala and Uba Debretsehay bordering the Maze river basin, open savanna woodlands shelter Swayne’s hartebeest, greater kudu, and rich birdlife.',
-      am: 'በዛላ እና ኡባ ደብረፀሐይ ዝቅተኛ ስፍራዎች በማዜ ወንዝ ተፋሰስ አቅራቢያ የሚገኘው የሳቫና ደን ቆርኬን፣ አጋዘንን እና የተለያዩ አዕዋፍን ያስጠልላል።',
+      en: 'Maze National Park in southern Ethiopia protects Swayne’s hartebeest. Its habitats include grasslands, bushland and forest along the rivers.',
+      am: 'በደቡብ ኢትዮጵያ የሚገኘው ማዜ ብሔራዊ ፓርክ ለስዌይን ቆርኬ ጥበቃ ያደርጋል። በፓርኩ ውስጥ የሣር ሜዳዎች፣ ቁጥቋጦዎችና በወንዞች ዳርቻ የሚገኙ ደኖች አሉ።',
     },
     story: [
       {
-        en: 'Descending east from the Gofa highlands toward Galma and Beto reveals a striking contrast: cool mountain terraces give way to broad acacia savannas and lush riverine corridors feeding the Maze watershed.',
-        am: 'ከጎፋ ደጋማ ተራሮች ወደ ጋልማ እና ቤቶ ሲወርዱ መልክዓ ምድሩ ከተራራ እርከኖች ወደ ሰፊ የግራር ሳቫና እና የማዜ ወንዝ ተፋሰስ ደኖች ይቀየራል።',
-      },
-      {
-        en: 'Early morning excursions along the savanna margins offer sightings of endemic Swayne’s hartebeest, waterbuck, vervet monkeys, and over a hundred savanna and riverine bird species.',
-        am: 'በማለዳ የሚደረግ የዱር እንስሳት ጉብኝት ብርቅዬውን የስዌይን ቆርኬ፣ ድኩላ፣ ጦጣዎችን እና ከመቶ በላይ የአዕዋፍ ዝርያዎችን ለመመልከት ያስችላል።',
+        en: 'Researchers studying where hartebeest feed found a preference for short grass. Ask a ranger how the grassland changes through the seasons. Wildlife sightings vary.',
+        am: 'የቆርኬዎቹን የግጦሽ ምርጫ ያጠኑ ተመራማሪዎች አጭር ሣር እንደሚመርጡ ደርሰውበታል። ሜዳው በየወቅቱ እንዴት እንደሚለዋወጥ የፓርኩን ጠባቂ ይጠይቁ። እንስሳቱን ሁልጊዜ ማየት ላይቻል ይችላል።',
       },
     ],
-    elevationMeters: 1050,
-    distanceFromSawlaKm: 48,
-    bestSeason: {
-      en: 'November – March (short grass for wildlife viewing)',
-      am: 'ከኅዳር – መጋቢት (የዱር እንስሳትን ለመመልከት ምቹ ወቅት)',
-    },
-    travelTime: {
-      en: '1.5 hours by 4x4 from Sawla',
-      am: 'ከሳውላ የ1 ሰዓት ተኩል የ4x4 መኪና ጉዞ',
-    },
-    difficulty: {
-      en: 'Easy to Moderate · 4x4 & savanna walk',
-      am: 'ቀላል/መካከለኛ · የመኪና እና የሜዳ የእግር ጉዞ',
-    },
-    coordinates: { lat: 6.185, lng: 37.145 },
     highlights: [
       {
-        en: 'Habitat corridor for Ethiopia’s endemic Swayne’s hartebeest (Korkay)',
-        am: 'የኢትዮጵያ ብርቅዬ የስዌይን ቆርኬ መገኛ መስመር',
-      },
-      {
-        en: 'Gallery forests and natural warm springs along the river basin',
-        am: 'በወንዙ ተፋሰስ የሚገኙ የተፈጥሮ ደኖች እና ፍልውሃዎች',
-      },
-      {
-        en: 'Dramatic backdrop of the Gofa and Gughe mountain ranges',
-        am: 'የጎፋ እና የጉጌ ተራሮች ማራኪ እይታ',
+        en: 'Grasslands and riverine woodland',
+        am: 'የሣር ሜዳዎችና የወንዝ ዳር ደን',
       },
     ],
     activities: [
-      { en: 'Dawn & dusk savanna wildlife drive', am: 'የማለዳ እና የምሽት የዱር እንስሳት ጉብኝት' },
-      { en: 'Riverine gallery forest birding walk', am: 'የወንዝ ዳርቻ የአዕዋፍ ጉብኝት' },
-      { en: 'Natural thermal spring stopover', am: 'የተፈጥሮ ፍልውሃ ጉብኝት' },
+      {
+        en: 'Arrange wildlife viewing with park staff.',
+        am: 'ከፓርኩ ሠራተኞች ጋር የዱር እንስሳት ጉብኝት ያቅዱ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'Bring binoculars, sun protection, and plenty of drinking water for lowland savanna excursions.',
-        am: 'ለቆላማው ጉብኝት መነጽር (ባይኖኩላር)፣ የፀሐይ መከላከያ እና በቂ የመጠጥ ውሃ ይያዙ።',
+        en: 'Ask the park about the current entrance, permits and guiding requirements. The pin shows the wider area.',
+        am: 'የመግቢያ ቦታን፣ ፈቃድንና የአስጎብኚ መስፈርቶችን ከፓርኩ ያረጋግጡ። የካርታው ምልክት አጠቃላይ አካባቢውን ያሳያል።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #7C2D12 0%, #B45309 50%, #1B5E3F 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'Tamrat et al. · BMC Ecology · Maze habitat study',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6986001/',
+      },
+    ],
+    coordinates: { lat: 6.41667, lng: 37.23333 },
+    satellite: {
+      src: '/destinations/maze.webp',
+      caption: { en: 'Maze National Park area', am: 'የማዜ ብሔራዊ ፓርክ አካባቢ' },
+      alt: {
+        en: 'A winding strip of vegetation across the Maze landscape.',
+        am: 'በማዜ አካባቢ ጠመዝማዛ መስመር የሚሠሩ ዕፅዋት።',
+      },
+    },
     featured: true,
   },
   {
     slug: 'melo-koza-omo-gorge-escarpment',
     category: 'nature',
     woreda: {
-      en: 'Melo Koza Woreda (Laha)',
-      am: 'መሎ ኮዛ ወረዳ (ላሃ)',
+      en: 'Melo Koza',
+      am: 'መሎ ኮዛ',
     },
     title: {
-      en: 'Melo Koza Escarpment & Omo Gorge Overlooks',
-      am: 'የመሎ ኮዛ ተራሮች እና የኦሞ ሸለቆ መመልከቻዎች',
+      en: 'Melo Koza and Toba',
+      am: 'መሎ ኮዛና ቶባ',
     },
     tagline: {
-      en: 'Towering western cliffs plunging toward the Omo River curves',
-      am: 'ወደ ኦሞ ወንዝ ሸለቆ የሚወርዱ አስደናቂ ምዕራባዊ ተራሮች',
+      en: 'Farmland, forest and a twin waterfall',
+      am: 'እርሻ፣ ደንና መንታ ፏፏቴ',
     },
     summary: {
-      en: 'In northwestern Gofa Zone around Laha, Melo Koza commands breathtaking viewpoints over the deep Omo River canyon, wild forest coffee groves, and cascading tributaries.',
-      am: 'በሰሜን ምዕራብ ጎፋ ዞን በላሃ አካባቢ የሚገኘው መሎ ኮዛ በኦሞ ወንዝ ሸለቆ ላይ አስደናቂ እይታዎችን፣ የተፈጥሮ የደን ቡናን እና ፏፏቴዎችን ያቀርባል።',
+      en: 'In Melo Koza district, sesame and maize farms share the landscape with natural forest.',
+      am: 'በመሎ ኮዛ ወረዳ ከሰሊጥና ከበቆሎ እርሻዎች ጎን የተፈጥሮ ደኖች ይገኛሉ።',
     },
     story: [
       {
-        en: 'Melo Koza forms Gofa Zone’s wildest western frontier, where high plateaus drop more than a vertical kilometer toward the meandering Omo River valley.',
-        am: 'መሎ ኮዛ የጎፋ ዞን ምዕራባዊ የተፈጥሮ ግምጃ ቤት ሲሆን፣ ከፍተኛ አምባዎች ወደ ኦሞ ወንዝ ሸለቆ ከአንድ ኪሎ ሜትር በላይ ቁልቁል የሚወርዱበት አካባቢ ነው።',
-      },
-      {
-        en: 'Its shaded mid-altitude forests nurture heirloom coffee varieties and spice gardens cultivated by local families for generations.',
-        am: 'ጥላው የበዛበት መካከለኛው የደን ክፍል ለትውልዶች በአካባቢው አርሶ አደሮች የተጠበቁ ጥንታዊ የቡና እና የቅመማ ቅመም ዝርያዎችን ያበቅላል።',
+        en: 'The regional tourism bureau lists Turmo Cave and a twin waterfall in Toba kebele. Ask about access to each site separately. The district view below cannot be used to find the cave.',
+        am: 'የክልሉ ቱሪዝም ቢሮ በቶባ ቀበሌ የቱርሞ ዋሻና መንታ ፏፏቴ እንደሚገኙ ይገልጻል። የእያንዳንዱን ቦታ የመግቢያ ሁኔታ ይጠይቁ። የወረዳውን ምስል የዋሻውን አቅጣጫ ለማግኘት አይጠቀሙበት።',
       },
     ],
-    elevationMeters: 2180,
-    distanceFromSawlaKm: 64,
-    bestSeason: {
-      en: 'October – March (dry highland roads)',
-      am: 'ከጥቅምት – መጋቢት (ደረቅ የጉዞ ወቅት)',
-    },
-    travelTime: {
-      en: '2.5 hours by 4x4 from Sawla',
-      am: 'ከሳውላ የ2 ሰዓት ተኩል የ4x4 መኪና ጉዞ',
-    },
-    difficulty: {
-      en: 'Moderate to Challenging · Remote expedition',
-      am: 'መካከለኛ/ከባድ · የሩቅ ተራራ ጉዞ',
-    },
-    coordinates: { lat: 6.465, lng: 36.612 },
     highlights: [
       {
-        en: 'Panoramic canyon overlooks above the middle Omo River basin',
-        am: 'የኦሞ ወንዝ ሸለቆን ከከፍታ የሚያሳዩ አስደናቂ መመልከቻዎች',
-      },
-      {
-        en: 'Shade-grown heirloom forest coffee and korarima spice gardens',
-        am: 'በደን ጥላ ውስጥ የሚበቅል የተፈጥሮ ቡና እና ኮረሪማ',
-      },
-      {
-        en: 'Untouched waterfall tributaries carving through basalt cliffs',
-        am: 'በተራራ አለቶች መካከል የሚፈሱ ፏፏቴዎች',
+        en: 'The landscape around Toba',
+        am: 'የቶባ አካባቢ ገጽታ',
       },
     ],
     activities: [
-      { en: 'Omo canyon rim overland expedition', am: 'የኦሞ ሸለቆ ጠርዝ የመኪና እና የእግር ጉዞ' },
-      { en: 'Forest coffee & spice origin tour', am: 'የደን ቡና እና ቅመማ ቅመም ማሳ ጉብኝት' },
+      {
+        en: 'Discuss the waterfall with a local guide.',
+        am: 'ስለ ፏፏቴው ከአካባቢው አስጎብኚ ጋር ይነጋገሩ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'A high-clearance 4x4 vehicle and local guide from Sawla or Laha are required for Melo Koza routes.',
-        am: 'ወደ መሎ ኮዛ ለሚደረግ ጉዞ የ4x4 ተሽከርካሪ እና የአካባቢው አስጎብኚ ያስፈልጋል።',
+        en: 'Check conditions and permission with the district tourism office.',
+        am: 'የጉብኝት ሁኔታንና ፈቃድን ከወረዳው ቱሪዝም ጽሕፈት ቤት ያረጋግጡ።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #11422B 0%, #0F172A 60%, #7C2D12 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'Earth · Land use in Melokoza district',
+        url: 'https://doi.org/10.3390/earth7010023',
+      },
+      {
+        label: 'South Ethiopia Tourism Bureau · Toba Turmo',
+        url: 'https://setourismbureau.gov.et/toba-turmo-cave-twin-waterfall/',
+        indexed: true,
+      },
+    ],
+    coordinates: { lat: 6.465, lng: 36.612 },
+    satellite: {
+      src: '/destinations/melo.webp',
+      caption: { en: 'Melo Koza district', am: 'መሎ ኮዛ ወረዳ' },
+      alt: {
+        en: 'A patchwork of fields between green ridges in Melo Koza.',
+        am: 'በመሎ ኮዛ አረንጓዴ ኮረብቶች መካከል የሚታዩ እርሻዎች።',
+      },
+    },
     featured: true,
   },
   {
     slug: 'oyda-cultural-villages-and-terraces',
     category: 'culture',
     woreda: {
-      en: 'Oyda Woreda',
-      am: 'ኦይዳ ወረዳ',
+      en: 'Oyda',
+      am: 'ኦይዳ',
     },
     title: {
-      en: 'Oyda Cultural Villages & Terraced Hills',
-      am: 'የኦይዳ ባህላዊ መንደሮች እና የእርከን ተራሮች',
+      en: 'Oyda language and community',
+      am: 'የኦይዳ ቋንቋና ማኅበረሰብ',
     },
     tagline: {
-      en: 'Distinctive linguistic heritage, polyphonic song, and sustainable hillside farming',
-      am: 'ልዩ የቋንቋ ቅርስ፣ ባህላዊ ዜማዎች እና የዘመናት የተራራ ላይ እርሻ ጥበብ',
+      en: 'A language of the Omotic family',
+      am: 'ከኦሞቲክ ቋንቋ ቤተሰብ አንዱ',
     },
     summary: {
-      en: 'In southern Gofa Zone, Oyda villages preserve a rich Omotic linguistic and musical heritage alongside sculpted agricultural terraces and communal craftsmanship.',
-      am: 'በደቡባዊ ጎፋ ዞን የሚገኙት የኦይዳ መንደሮች ጥንታዊ የቋንቋ እና የሙዚቃ ቅርሶችን ከማራኪ የተራራ እርከኖች እና የዕደ-ጥበብ ውጤቶች ጋር ጠብቀው ይገኛሉ።',
+      en: 'Oyda is both the name of a district and a language. Many people who speak Oyda also speak Gofa.',
+      am: 'ኦይዳ የወረዳና የቋንቋ ስም ነው። ብዙ የኦይዳ ቋንቋ ተናጋሪዎች ጎፋኛም ይናገራሉ።',
     },
     story: [
       {
-        en: 'Situated between the Gofa highlands and the Ari escarpment, Oyda communities are renowned for their warm hospitality, intricate bamboo homesteads, and communal harvest songs.',
-        am: 'በጎፋ ደጋማ ተራሮች እና በአሪ መካከል የሚገኘው የኦይዳ ማኅበረሰብ በሞቅ ያለ አቀባበሉ፣ በቀርከሃ ቤቶች አሠራሩ እና በኅብረት ዜማዎቹ ይታወቃል።',
+        en: 'The DOBES language documentation project places Oyda in the Ometo branch of the Omotic family. The regional tourism bureau describes Sa’a Gulla, also called Jawsha, as a mountain of cultural importance in the district.',
+        am: 'የDOBES የቋንቋ ጥናት ፕሮጀክት ኦይዳን በኦሞቲክ ቤተሰብ ውስጥ በኦሜቶ ቅርንጫፍ ይመድባል። የክልሉ ቱሪዝም ቢሮ ጃውሻ በመባልም የሚታወቀው የሳዓ ጉላ ተራራ ለአካባቢው ማኅበረሰብ ባህላዊ ፋይዳ እንዳለው ይገልጻል።',
       },
     ],
-    elevationMeters: 1950,
-    distanceFromSawlaKm: 35,
-    bestSeason: {
-      en: 'September –April (cultural celebrations & dry paths)',
-      am: 'ከመስከረም – ሚያዝያ (ለባህላዊ በዓላት እና ለጉዞ ምቹ)',
-    },
-    travelTime: {
-      en: '1 hour from Sawla',
-      am: 'ከሳውላ የ1 ሰዓት ጉዞ',
-    },
-    difficulty: {
-      en: 'Easy to Moderate · Village walk',
-      am: 'ቀላል/መካከለኛ · የመንደር የእግር ጉዞ',
-    },
-    coordinates: { lat: 6.095, lng: 36.785 },
     highlights: [
       {
-        en: 'Living Oyda and Gofa musical traditions with bamboo flutes and drums',
-        am: 'በዋሽንት እና በከበሮ የሚታጀቡ የኦይዳ እና የጎፋ ባህላዊ ሙዚቃዎች',
-      },
-      {
-        en: 'Master weavers producing vibrant red, yellow, and black Dunguze patterns',
-        am: 'ቀይ፣ ቢጫ እና ጥቁር ቀለማት ያሉትን የዱንጉዜ ጥበብ የሚሠሩ የሸማ ጥበበኞች',
+        en: 'Oyda and its neighbouring languages',
+        am: 'ኦይዳና አጎራባች ቋንቋዎች',
       },
     ],
     activities: [
-      { en: 'Community-led cultural village walk', am: 'በማኅበረሰቡ የሚመራ የባህል መንደር ጉብኝት' },
-      { en: 'Traditional weaving & pottery demonstration', am: 'የሸማ እና የሸክላ ጥበብ ትዕይንት' },
+      {
+        en: 'Ask a host to teach you a greeting in Oyda.',
+        am: 'አስተናጋጅዎ በኦይዳ ቋንቋ ሰላምታ እንዲያስተምሩዎት ይጠይቁ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'Always ask permission through your local guide before photographing elders or family compounds.',
-        am: 'የአካባቢውን አዛውንቶች እና መኖሪያ ቤቶች ፎቶ ከማንሳትዎ በፊት በአስጎብኚዎ አማካኝነት ፈቃድ ይጠይቁ።',
+        en: 'Arrange visits by invitation and ask before making recordings.',
+        am: 'በግብዣ ይጎብኙ። ድምፅ ወይም ምስል ከመቅዳትዎ በፊት ፈቃድ ይጠይቁ።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #B45309 0%, #7C2D12 55%, #0F172A 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'DOBES · Documentation of the Oyda language',
+        url: 'https://dobes.mpi.nl/projects/oyda/language/',
+      },
+      {
+        label: 'South Ethiopia Tourism Bureau · Sa’a Gulla',
+        url: 'https://setourismbureau.gov.et/mount-saa-gulla-jawsha/',
+        indexed: true,
+      },
+    ],
+    coordinates: { lat: 6.2, lng: 36.8 },
+    satellite: {
+      src: '/destinations/oyda.webp',
+      caption: { en: 'Oyda district', am: 'ኦይዳ ወረዳ' },
+      alt: {
+        en: 'Fields and wooded slopes in Oyda seen from above.',
+        am: 'በኦይዳ የሚገኙ እርሻዎችና በዛፍ የተሸፈኑ ተዳፋቶች ከላይ ሲታዩ።',
+      },
+    },
     featured: true,
   },
   {
     slug: 'ancient-gofa-royal-hilltop-heritage',
     category: 'history',
     woreda: {
-      en: 'Demba Gofa & Gezei Gofa Historic Ridge',
-      am: 'ደምባ ጎፋ እና ገዜ ጎፋ ታሪካዊ ተራሮች',
+      en: 'Gofa Zone',
+      am: 'ጎፋ ዞን',
     },
     title: {
-      en: 'Ancient Gofa Royal Hilltop & Sacred Groves',
-      am: 'የቀድሞ የጎፋ ነገሥታት ታሪካዊ ስፍራዎች እና ጥንታዊ ደኖች',
+      en: 'The kingdom of Gofa',
+      am: 'የጎፋ መንግሥት',
     },
     tagline: {
-      en: 'Historic royal enclosures, defensive earthworks, and oral chronicles of the Gofa Kingdom',
-      am: 'የቀድሞ ነገሥታት መቀመጫዎች፣ ጥንታዊ የመከላከያ ምሽጎች እና የታሪክ አሻራዎች',
+      en: 'The royal court at Lote',
+      am: 'የሎቴ ንጉሣዊ መንበር',
     },
     summary: {
-      en: 'Explore the high ridges where traditional Kawo (kings) of Gofa held court, surrounded by ancient indigenous trees, stone assembly seats, and sweeping defensive lookouts.',
-      am: 'የቀድሞዎቹ የጎፋ ነገሥታት (ካዎ) ይመሩባቸው የነበሩትን ታሪካዊ ተራሮች፣ ጥንታዊ ዛፎች፣ የሸንጎ ስፍራዎች እና የመከላከያ ምሽጎች ይጎብኙ።',
+      en: 'Ethiopia’s Grade 11 history module identifies Lote as the seat of the Gofa royal court. It describes farming and livestock keeping as central to the kingdom’s economy.',
+      am: 'የኢትዮጵያ የ11ኛ ክፍል የታሪክ መማሪያ ሞጁል ሎቴ የጎፋ ነገሥታት መቀመጫ እንደነበረች ይገልጻል። እርሻና እንስሳት እርባታ የመንግሥቱ ኢኮኖሚ መሠረት ነበሩ።',
     },
     story: [
       {
-        en: 'Before modern administrative boundaries, the Gofa highlands were governed from strategic hilltop sites overlooking trade paths connecting the Omo basin with the Rift Valley lakes.',
-        am: 'የጎፋ ደጋማ አካባቢዎች የኦሞን ተፋሰስ ከስምጥ ሸለቆ ሐይቆች ጋር የሚያገናኙ የንግድ መስመሮችን ከከፍታ ከሚቆጣጠሩ ታሪካዊ የተራራ ላይ ማዕከላት ይተዳደሩ ነበር።',
-      },
-      {
-        en: 'Local historians and elders still recount the lineages, judicial assemblies, and conservation traditions that protected sacred Podocarpus and Sycamore groves on these ridges.',
-        am: 'የአካባቢው የታሪክ አዋቂዎች እና አዛውንቶች የነገሥታቱን የዘር ሐረግ፣ የባህላዊ ፍርድ አደባባዮችን እና ጥንታዊ ደኖች እንዴት ይጠበቁ እንደነበር ያስረዳሉ።',
+        en: 'The account uses the titles Kawo and Kati and describes a customary legal system called Woga. The exact site and public access to the court have yet to be confirmed.',
+        am: 'ሞጁሉ ካዎ እና ካቲ የሚሉ ማዕረጎችንና ዎጋ የተባለውን ባህላዊ የሕግ ሥርዓት ይጠቅሳል። የመንበሩ ትክክለኛ ቦታና ለጎብኚዎች ክፍት መሆኑ ገና አልተረጋገጠም።',
       },
     ],
-    elevationMeters: 2380,
-    distanceFromSawlaKm: 18,
-    bestSeason: {
-      en: 'October – May',
-      am: 'ከጥቅምት – ግንቦት',
-    },
-    travelTime: {
-      en: '40 mins drive from Sawla + 1-hour heritage walk',
-      am: 'ከሳውላ የ40 ደቂቃ የመኪና ጉዞ እና የ1 ሰዓት የእግር ጉዞ',
-    },
-    difficulty: {
-      en: 'Easy to Moderate',
-      am: 'ቀላል/መካከለኛ',
-    },
-    coordinates: { lat: 6.252, lng: 36.854 },
     highlights: [
       {
-        en: 'Historic Kawo royal assembly grounds and stone boundary trenches',
-        am: 'የቀድሞ ነገሥታት (ካዎ) የሸንጎ አደባባዮች እና ጥንታዊ የድንጋይ ምሽጎች',
-      },
-      {
-        en: 'Centuries-old sacred indigenous forest groves preserved by customary law',
-        am: 'በባህላዊ ሥርዓት ተጠብቀው የቆዩ የብዙ መቶ ዓመታት እድሜ ያላቸው ጥንታዊ ደኖች',
+        en: 'Woga and the history of local government',
+        am: 'ዎጋና የአካባቢው የአስተዳደር ታሪክ',
       },
     ],
     activities: [
-      { en: 'Oral history walk with local heritage guides', am: 'ከታሪክ አዋቂዎች ጋር የሚደረግ የቅርስ ጉብኝት' },
-      { en: 'Panoramic ridge trail to Demba Gofa', am: 'የደምባ ጎፋ የተራራ ላይ የእግር ጉዞ' },
+      {
+        en: 'Ask a historian about oral accounts of Lote.',
+        am: 'ስለ ሎቴ የቃል ትውፊቶች የታሪክ አዋቂን ይጠይቁ።',
+      },
     ],
     practicalTips: [
       {
-        en: 'Book an accredited cultural heritage guide through the Sawla Tourism Desk for full historical context.',
-        am: 'ሙሉ ታሪካዊ ማብራሪያ ለማግኘት በሳውላ የቱሪዝም ቢሮ በኩል የታሪክ አስጎብኚ ያሲዙ።',
+        en: 'Ask the local culture office which sites can be visited.',
+        am: 'የትኞቹን ቦታዎች መጎብኘት እንደሚቻል የአካባቢውን ባህል ጽሕፈት ቤት ይጠይቁ።',
       },
     ],
-    heroGradient: 'linear-gradient(135deg, #0F172A 0%, #7C2D12 55%, #B45309 100%)',
+    reviewedOn: '2026-12-13',
+    sources: [
+      {
+        label: 'Grade 11 History · Module 2 · The kingdom of Gofa (PDF, p. 103)',
+        url: 'https://endf.et/wp-content/uploads/2025/04/History-G11-M2.pdf#page=103',
+      },
+    ],
     featured: true,
   },
+  // Added 19 Dec 2026 from the Gofa Zone Tourism Department's Facebook page and
+  // Gofa TV, with the Communication Office's permission. Locations not yet checked.
+  {
+    slug: 'kawucha-protected-forest',
+    category: 'nature',
+    woreda: { en: 'Galma town administration', am: 'የገልማ ከተማ አስተዳደር' },
+    title: { en: 'Kawucha protected forest', am: 'የካውቻ ጥብቅ ደን' },
+    tagline: { en: 'A protected forest near Galma', am: 'በገልማ አቅራቢያ የሚገኝ ጥብቅ ደን' },
+    summary: {
+      en: 'Kawucha is one of Gofa Zone’s protected forests. Gofa TV and the zone’s Tourism Department place it in the Galma town administration and describe it as a natural tourism site.',
+      am: 'ካውቻ ከጎፋ ዞን ጥብቅ ደኖች አንዱ ነው። ጎፋ ቴሌቪዥንና የዞኑ ቱሪዝም መምሪያ በገልማ ከተማ አስተዳደር ውስጥ እንደሚገኝና የተፈጥሮ የቱሪዝም መዳረሻ እንደሆነ ይገልጻሉ።',
+    },
+    story: [
+      {
+        en: 'Gofa TV’s 10-minute film follows a small group along a stone path through thick forest.',
+        am: 'የጎፋ ቴሌቪዥን የ10 ደቂቃ ፊልም ጥቂት ሰዎች ጥቅጥቅ ባለ ደን ውስጥ በድንጋይ መንገድ ሲጓዙ ያሳያል።',
+      },
+    ],
+    highlights: [
+      { en: 'Thick natural forest', am: 'ጥቅጥቅ ያለ የተፈጥሮ ደን' },
+      { en: 'A stone footpath through the trees', am: 'በዛፎቹ መካከል የሚያልፍ የድንጋይ የእግር መንገድ' },
+    ],
+    activities: [{ en: 'Walk the forest path with a local guide.', am: 'ከአካባቢው አስጎብኚ ጋር በደኑ መንገድ ይጓዙ።' }],
+    practicalTips: [
+      {
+        en: 'Ask the zone tourism office about access before you go.',
+        am: 'ከመሄድዎ በፊት ስለ መዳረሻው የዞኑን ቱሪዝም መምሪያ ይጠይቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Distance from Sawla and the road in', am: 'ከሳውላ ያለው ርቀትና የሚያደርሰው መንገድ' },
+      { en: 'Whether you need a guide or a permit', am: 'አስጎብኚ ወይም ፈቃድ ያስፈልግ እንደሆነ' },
+      { en: 'The best months to visit', am: 'ለጉብኝት ተስማሚ ወራት' },
+    ],
+    addedFromZoneSources: true,
+    videos: [
+      {
+        youtubeId: 'fE3uWOwON10',
+        title: { en: 'Kawucha protected forest', am: 'የካውቻ ጥብቅ ደን' },
+        channel: 'Gofa TV',
+      },
+    ],
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa TV · Kawucha protected forest (YouTube)', url: 'https://www.youtube.com/watch?v=fE3uWOwON10' },
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'womba-waterfall',
+    category: 'nature',
+    woreda: { en: 'Gofa Zone', am: 'ጎፋ ዞን' },
+    title: { en: 'Womba waterfall', am: 'የዎምባ ፏፏቴ' },
+    tagline: { en: 'A waterfall listed by the zone’s Tourism Department', am: 'የዞኑ ቱሪዝም መምሪያ የመዘገበው ፏፏቴ' },
+    summary: {
+      en: 'The Gofa Zone Tourism Department lists Womba waterfall among the zone’s natural attractions.',
+      am: 'የጎፋ ዞን ቱሪዝም መምሪያ የዎምባን ፏፏቴ ከዞኑ የተፈጥሮ መስህቦች አንዱ አድርጎ ይጠቅሳል።',
+    },
+    story: [
+      {
+        en: 'In November 2026 the department shared a short video of the falls from the South Ethiopia Region Tourism Bureau.',
+        am: 'መምሪያው በኅዳር 2019 ዓ.ም. ከደቡብ ኢትዮጵያ ክልል ቱሪዝም ቢሮ የተገኘ የፏፏቴውን አጭር ቪዲዮ አጋርቷል።',
+      },
+    ],
+    highlights: [{ en: 'A natural waterfall', am: 'የተፈጥሮ ፏፏቴ' }],
+    activities: [{ en: 'Ask a local guide about walking to the falls.', am: 'ወደ ፏፏቴው በእግር ስለመሄድ የአካባቢውን አስጎብኚ ይጠይቁ።' }],
+    practicalTips: [
+      {
+        en: 'Ask locally about the path and the safest months to visit.',
+        am: 'ስለ መንገዱና ለጉብኝት አስተማማኝ ስለሆኑት ወራት በአካባቢው ይጠይቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Which woreda it is in', am: 'የሚገኝበት ወረዳ' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'Whether there is a path or a guide', am: 'መንገድ ወይም አስጎብኚ መኖሩን' },
+      { en: 'The best months to visit', am: 'ለጉብኝት ተስማሚ ወራት' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'sirso-protected-forest',
+    category: 'nature',
+    woreda: { en: 'Gofa Zone', am: 'ጎፋ ዞን' },
+    title: { en: 'Sirso protected forest', am: 'የሲርሶ ጥብቅ ደን' },
+    tagline: { en: 'Forest and mountain views', am: 'ደንና የተራራ ዕይታዎች' },
+    summary: {
+      en: 'Sirso is a protected forest with mountain views, featured by the Gofa Zone Tourism Department in December 2026.',
+      am: 'ሲርሶ የተራራ ዕይታዎች ያሉት ጥብቅ ደን ሲሆን የጎፋ ዞን ቱሪዝም መምሪያ በታኅሣሥ 2019 ዓ.ም. አስተዋውቆታል።',
+    },
+    story: [
+      {
+        en: 'The department’s post shows dense forest and wide views over the mountains around it.',
+        am: 'የመምሪያው ልጥፍ ጥቅጥቅ ያለ ደንና በዙሪያው ያሉትን ተራሮች የሚያሳዩ ሰፊ ዕይታዎችን ያሳያል።',
+      },
+    ],
+    highlights: [
+      { en: 'Dense protected forest', am: 'ጥቅጥቅ ያለ ጥብቅ ደን' },
+      { en: 'Mountain views', am: 'የተራራ ዕይታዎች' },
+    ],
+    activities: [{ en: 'Ask the tourism office about walks in the forest.', am: 'በደኑ ውስጥ ስለሚደረጉ የእግር ጉዞዎች የቱሪዝም መምሪያውን ይጠይቁ።' }],
+    practicalTips: [
+      {
+        en: 'Protected forests can have entry rules. Check before you go.',
+        am: 'ጥብቅ ደኖች የመግቢያ ደንቦች ሊኖራቸው ይችላል። ከመሄድዎ በፊት ያረጋግጡ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'Where the forest is', am: 'ደኑ የሚገኝበት ቦታ' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'Entry rules', am: 'የመግቢያ ደንቦች' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-19',
+    sources: [
+      { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+    ],
+    featured: false,
+  },
 ]
+
+// The trip builder plans day by day from each place's base town and tips.
+// Places added from the zone's own posts don't have those details yet, so the
+// builder leaves them out until they do.
+export const PLANNER_DESTINATIONS: GofaDestination[] = GOFA_DESTINATIONS.filter(
+  (d) => !d.addedFromZoneSources,
+)
+
+export type MappedDestination = GofaDestination & { coordinates: { lat: number; lng: number } }
+
+export const MAPPED_DESTINATIONS = GOFA_DESTINATIONS.filter(
+  (destination): destination is MappedDestination => Boolean(destination.coordinates),
+)
 
 export function getCategoryBySlug(slug: string): GofaCategory | undefined {
   return GOFA_CATEGORIES.find((c) => c.slug === slug)
@@ -593,3 +677,9 @@ export function tField(field: BilingualText, locale: AppLocale): string {
   return field[locale] || field.en
 }
 export type LocalizedText = BilingualText
+
+// Places added from the Tourism Department's own posts live in their own file.
+// They join the list here, after the planner and map lists above are built,
+// because they have no base town for the planner and no checked map point yet.
+import { ZONE_PLACES } from './gofa-zone-places'
+GOFA_DESTINATIONS.push(...ZONE_PLACES)

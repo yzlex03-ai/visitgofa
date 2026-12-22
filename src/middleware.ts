@@ -5,5 +5,5 @@ export default createMiddleware(routing)
 
 export const config = {
   // Skip Payload admin panel, API routes, and static assets
-  matcher: ['/((?!admin|api|_next|_vercel|.*\..*).*)'],
+  matcher: ['/((?!admin|api|_next|_vercel|.*\\..*).*)'],
 }

@@ -2,7 +2,10 @@
 # Includes PostgreSQL 16 + PostGIS 3.4 + pg_trgm + pgvector and Next.js 15 + Payload CMS v3
 services:
   postgres:
-    image: postgis/postgis:16-3.4
+    image: visitgofa-postgres:16-postgis-vector
+    build:
+      context: .
+      dockerfile: docker/Postgres.Dockerfile
     container_name: visitgofa-postgres-prod
     restart: unless-stopped
     environment:
@@ -11,7 +14,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-visitgofa}
     volumes:
       - visitgofa_pgdata_prod:/var/lib/postgresql/data
-      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/99-visitgofa.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-visitgofa}"]
       interval: 15s

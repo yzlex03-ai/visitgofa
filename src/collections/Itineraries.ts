@@ -132,17 +132,15 @@ export const Itineraries: CollectionConfig = {
         {
           name: 'totalEstimatedDistanceKm',
           type: 'number',
-          required: true,
           min: 1,
           admin: {
             description:
-              'Cumulative route distance in km across daily stages (derived from corridor geometry or planning estimate).',
+              'Leave blank until the route and distance have been checked.',
           },
         },
         {
           name: 'elevationRangeLabel',
           type: 'text',
-          required: true,
           localized: true,
         },
       ],
@@ -171,6 +169,8 @@ export const Itineraries: CollectionConfig = {
       fields: [
         {
           name: 'linkedTrailCorridorSlugs',
+          // Keep the versioned PostgreSQL table name within the identifier limit.
+          dbName: 'itinerary_trail_corridors',
           type: 'array',
           admin: {
             description:
@@ -212,14 +212,13 @@ export const Itineraries: CollectionConfig = {
             {
               name: 'stageDistanceKm',
               type: 'number',
-              required: true,
               min: 0,
             },
             {
               name: 'distanceProvenance',
               type: 'select',
               required: true,
-              defaultValue: 'corridor_measured',
+              defaultValue: 'planning_estimate',
               options: [
                 {
                   label: 'Verified Corridor / Geodesic Measurement',
@@ -234,7 +233,6 @@ export const Itineraries: CollectionConfig = {
             {
               name: 'targetElevationMeters',
               type: 'number',
-              required: true,
               min: 400,
               max: 4500,
             },
@@ -258,13 +256,11 @@ export const Itineraries: CollectionConfig = {
             {
               name: 'estimatedTravelDuration',
               type: 'text',
-              required: true,
               localized: true,
             },
             {
               name: 'transportNotes',
               type: 'text',
-              required: true,
               localized: true,
             },
           ],
@@ -306,6 +302,12 @@ export const Itineraries: CollectionConfig = {
       fields: [
         {
           name: 'recommendedSeasons',
+          dbName: 'itinerary_seasons',
+          // Payload suffixes the versions table alias, but not the enum alias.
+          enumName: ({ tableName }) =>
+            tableName?.startsWith('_itineraries_v_')
+              ? 'enum_itinerary_season_v'
+              : 'enum_itinerary_season',
           type: 'select',
           hasMany: true,
           required: true,

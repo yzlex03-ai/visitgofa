@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
   buildGofaKnowledgeCorpus,
-  buildPgVectorHybridSearchSql,
   sanitizeAssistantInput,
+  searchDisclosure,
   searchGofaKnowledge,
   type KnowledgeEntityType,
 } from '@/lib/rag'
@@ -62,7 +62,6 @@ export async function GET(request: NextRequest) {
     limit,
     totalIndexedForLocale: corpusTotal,
     count: results.length,
-    pgvectorHybridSqlTemplate: buildPgVectorHybridSearchSql(),
     results: results.map(({ chunk, score, matchedTerms }) => ({
       id: chunk.id,
       entityType: chunk.entityType,
@@ -73,6 +72,7 @@ export async function GET(request: NextRequest) {
       canonicalPath: chunk.canonicalPath,
       recordType: chunk.recordType,
       verificationStatus: chunk.verificationStatus,
+      disclosure: searchDisclosure(chunk),
       score,
       matchedTerms,
       metadata: chunk.metadata,

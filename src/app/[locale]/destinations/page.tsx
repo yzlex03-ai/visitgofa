@@ -23,7 +23,7 @@ export async function generateMetadata({
   const tCat = await getTranslations({ locale, namespace: 'Categories' })
   const tHome = await getTranslations({ locale, namespace: 'Home' })
   return {
-    title: `${tCat('allDestinations')} | VisitGofa.com`,
+    title: `${tCat('allDestinations')} | VisitGofa`,
     description: tHome('featuredSub'),
     alternates: buildCanonicalAlternates(typedLocale, '/destinations'),
   }
@@ -70,7 +70,7 @@ export default async function DestinationsIndexPage({
           {GOFA_CATEGORIES.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/${typedLocale}/categories/${cat.slug}`}
+              href={`/${typedLocale}/things-to-do?interest=${cat.slug}`}
               className="border border-gofa-hair bg-gofa-paper px-4 py-2 text-xs font-medium text-gofa-ink transition-colors hover:border-gofa-emerald"
             >
               {tField(cat.title, typedLocale)}

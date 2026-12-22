@@ -5,12 +5,13 @@
  * Verifies:
  *  - Gate A: Local TypeScript module import path resolution across all .ts and .tsx files
  *  - Gate B: JSON validity across all .json files
- *  - Gate C: Payload collection registration (12 collections including PracticalGuides, GuideBookingRequests & AuditLogs), API endpoints (10 routes including /api/practical, /api/guides/book & /api/health), pgvector schema in docker/init-db.sql, RAG knowledge engine (43 entities / 86 chunks with /practical canonical paths), practical guides/packing/FAQ dataset integrity, GuideBookingRequestForm.tsx + UmamiAnalytics.tsx UI integration, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, public/preview-showcase.html, & 14-case AI Anti-Hallucination Evaluation Dataset
+ *  - Gate C: Payload collection registration (12 collections), API endpoints (7 routes including /api/search, /api/practical & /api/health), pgvector schema in docker/init-db.sql, the search corpus, practical guide data, UmamiAnalytics.tsx, Docker configs, DEPLOYMENT_AND_OPERATIONS.md, and that the chat assistant, eval suite, demo forms and showcase page stay removed
  *  - Gate D: 100% English/Amharic key parity + TS/TSX translation call resolution + 14 Amharic linguistic review flags
- *  - Gate E: Schema.org JSON-LD (including WebSite SearchAction & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
- *  - Gate G: Security (sanitizer, rate-limiter, honeypot, prompt-injection guardrails, immutable AuditLogs RBAC, unconfirmed GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security & low-bandwidth caching headers in next.config.mjs, zero secrets)
+ *  - Gate E: Schema.org JSON-LD (including WebSite & FAQPage) + generateMetadata + buildCanonicalAlternates across 14/14 public route templates + 36-pair bilingual sitemap.ts & robots.ts
+ *  - Gate G: Security (immutable AuditLogs RBAC, GuideBookingRequests PII privacy, privacy-first Umami Analytics, production security headers in next.config.mjs, zero secrets, no public chat or form endpoints)
  */
 
+import { createHash } from 'node:crypto'
 import fs from 'fs'
 import path from 'path'
 import assert from 'assert'
@@ -89,6 +90,42 @@ for (const jf of jsonFiles) {
 }
 console.log(`PASS [Gate B — JSON]: ${jsonFiles.length} JSON files parsed cleanly.`)
 
+// Offline checks against the two audited catalog grids. The independent
+// public raster replay is scripts/verify-satellite-sources.py.
+const scenes = {
+  S2C_37NBH_20250219_0_L2A: {
+    north: 800040, time: '2025-02-19T08:08:31.145185Z',
+    offsets: { sawla: [6101, 10049], maze: [9982, 8773], melo: [3109, 8211] },
+  },
+  S2C_37NBG_20250219_0_L2A: {
+    north: 700020, time: '2025-02-19T08:08:45.699425Z',
+    offsets: { bulki: [5303, 243], oyda: [5177, 1150] },
+  },
+}
+const crops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/satellite-sources.json'), 'utf8'))
+assert.deepEqual(Object.keys(crops).sort(), ['bulki', 'maze', 'melo', 'oyda', 'sawla'].map(name => '/destinations/' + name + '.webp'))
+assert.equal(new Set(Object.values(crops).map(c => c.destination)).size, 5)
+for (const [src, crop] of Object.entries(crops)) {
+  const scene = scenes[crop.itemId]
+  assert(scene, src + ' has an unaudited source')
+  assert.equal(crop.catalog, 'https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/' + crop.itemId)
+  assert(crop.visual.endsWith('/' + crop.itemId + '/TCI.tif'))
+  assert.equal(crop.granuleSensingTime, scene.time)
+  assert.equal(Date.parse(crop.acquiredAt), Date.parse(scene.time))
+  assert.equal(crop.platform, 'Sentinel-2C')
+  const [x, y, width, height] = crop.window
+  assert.deepEqual([x, y], scene.offsets[path.basename(src, '.webp')], src + ' wrong source window')
+  assert.deepEqual([width, height], [960, 540])
+  assert([x, y].every(n => Number.isInteger(n) && n >= 0))
+  assert(x + width <= 10980 && y + height <= 10980)
+  const west = 199980 + 10 * x
+  const north = scene.north - 10 * y
+  assert.deepEqual(crop.boundsEPSG32637, [west, north - 10 * height, west + 10 * width, north], src)
+  const bytes = fs.readFileSync(path.join(ROOT, 'public', src))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), crop.webpSha256, src)
+}
+console.log('PASS [Satellite imagery] Five local WebP hashes, catalog times and native crop bounds matched.')
+
 // 2. Gate D: English/Amharic parity, translation call resolution & linguistic review registry
 const enRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'messages/en.json'), 'utf8'))
 const amRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'messages/am.json'), 'utf8'))
@@ -161,14 +198,11 @@ for (const col of expectedCollections) {
 
 const expectedApiRoutes = [
   'src/app/api/businesses/route.ts',
-  'src/app/api/businesses/inquire/route.ts',
   'src/app/api/itineraries/route.ts',
   'src/app/api/nearby/route.ts',
   'src/app/api/trails/[slug]/gpx/route.ts',
   'src/app/api/search/route.ts',
-  'src/app/api/chat/route.ts',
   'src/app/api/practical/route.ts',
-  'src/app/api/guides/book/route.ts',
   'src/app/api/health/route.ts',
 ]
 for (const apiRoute of expectedApiRoutes) {
@@ -185,8 +219,8 @@ assert(
   'Missing DEPLOYMENT_AND_OPERATIONS.md launch and operations guide',
 )
 assert(
-  fs.existsSync(path.join(ROOT, 'public/preview-showcase.html')),
-  'Missing public/preview-showcase.html standalone showcase',
+  !fs.existsSync(path.join(ROOT, 'public/preview-showcase.html')),
+  'The engineering showcase page is not public content',
 )
 const dockerfileSrc = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8')
 assert(dockerfileSrc.includes('/api/health'), 'Dockerfile must configure /api/health HEALTHCHECK')
@@ -201,47 +235,43 @@ assert(initDbSql.includes("'practical_guide'"), 'Missing practical_guide entity_
 const ragSrc = fs.readFileSync(path.join(ROOT, 'src/lib/rag.ts'), 'utf8')
 for (const requiredRagExport of [
   'buildGofaKnowledgeCorpus',
-  'buildPgVectorHybridSearchSql',
   'searchGofaKnowledge',
-  'generateGroundedTravelResponse',
+  'searchDisclosure',
   'sanitizeAssistantInput',
-  'detectPromptInjection',
-  'checkChatRateLimit',
-  'GOFA_ASSISTANT_STARTER_PROMPTS',
 ]) {
   assert(ragSrc.includes(requiredRagExport), `Missing export ${requiredRagExport} in src/lib/rag.ts`)
 }
 assert(ragSrc.includes('GOFA_PRACTICAL_GUIDES'), 'RAG corpus must index GOFA_PRACTICAL_GUIDES')
 assert(
-  ragSrc.includes('canonicalPath: `/${locale}/practical`'),
-  'RAG practical_guide chunks must link to /${locale}/practical',
+  ragSrc.includes('canonicalPath: `/${locale}/plan#${guide.slug}`'),
+  'RAG practical_guide chunks must link to the matching guide on /${locale}/plan',
+)
+const practicalExplorer = fs.readFileSync(path.join(ROOT, 'src/components/PracticalLogisticsExplorer.tsx'), 'utf8')
+assert(
+  practicalExplorer.includes('id={guide.slug}'),
+  'Each practical citation must have a matching target in the guide list',
 )
 
-const assistantCompSrc = fs.readFileSync(
-  path.join(ROOT, 'src/components/GofaAiAssistant.tsx'),
-  'utf8',
-)
-assert(
-  assistantCompSrc.includes("'practical_guide'"),
-  'GofaAiAssistant.tsx Unified Search filter bar must include practical_guide',
-)
-
-assert(
-  fs.existsSync(path.join(ROOT, 'src/data/ai-eval-dataset.ts')),
-  'Missing src/data/ai-eval-dataset.ts',
-)
-const evalSrc = fs.readFileSync(path.join(ROOT, 'src/data/ai-eval-dataset.ts'), 'utf8')
-const evalIds = [...evalSrc.matchAll(/id:\s*'eval-([^']+)'/g)].map((m) => m[1])
-assert(evalIds.length >= 14, `Expected at least 14 AI evaluation benchmark cases, found ${evalIds.length}`)
-assert(evalSrc.includes('runGofaAiEvaluationSuite'), 'Missing runGofaAiEvaluationSuite in src/data/ai-eval-dataset.ts')
+// Search is rendered on the server; no chat assistant or answer generator ships.
+const searchPageSrc = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/search/page.tsx'), 'utf8')
+assert(searchPageSrc.includes("'practical_guide'"), 'Search filters must include practical_guide')
+assert(searchPageSrc.includes('searchGofaKnowledge'), 'Search page must render results on the server')
+assert(!searchPageSrc.includes("'use client'"), 'Search page must stay a server component')
+for (const removed of [
+  'src/app/api/chat/route.ts',
+  'src/components/GofaAiAssistant.tsx',
+  'src/data/ai-eval-dataset.ts',
+  'src/components/GuideBookingRequestForm.tsx',
+  'src/components/BusinessInquiryForm.tsx',
+  'src/app/api/guides/book/route.ts',
+  'src/app/api/businesses/inquire/route.ts',
+]) {
+  assert(!fs.existsSync(path.join(ROOT, removed)), `${removed} was removed with the demo forms and assistant`)
+}
 
 assert(
   fs.existsSync(path.join(ROOT, 'src/components/PracticalLogisticsExplorer.tsx')),
   'Missing src/components/PracticalLogisticsExplorer.tsx',
-)
-assert(
-  fs.existsSync(path.join(ROOT, 'src/components/GuideBookingRequestForm.tsx')),
-  'Missing src/components/GuideBookingRequestForm.tsx',
 )
 assert(
   fs.existsSync(path.join(ROOT, 'src/components/UmamiAnalytics.tsx')),
@@ -251,8 +281,8 @@ const layoutSrc = fs.readFileSync(path.join(ROOT, 'src/app/[locale]/layout.tsx')
 assert(layoutSrc.includes('UmamiAnalytics'), 'LocaleLayout must render UmamiAnalytics')
 
 assert(
-  fs.existsSync(path.join(ROOT, 'src/app/[locale]/practical/page.tsx')),
-  'Missing src/app/[locale]/practical/page.tsx',
+  fs.existsSync(path.join(ROOT, 'src/app/[locale]/plan/page.tsx')),
+  'Missing src/app/[locale]/plan/page.tsx (Plan your trip hub with travel tips)',
 )
 
 const destSrc = fs.readFileSync(path.join(ROOT, 'src/data/gofa-destinations.ts'), 'utf8')
@@ -313,7 +343,7 @@ for (const blk of [...itinSrc.matchAll(/linkedTrailCorridorSlugs:\s*\[([^\]]+)\]
   }
 }
 console.log(
-  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, RAG knowledge engine (43 entities / 86 chunks), GuideBookingRequestForm + UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md, preview-showcase.html, and ${evalIds.length} AI evaluation benchmark cases verified.`,
+  `PASS [Gate C — Payload, RAG, AI Eval & Data Integrity]: All ${expectedCollections.length} collections, ${expectedApiRoutes.length} API routes, pgvector schema, search wiring, UmamiAnalytics, Coolify/Docker production configs, DEPLOYMENT_AND_OPERATIONS.md and the server-rendered search page found; the chat assistant, eval suite and demo forms are gone.`,
 )
 
 // 4. Gate E: Site-wide Canonical Metadata, Sitemap/Robots & Structured Data across all 14 public page.tsx templates
@@ -321,7 +351,6 @@ const schemaSrc = fs.readFileSync(path.join(ROOT, 'src/lib/schema-org.ts'), 'utf
 for (const fn of [
   'buildCanonicalAlternates',
   'buildBreadcrumbJsonLd',
-  'buildTourismOrganizationJsonLd',
   'buildDestinationJsonLd',
   'buildStoryJsonLd',
   'buildEventJsonLd',
@@ -329,16 +358,17 @@ for (const fn of [
   'buildDirectoryItemListJsonLd',
   'buildItineraryJsonLd',
   'buildItineraryListJsonLd',
-  'buildWebSiteSearchActionJsonLd',
+  'buildWebSiteJsonLd',
   'buildPracticalFaqJsonLd',
 ]) {
   assert(schemaSrc.includes(fn), `Missing Schema.org helper ${fn} in src/lib/schema-org.ts`)
 }
+assert(schemaSrc.includes("'@type': 'WebSite'") && !schemaSrc.includes('TouristInformationCenter'), 'Describe VisitGofa as a website without claiming a visitor office')
 assert(!schemaSrc.includes('aggregateRating'), 'Schema.org helpers must never fabricate aggregateRating')
 assert(!schemaSrc.includes('openingHours'), 'Schema.org helpers must never fabricate openingHours')
 
 const practicalPageSrc = fs.readFileSync(
-  path.join(ROOT, 'src/app/[locale]/practical/page.tsx'),
+  path.join(ROOT, 'src/app/[locale]/plan/page.tsx'),
   'utf8',
 )
 assert(
@@ -346,8 +376,8 @@ assert(
   'Practical page must emit Schema.org FAQPage JSON-LD via buildPracticalFaqJsonLd',
 )
 assert(
-  practicalPageSrc.includes('GuideBookingRequestForm'),
-  'Practical page must render GuideBookingRequestForm',
+  practicalPageSrc.includes('id="guide-booking-request"') && practicalPageSrc.includes('/contact'),
+  'Plan page must point visitors to the zone office for guides and scouts',
 )
 
 assert(fs.existsSync(path.join(ROOT, 'src/app/sitemap.ts')), 'Missing src/app/sitemap.ts')
@@ -355,14 +385,14 @@ assert(fs.existsSync(path.join(ROOT, 'src/app/robots.ts')), 'Missing src/app/rob
 const sitemapSrc = fs.readFileSync(path.join(ROOT, 'src/app/sitemap.ts'), 'utf8')
 for (const requiredSitemapSegment of [
   '/destinations',
+  '/things-to-do',
   '/plan',
-  '/practical',
-  '/assistant',
-  '/directory',
+  '/news',
+  '/about',
+  '/search',
   '/map',
   '/events',
   '/stories',
-  '/categories/',
 ]) {
   assert(sitemapSrc.includes(requiredSitemapSegment), `Sitemap missing route segment ${requiredSitemapSegment}`)
 }
@@ -378,7 +408,7 @@ for (const pg of publicPages) {
   assert(src.includes('buildCanonicalAlternates'), `Missing buildCanonicalAlternates in ${rel}`)
   assert(src.includes('application/ld+json'), `Missing Schema.org application/ld+json script in ${rel}`)
 }
-console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /practical); 36-pair bilingual sitemap.ts & robots.ts verified.`)
+console.log(`PASS [Gate E — SEO, Sitemap & Canonical Parity]: All ${publicPages.length}/14 public page templates implement generateMetadata + buildCanonicalAlternates + Schema.org JSON-LD (including FAQPage on /plan); sitemap route definitions and robots.ts present.`)
 
 // 5. Gate G: Security, RBAC, Immutable AuditLogs, GuideBookingRequests Non-Confirmation & PII Privacy, Production Headers, Prompt-Injection Guardrails & Zero Secrets
 const secretPatterns = [/sk_live_[0-9a-zA-Z]+/, /ghp_[0-9a-zA-Z]+/, /AIza[0-9A-Za-z\-_]{35}/]
@@ -426,27 +456,37 @@ assert(
   'GuideBookingRequests must default to unconfirmed_request status',
 )
 
-const guideBookApi = fs.readFileSync(
-  path.join(ROOT, 'src/app/api/guides/book/route.ts'),
-  'utf8',
-)
-assert(
-  guideBookApi.includes('checkGuideBookingRateLimit'),
-  'POST /api/guides/book must enforce IP rate limiting',
-)
-assert(
-  guideBookApi.includes('isConfirmedBooking: false'),
-  'POST /api/guides/book must explicitly disclose isConfirmedBooking: false',
-)
 
 const auditLogsCol = fs.readFileSync(path.join(ROOT, 'src/collections/AuditLogs.ts'), 'utf8')
 assert(auditLogsCol.includes('read: isAdminOrEditor'), 'AuditLogs must restrict read access to admins and editors')
 assert(auditLogsCol.includes('update: () => false'), 'AuditLogs must be immutable once written')
 assert(auditLogsCol.includes('buildEditorialAuditEntry'), 'AuditLogs must export buildEditorialAuditEntry helper')
 
-const chatApiSrc = fs.readFileSync(path.join(ROOT, 'src/app/api/chat/route.ts'), 'utf8')
-assert(chatApiSrc.includes('checkChatRateLimit'), 'POST /api/chat must enforce IP rate limiting')
-assert(chatApiSrc.includes('detectPromptInjection'), 'POST /api/chat must enforce prompt-injection guardrails')
-assert(chatApiSrc.includes('ChatRequestSchema'), 'POST /api/chat must enforce Zod schema validation')
-assert(chatApiSrc.includes('runGofaAiEvaluationSuite'), 'GET /api/chat?eval=true must wire runGofaAiEvaluationSuite')
-console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; RBAC inquiry & guide-booking PII privacy, production security headers, immutable AuditLogs, and AI chat prompt-injection/rate-limit/eval guardrails verified.`)
+const mediaCol = fs.readFileSync(path.join(ROOT, 'src/collections/Media.ts'), 'utf8')
+assert(mediaCol.includes('create: isAdminOrEditor'), 'Media creation must require an admin or editor')
+assert(mediaCol.includes('update: isAdminOrEditor'), 'Media updates must require an admin or editor')
+assert(mediaCol.includes('delete: isAdmin'), 'Media deletion must require an admin')
+
+const categoriesCol = fs.readFileSync(path.join(ROOT, 'src/collections/Categories.ts'), 'utf8')
+assert(categoriesCol.includes('read: () => true'), 'Categories must remain publicly readable')
+assert(categoriesCol.includes('create: isAdminOrEditor'), 'Category creation must require an admin or editor')
+assert(categoriesCol.includes('update: isAdminOrEditor'), 'Category updates must require an admin or editor')
+assert(categoriesCol.includes('delete: isAdmin'), 'Category deletion must require an admin')
+
+const usersCol = fs.readFileSync(path.join(ROOT, 'src/collections/Users.ts'), 'utf8')
+assert(usersCol.includes('read: userReadAccess'), 'Users must prevent business owners from listing other accounts')
+assert(usersCol.includes('create: isAdminField'), 'Only admins may set a role during user creation')
+assert(usersCol.includes('update: isAdminField'), 'Only admins may change an existing user role')
+
+for (const file of fs.readdirSync(path.join(ROOT, 'src/collections'))) {
+  if (!file.endsWith('.ts')) continue
+  const source = fs.readFileSync(path.join(ROOT, 'src/collections', file), 'utf8')
+  for (const operation of ['create', 'update', 'delete']) {
+    assert(
+      source.includes(`${operation}:`),
+      `${file} must declare explicit ${operation} access instead of relying on Payload defaults`,
+    )
+  }
+}
+
+console.log(`PASS [Gate G — Security]: 0 secrets across ${allFiles.length} files; every collection declares write access, user role escalation and cross-account reads are blocked, RBAC inquiry, guide-booking, category and media protections, production security headers, immutable AuditLogs, and no public chat, eval or visitor-data endpoints remain.`)

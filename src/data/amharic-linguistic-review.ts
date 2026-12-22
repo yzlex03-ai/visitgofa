@@ -149,7 +149,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     sourceFiles: [
       'messages/am.json',
       'src/lib/rag.ts',
-      'src/components/GofaAiAssistant.tsx',
     ],
     reviewPriority: 'medium',
     rationaleForHumanReview:
@@ -162,7 +161,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የተረጋገጠ የመድረኩ ምንጭ / ለእቅድ ግምት ብቻ / የሙከራ መዝገብ',
     sourceFiles: [
       'src/lib/rag.ts',
-      'src/app/api/chat/route.ts',
       'messages/am.json',
     ],
     reviewPriority: 'medium',
@@ -190,7 +188,7 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የከፍታ ልዩነት ልምምድ · የታጠቀ የፓርክ ስካውት ምዝገባ እና የመረጃ ትክክለኛነት መርህ',
     sourceFiles: [
       'src/data/gofa-practical.ts',
-      'src/app/[locale]/practical/page.tsx',
+      'src/app/[locale]/plan/page.tsx',
       'messages/am.json',
     ],
     reviewPriority: 'high',
@@ -204,8 +202,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'ያልተረጋገጠ የአስጎብኚ ጥያቄ (Unconfirmed Request) · በሳውላ የቱሪዝም መምሪያ የሚረጋገጥ',
     sourceFiles: [
       'src/collections/GuideBookingRequests.ts',
-      'src/app/api/guides/book/route.ts',
-      'src/components/GuideBookingRequestForm.tsx',
       'messages/am.json',
     ],
     reviewPriority: 'high',
@@ -219,10 +215,24 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     currentAmharicRendering: 'የሚፈለጉ የትርጉም ቋንቋዎች፦ ጎፋቶ (Gofatho)፣ ኦይዳኛ (Oyda)፣ አማርኛ (Amharic)፣ እንግሊዝኛ (English)',
     sourceFiles: [
       'src/collections/GuideBookingRequests.ts',
-      'src/components/GuideBookingRequestForm.tsx',
     ],
     reviewPriority: 'medium',
     rationaleForHumanReview:
       'Confirm consistent endonym/exonym display across guide accreditation badges and booking-request language selectors.',
+  },
+  {
+    id: 'LR-15-ZONE-PHOTO-ALT-AND-NEW-PLACES',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Zone photo alt text and four places added from the Tourism Department’s posts',
+    currentAmharicRendering: 'የሲሎ ጥብቅ ደን፣ የኦሞ ወንዝ በደምባ ጎፋ፣ የገልታ ቅዱስ ሚካኤል ቤተ ክርስቲያን፣ የኡባ ደብረ ፀሐይ ሙዝየም፣ የቱርሞ መንትያ ፏፏቴ',
+    sourceFiles: [
+      'scripts/photo-import/selection.json',
+      'src/data/gofa-photos.ts',
+      'src/data/gofa-zone-places.ts',
+      'messages/am.json',
+    ],
+    reviewPriority: 'high',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
 ]

@@ -1,3 +1,4 @@
+import { storageUri, hostedDemoEnabled } from './lib/demo-storage'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
@@ -5,6 +6,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { s3Storage } from '@payloadcms/storage-s3'
+import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -18,6 +20,17 @@ import { Itineraries } from './collections/Itineraries'
 import { PracticalGuides } from './collections/PracticalGuides'
 import { GuideBookingRequests } from './collections/GuideBookingRequests'
 import { AuditLogs } from './collections/AuditLogs'
+
+// A missing secret must never fall back to a value that anyone can read in this
+// public repository. Only a developer's own machine gets a throwaway default.
+function payloadSecret(): string {
+  const secret = process.env.PAYLOAD_SECRET?.trim()
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+    throw new Error('PAYLOAD_SECRET is not set. Set it in the hosting environment before building or serving VisitGofa.')
+  }
+  return 'visitgofa-local-development-only'
+}
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -51,14 +64,16 @@ export default buildConfig({
     AuditLogs,
   ],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'visitgofa-dev-secret-change-me',
+  sharp,
+  secret: payloadSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
     push: process.env.NODE_ENV !== 'production',
     pool: {
-      connectionString: process.env.DATABASE_URI || '',
+      connectionString: storageUri() || '',
+      ...(hostedDemoEnabled() ? { max: 2, connectionTimeoutMillis: 6000, idleTimeoutMillis: 10000 } : {}),
     },
   }),
   localization: {

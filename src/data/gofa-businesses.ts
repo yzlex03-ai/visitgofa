@@ -18,6 +18,10 @@ export type VerificationStatus =
 
 export type RecordType = 'verified_partner' | 'sample_test_record'
 
+export function isPublicBusiness(business: GofaBusiness) {
+  return business.recordType === 'verified_partner' && business.verificationStatus === 'bureau_verified'
+}
+
 export type PriceBand = 'budget' | 'midrange' | 'premium' | 'custom_quote'
 
 export interface BusinessCategoryMeta {

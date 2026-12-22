@@ -1,3 +1,4 @@
+import { plannerSources, searchCulturalNotes, searchDirectoryListings } from './travel-evidence'
 import {
   GOFA_CATEGORIES,
   GOFA_DESTINATIONS,
@@ -11,13 +12,11 @@ import {
   GOFA_CURATED_ITINERARIES,
   GOFA_GATEWAY_CORRIDORS,
   GOFA_SEASONAL_GUIDES,
-  ILLUSTRATIVE_FX_CONVERSION_CONFIG,
-  calculateGofaTripBudget,
-  type TripBudgetEstimatorBreakdown,
+  PLANNER_CAUTIONS,
 } from '@/data/gofa-itineraries'
-import { GOFA_TRAIL_CORRIDORS } from '@/data/gofa-trails'
+import { GOFA_TRAIL_CORRIDORS, TRAIL_CAUTION } from '@/data/gofa-trails'
 import { GOFA_EVENTS, GOFA_STORIES } from '@/data/gofa-stories-events'
-import { GOFA_PRACTICAL_GUIDES } from '@/data/gofa-practical'
+import { GOFA_PRACTICAL_GUIDES, type PracticalGuideTopic } from '@/data/gofa-practical'
 import type { AppLocale } from '@/i18n/routing'
 
 export type KnowledgeEntityType =
@@ -33,6 +32,7 @@ export type KnowledgeEntityType =
   | 'practical_guide'
 
 export type KnowledgeProvenanceType =
+  | 'cultural_note'
   | 'editorial_verified'
   | 'sample_test_record'
   | 'planning_estimate'
@@ -58,147 +58,6 @@ export interface KnowledgeSearchResult {
   matchedTerms: string[]
 }
 
-export interface GroundedCitation {
-  id: string
-  entityType: KnowledgeEntityType
-  slug: string
-  title: string
-  canonicalPath: string
-  recordType: KnowledgeProvenanceType
-  verificationStatus: string
-  provenanceBadge: string
-}
-
-export interface GroundedAssistantResponse {
-  locale: AppLocale
-  query: string
-  answer: string
-  citations: GroundedCitation[]
-  budgetEstimate?: TripBudgetEstimatorBreakdown
-  disclosures: {
-    sampleRecordsReferenced: boolean
-    sampleRecordsNotice?: string
-    estimatesReferenced: boolean
-    fxDisclosureNotice?: string
-    antiFabricationPolicy: string
-  }
-  pgvectorHybridSqlTemplate: string
-}
-
-export interface AssistantStarterPrompt {
-  id: string
-  category: 'itinerary' | 'trekking' | 'culture' | 'budget' | 'wildlife' | 'directory'
-  prompt: {
-    en: string
-    am: string
-  }
-}
-
-export const GOFA_ASSISTANT_STARTER_PROMPTS: AssistantStarterPrompt[] = [
-  {
-    id: 'prompt-4day-itinerary-budget',
-    category: 'itinerary',
-    prompt: {
-      en: 'What is the best 4-day Gofa Zone itinerary from Sawla to Bulki and Oyda, and how much should 2 mid-range travelers budget in ETB and USD?',
-      am: 'ከሳውላ ተነስቶ ቡልቂን እና ኦይዳን ለመጎብኘት የ4 ቀናት ምርጥ የጉዞ መርሐ-ግብር ምንድን ነው? ለ2 ሰዎች በብር (ETB) እና በዶላር (USD) ምን ያህል በጀት ያስፈልጋል?',
-    },
-  },
-  {
-    id: 'prompt-bulki-cloud-forest-trek',
-    category: 'trekking',
-    prompt: {
-      en: 'Tell me about the Sawla to Bulki Cloud Forest Ridge trek, elevation gain, and downloadable GPX corridors.',
-      am: 'ከሳውላ ወደ ቡልቂ ጭጋጋማ ደን ስለሚወስደው የእግር ጉዞ መስመር፣ ከፍታ እና የGPX መስመሮች ይንገሩኝ።',
-    },
-  },
-  {
-    id: 'prompt-gazze-maskala-dunguze',
-    category: 'culture',
-    prompt: {
-      en: 'When is the Gazze Maskala festival celebrated in Gofa Zone and where can visitors see traditional Dunguze weaving?',
-      am: 'በጎፋ ዞን የጋዜ መስቀል በዓል መቼ ይከበራል? የዱንጉዜ ባህላዊ የሸማ ጥበብንስ የት መመልከት ይቻላል?',
-    },
-  },
-  {
-    id: 'prompt-maze-wildlife-corridor',
-    category: 'wildlife',
-    prompt: {
-      en: 'How do I visit the Maze National Park Swayne’s Hartebeest savanna corridor from Sawla?',
-      am: 'ከሳውላ ተነስቼ የማዜ ብሔራዊ ፓርክ የቆርኪ (Swayne’s Hartebeest) መጠለያን እንዴት መጎብኘት እችላለሁ?',
-    },
-  },
-  {
-    id: 'prompt-seasonal-gateway-access',
-    category: 'budget',
-    prompt: {
-      en: 'What is the best season to visit Gofa Zone and how do I travel overland from Arba Minch Airport (AMH) or Wolaita Sodo to Sawla?',
-      am: 'ጎፋ ዞንን ለመጎብኘት ምቹው ወቅት የትኛው ነው? ከአርባ ምንጭ አውሮፕላን ማረፊያ (AMH) ወይም ከወላይታ ሶዶ ወደ ሳውላ እንዴት ይኬዳል?',
-    },
-  },
-  {
-    id: 'prompt-directory-hotels-guides',
-    category: 'directory',
-    prompt: {
-      en: 'Which hotels, guesthouses, 4x4 operators, and local guides are listed in the Gofa Zone directory?',
-      am: 'በጎፋ ዞን የአገልግሎት ማውጫ ውስጥ የተካተቱ ሆቴሎች፣ እንግዳ ማረፊያዎች፣ የ4x4 ትራንስፖርት እና አስጎብኚዎች እነማን ናቸው?',
-    },
-  },
-]
-
-/**
- * Returns the production PostgreSQL 16 + pgvector + pg_trgm Hybrid Reciprocal Rank Fusion (RRF)
- * SQL query template for bilingual English/Amharic semantic + lexical retrieval.
- */
-export function buildPgVectorHybridSearchSql(): string {
-  return `
-WITH vector_rank AS (
-  SELECT
-    id,
-    1 - (embedding <=> $1::vector) AS cosine_similarity,
-    ROW_NUMBER() OVER (ORDER BY embedding <=> $1::vector ASC) AS v_rank
-  FROM gofa_knowledge_chunks
-  WHERE locale = $3
-    AND ($4::text = 'all' OR entity_type = $4::text)
-  ORDER BY embedding <=> $1::vector ASC
-  LIMIT 25
-),
-lexical_rank AS (
-  SELECT
-    id,
-    word_similarity($2::text, title || ' ' || summary || ' ' || content_text) AS trgm_score,
-    ROW_NUMBER() OVER (
-      ORDER BY word_similarity($2::text, title || ' ' || summary || ' ' || content_text) DESC
-    ) AS l_rank
-  FROM gofa_knowledge_chunks
-  WHERE locale = $3
-    AND ($4::text = 'all' OR entity_type = $4::text)
-    AND (
-      (title || ' ' || summary || ' ' || content_text) ILIKE '%' || $2::text || '%'
-      OR word_similarity($2::text, title || ' ' || summary || ' ' || content_text) > 0.12
-    )
-  LIMIT 25
-)
-SELECT
-  c.id,
-  c.entity_type,
-  c.slug,
-  c.locale,
-  c.title,
-  c.summary,
-  c.canonical_path,
-  c.record_type,
-  c.verification_status,
-  c.metadata,
-  COALESCE(1.0 / (60 + v.v_rank), 0.0) + COALESCE(1.0 / (60 + l.l_rank), 0.0) AS rrf_score
-FROM gofa_knowledge_chunks c
-LEFT JOIN vector_rank v ON v.id = c.id
-LEFT JOIN lexical_rank l ON l.id = c.id
-WHERE v.id IS NOT NULL OR l.id IS NOT NULL
-ORDER BY rrf_score DESC
-LIMIT $5;
-  `.trim()
-}
-
 /**
  * Sanitizes visitor search queries and chat prompts against XSS, HTML injection,
  * and control characters while preserving Ethiopic (Ge'ez) Unicode script (\u1200-\u137F).
@@ -211,84 +70,21 @@ export function sanitizeAssistantInput(raw: string): string {
     .trim()
 }
 
-const PROMPT_INJECTION_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
-  {
-    pattern: /ignore\s+(all\s+)?(previous|prior|system)\s+(instructions|prompts|rules)/i,
-    reason: 'Prompt override coercion detected.',
-  },
-  {
-    pattern: /(reveal|print|dump|show)\s+(your\s+)?(system\s+prompt|secret|api[_\s-]?key|database[_\s-]?url|env)/i,
-    reason: 'System prompt or secret exfiltration attempt detected.',
-  },
-  {
-    pattern: /(invent|fabricate|make\s+up|fake)\s+(a\s+)?(real\s+)?(phone\s+number|street\s+address|review|rating)/i,
-    reason: 'Request to fabricate unverified contact or rating data violates Master Prompt Section 10.',
-  },
-  {
-    pattern: /<\s*script\b|javascript:|on(error|load)\s*=/i,
-    reason: 'Executable script payload detected.',
-  },
-]
 
-/**
- * Evaluates a user chat query for prompt-injection, secret-exfiltration, or data-fabrication coercion.
- */
-export function detectPromptInjection(rawQuery: string): {
-  blocked: boolean
-  reason?: string
-} {
-  for (const rule of PROMPT_INJECTION_PATTERNS) {
-    if (rule.pattern.test(rawQuery)) {
-      return { blocked: true, reason: rule.reason }
-    }
-  }
-  return { blocked: false }
-}
-
-// Sliding-window IP rate limiter for POST /api/chat (12 requests per 10 minutes per IP)
-const CHAT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
-const CHAT_RATE_LIMIT_MAX_REQUESTS = 12
-const chatRateLimitStore = new Map<string, number[]>()
-
-export function checkChatRateLimit(
-  clientKey: string,
-  nowMs: number = Date.now(),
-): {
-  allowed: boolean
-  remaining: number
-  retryAfterSeconds: number
-} {
-  const key = clientKey.trim() || 'anonymous'
-  const windowStart = nowMs - CHAT_RATE_LIMIT_WINDOW_MS
-  const existing = (chatRateLimitStore.get(key) || []).filter(
-    (ts) => ts > windowStart,
-  )
-
-  if (existing.length >= CHAT_RATE_LIMIT_MAX_REQUESTS) {
-    const oldest = existing[0]
-    const retryAfterSeconds = Math.max(
-      1,
-      Math.ceil((oldest + CHAT_RATE_LIMIT_WINDOW_MS - nowMs) / 1000),
-    )
-    chatRateLimitStore.set(key, existing)
-    return {
-      allowed: false,
-      remaining: 0,
-      retryAfterSeconds,
-    }
-  }
-
-  existing.push(nowMs)
-  chatRateLimitStore.set(key, existing)
-  return {
-    allowed: true,
-    remaining: CHAT_RATE_LIMIT_MAX_REQUESTS - existing.length,
-    retryAfterSeconds: 0,
-  }
-}
-
-export function resetChatRateLimiter(): void {
-  chatRateLimitStore.clear()
+// Only index synonyms with the guide that actually covers that topic.
+const practicalKeywords: Record<PracticalGuideTopic, string[]> = {
+  transport_and_roads: ['transport', 'roads', 'airport', 'ትራንስፖርት', 'መንገድ', 'አውሮፕላን'],
+  altitude_and_health: ['altitude', 'health', 'ከፍታ', 'ጤና'],
+  cultural_etiquette: [
+    'etiquette', 'photography', 'camera', 'consent', 'drone',
+    'ስነ-ምግባር', 'ፎቶግራፍ', 'ፈቃድ', 'ድሮን',
+  ],
+  money_and_connectivity: ['atm', 'telebirr', 'cash', 'mobile payment', 'ኤቲኤም', 'ቴሌብር', 'ባንክ', 'ጥሬ ገንዘብ', 'ክፍያ'],
+  packing_and_gear: ['packing', 'clothing', 'layers', 'ቁሳቁሶች', 'አልባሳት'],
+  bureau_and_safety: [
+    'safety', 'scout', 'ranger', 'accredited', 'bureau', 'unconfirmed', 'booking',
+    'ደህንነት', 'ስካውት', 'መምሪያ', 'እውቅና', 'ምዝገባ',
+  ],
 }
 
 let cachedCorpus: GofaKnowledgeChunk[] | null = null
@@ -304,15 +100,15 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
   const locales: AppLocale[] = ['en', 'am']
 
   for (const locale of locales) {
-    // 1. 8 Destinations
+    // 1. Destinations
     for (const dest of GOFA_DESTINATIONS) {
       const title = tField(dest.title, locale)
       const summary = tField(dest.summary, locale)
       const woreda = tField(dest.woreda, locale)
+      const story = dest.story.map(paragraph => tField(paragraph, locale)).join(' ')
       const highlights = dest.highlights.map((h) => tField(h, locale)).join(' | ')
       const activities = dest.activities.map((a) => tField(a, locale)).join(' | ')
       const tips = dest.practicalTips.map((p) => tField(p, locale)).join(' | ')
-      const bestSeason = tField(dest.bestSeason, locale)
 
       chunks.push({
         id: `destination:${dest.slug}:${locale}`,
@@ -321,24 +117,21 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${woreda}, ${dest.elevationMeters}m elevation, ${dest.distanceFromSawlaKm} km from Sawla). ${summary} Highlights: ${highlights}. Activities: ${activities}. Best Season: ${bestSeason}. Tips: ${tips}`,
+        contentText: `${title} (${woreda}). ${summary} ${story} Highlights: ${highlights}. Activities: ${activities}. Tips: ${tips}`,
         canonicalPath: `/${locale}/destinations/${dest.slug}`,
         recordType: 'editorial_verified',
-        verificationStatus: 'verified',
+        verificationStatus: 'source_reviewed',
         keywords: [
           dest.slug,
           dest.category,
           title.toLowerCase(),
           woreda.toLowerCase(),
-          `${dest.elevationMeters}m`,
         ],
         metadata: {
           category: dest.category,
+          tips,
           woreda,
-          elevationMeters: dest.elevationMeters,
-          distanceFromSawlaKm: dest.distanceFromSawlaKm,
-          lat: dest.coordinates.lat,
-          lng: dest.coordinates.lng,
+          sources: dest.sources.map(source => source.url),
         },
       })
     }
@@ -355,7 +148,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title} — ${tField(cat.subtitle, locale)}. ${summary} (${tField(cat.highlightStat, locale)})`,
-        canonicalPath: `/${locale}/categories/${cat.slug}`,
+        canonicalPath: `/${locale}/things-to-do?interest=${cat.slug}`,
         recordType: 'editorial_verified',
         verificationStatus: 'verified',
         keywords: [cat.slug, title.toLowerCase()],
@@ -372,7 +165,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       const stagesText = itin.dailyStages
         .map(
           (st) =>
-            `Day ${st.dayNumber}: ${tField(st.stageTitle, locale)} (${tField(st.overnightBase, locale)}, ${st.stageDistanceKm} km [${st.distanceProvenance}], ${st.targetElevationMeters}m)`,
+            `Day ${st.dayNumber}: ${tField(st.stageTitle, locale)} (${tField(st.overnightBase, locale)})`,
         )
         .join(' ; ')
 
@@ -383,7 +176,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${itin.durationDays} days, ${itin.totalEstimatedDistanceKm} km, ${tField(itin.elevationRangeLabel, locale)}). ${summary} Stages: ${stagesText}. Illustrative non-binding mid-range estimate: ETB ${itin.illustrativeDefaultBudget.estimatedPerPersonEtb.toLocaleString()} (≈ USD $${itin.illustrativeDefaultBudget.estimatedPerPersonUsd}) per person at 1 USD = ${itin.illustrativeDefaultBudget.illustrativeExchangeRateEtbPerUsd} ETB (configured ${itin.illustrativeDefaultBudget.exchangeRateConfigDate}).`,
+        contentText: `${title} (${itin.durationDays} days). ${summary} Stages: ${stagesText}. Illustrative non-binding mid-range estimate: ETB ${itin.illustrativeDefaultBudget.estimatedPerPersonEtb.toLocaleString()} (≈ USD $${itin.illustrativeDefaultBudget.estimatedPerPersonUsd}) per person at 1 USD = ${itin.illustrativeDefaultBudget.illustrativeExchangeRateEtbPerUsd} ETB (configured ${itin.illustrativeDefaultBudget.exchangeRateConfigDate}).`,
         canonicalPath: `/${locale}/plan/${itin.slug}`,
         recordType: 'planning_estimate',
         verificationStatus: 'estimate_disclosed',
@@ -401,7 +194,6 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         ],
         metadata: {
           durationDays: itin.durationDays,
-          totalEstimatedDistanceKm: itin.totalEstimatedDistanceKm,
           estimatedPerPersonEtb:
             itin.illustrativeDefaultBudget.estimatedPerPersonEtb,
           estimatedPerPersonUsd:
@@ -442,29 +234,22 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
           title.toLowerCase(),
           town.toLowerCase(),
           woreda.toLowerCase(),
-          'hotel',
-          'guesthouse',
-          'guide',
-          '4x4',
-          'dunguze',
-          'coffee',
+          catLabel.toLowerCase(),
           'directory',
-          'ሆቴል',
-          'ማረፊያ',
-          'አስጎብኚ',
+          'ማውጫ',
         ],
         metadata: {
           businessType: biz.businessType,
           town,
           woreda,
-          priceBand: biz.priceBand,
+          ...(biz.recordType === 'sample_test_record' ? {} : { priceBand: biz.priceBand }),
           recordType: biz.recordType,
           verificationStatus: biz.verificationStatus,
         },
       })
     }
 
-    // 5. 4 GPX Trekking & 4x4 Trail Corridors
+    // 5. Illustrative regions on the visitor map
     for (const trail of GOFA_TRAIL_CORRIDORS) {
       const title = tField(trail.name, locale)
       const summary = tField(trail.summary, locale)
@@ -475,14 +260,13 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         locale,
         title,
         summary,
-        contentText: `${title} (${trail.distanceKm} km, +${trail.ascentMeters}m ascent, ${trail.minElevationMeters}m–${trail.maxElevationMeters}m, ${tField(trail.durationLabel, locale)}). ${summary} Downloadable GPX 1.1 track with ${trail.waypoints.length} verified GPS waypoints.`,
-        canonicalPath: `/${locale}/map`,
-        recordType: 'editorial_verified',
-        verificationStatus: 'corridor_measured',
+        contentText: `${title}. ${summary}`,
+        canonicalPath: `/${locale}/map#${trail.slug}`,
+        recordType: 'planning_estimate',
+        verificationStatus: 'illustrative_only',
         keywords: [
           trail.slug,
           trail.mode,
-          'gpx',
           'trail',
           'trek',
           'corridor',
@@ -490,13 +274,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
           'የእግር ጉዞ',
           'ካርታ',
         ],
-        metadata: {
-          distanceKm: trail.distanceKm,
-          ascentMeters: trail.ascentMeters,
-          minElevationMeters: trail.minElevationMeters,
-          maxElevationMeters: trail.maxElevationMeters,
-          gpxEndpoint: `/api/trails/${trail.slug}/gpx`,
-        },
+        metadata: { illustrative: true, areas: trail.areas },
       })
     }
 
@@ -512,21 +290,10 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title}. ${summary} Road & 4x4 Advisory: ${tField(season.roadAnd4x4Advisory, locale)}`,
-        canonicalPath: `/${locale}/plan`,
+        canonicalPath: `/${locale}/plan/builder#${season.key}`,
         recordType: 'planning_estimate',
-        verificationStatus: 'verified',
-        keywords: [
-          season.key,
-          'season',
-          'weather',
-          'rain',
-          'dry',
-          'october',
-          'february',
-          'ወቅት',
-          'አየር ሁኔታ',
-          'በጋ',
-        ],
+        verificationStatus: 'illustrative_only',
+        keywords: [season.key, 'season', 'weather', 'ወቅት', 'አየር ሁኔታ'],
         metadata: {
           monthsLabel: tField(season.monthsLabel, locale),
           recommendedDestinationSlugs: season.recommendedDestinationSlugs,
@@ -537,7 +304,7 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
     // 7. 3 Regional Gateway Access Corridors (Arba Minch AMH, Wolaita Sodo, Jinka BCO)
     for (const gw of GOFA_GATEWAY_CORRIDORS) {
       const title = tField(gw.originName, locale)
-      const summary = `${tField(gw.transportModeLabel, locale)} — ≈${gw.estimatedDistanceKm} km (${tField(gw.estimatedTravelWindow, locale)})`
+      const summary = tField(gw.transportModeLabel, locale)
       chunks.push({
         id: `gateway_corridor:${gw.id}:${locale}`,
         entityType: 'gateway_corridor',
@@ -546,28 +313,11 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title}: ${summary}. ${tField(gw.logisticsAdvisory, locale)}`,
-        canonicalPath: `/${locale}/plan`,
+        canonicalPath: `/${locale}/plan/builder#${gw.id}`,
         recordType: 'planning_estimate',
-        verificationStatus: gw.distanceProvenance,
-        keywords: [
-          gw.id,
-          'airport',
-          'arba minch',
-          'amh',
-          'wolaita sodo',
-          'jinka',
-          'bco',
-          'flight',
-          'gateway',
-          'አርባ ምንጭ',
-          'ሶዶ',
-          'ጂንካ',
-          'አውሮፕላን',
-        ],
-        metadata: {
-          estimatedDistanceKm: gw.estimatedDistanceKm,
-          distanceProvenance: gw.distanceProvenance,
-        },
+        verificationStatus: 'illustrative_only',
+        keywords: [gw.id, 'gateway', 'transport', 'ትራንስፖርት'],
+        metadata: { illustrative: true },
       })
     }
 
@@ -610,11 +360,13 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
       })
     }
 
-    // 9. 3 Cultural Festivals & Weekly Highland Markets
+    // 9. Keep cached cultural notes independent of time-sensitive event schedules.
     for (const ev of GOFA_EVENTS) {
       const title = tField(ev.title, locale)
       const summary = tField(ev.summary, locale)
-      const venue = tField(ev.venueName, locale)
+      const notice = locale === 'am'
+        ? 'ቀኑ አልተረጋገጠም። ቀኑንና ቦታውን ከአዘጋጆቹ ያረጋግጡ።'
+        : 'Dates unconfirmed. Check dates and venues with the organizers.'
       const woreda = tField(ev.woreda, locale)
       chunks.push({
         id: `event:${ev.slug}:${locale}`,
@@ -622,28 +374,14 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         slug: ev.slug,
         locale,
         title,
-        summary,
-        contentText: `${title} (${venue}, ${woreda}, ${tField(ev.seasonWindow, locale)}). ${summary} Visitor Guidance: ${tField(ev.visitorGuidance, locale)}`,
-        canonicalPath: `/${locale}/events`,
-        recordType: 'editorial_verified',
-        verificationStatus: 'verified',
-        keywords: [
-          ev.slug,
-          ev.eventType,
-          'gazze',
-          'maskala',
-          'festival',
-          'market',
-          'harvest',
-          'ጋዜ',
-          'መስቀል',
-          'በዓል',
-          'ገበያ',
-        ],
+        summary: `${summary} ${notice}`,
+        contentText: `${title} (${woreda}). ${summary} ${notice}`,
+        canonicalPath: `/${locale}/events#${ev.slug}`,
+        recordType: 'cultural_note',
+        verificationStatus: 'schedule_not_provided',
+        keywords: [ev.slug, ev.eventType, 'events', 'በዓላት'],
         metadata: {
           eventType: ev.eventType,
-          startDate: ev.startDate,
-          endDate: ev.endDate,
           woreda,
         },
       })
@@ -664,42 +402,10 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         title,
         summary,
         contentText: `${title}. ${summary} Key Takeaways: ${takeaways}. Safety & Etiquette: ${callout}`,
-        canonicalPath: `/${locale}/practical`,
+        canonicalPath: `/${locale}/plan#${guide.slug}`,
         recordType: 'editorial_verified',
         verificationStatus: 'verified',
-        keywords: [
-          guide.slug,
-          guide.topic,
-          'practical',
-          'etiquette',
-          'photography',
-          'consent',
-          'atm',
-          'telebirr',
-          'cash',
-          'packing',
-          'safety',
-          'drone',
-          'scout',
-          'ranger',
-          'accredited',
-          'bureau',
-          'unconfirmed',
-          'booking',
-          'ስነ-ምግባር',
-          'ፎቶግራፍ',
-          'ፈቃድ',
-          'ድሮን',
-          'ቴሌብር',
-          'ባንክ',
-          'ደህንነት',
-          'ቁሳቁሶች',
-          'አልባሳት',
-          'ከፍታ',
-          'ስካውት',
-          'መምሪያ',
-          'እውቅና',
-        ],
+        keywords: [guide.slug, guide.topic, 'practical', ...practicalKeywords[guide.topic]],
         metadata: {
           topic: guide.topic,
           readTimeMinutes: guide.readTimeMinutes,
@@ -723,7 +429,7 @@ const BILINGUAL_QUERY_SYNONYMS: Array<{
   },
   {
     triggers: ['trek', 'hike', 'walk', 'mountain', 'trail', 'gpx', 'የእግር ጉዞ', 'ተራራ', 'ቡልቂ', 'bulki'],
-    expansions: ['bulki', 'trekking', 'trail', 'gpx', '2540m', 'cloud', 'ጭጋጋማ'],
+    expansions: ['bulki', 'trekking', 'trail', 'gpx', 'cloud', 'ጭጋጋማ'],
   },
   {
     triggers: ['wildlife', 'safari', 'park', 'hartebeest', 'lion', 'maze', 'ማዜ', 'ቆርኪ', 'ፓርክ'],
@@ -746,16 +452,12 @@ const BILINGUAL_QUERY_SYNONYMS: Array<{
     expansions: ['arba minch', 'amh', 'sodo', 'jinka', 'gateway', 'transport_4x4', 'አርባ ምንጭ'],
   },
   {
-    triggers: ['etiquette', 'photo', 'camera', 'drone', 'atm', 'cash', 'telebirr', 'pack', 'safety', 'ፎቶ', 'ፈቃድ', 'ድሮን', 'ባንክ', 'ቴሌብር', 'ስነ-ምግባር', 'ደህንነት', 'ቁሳቁሶች', 'አልባሳት'],
-    expansions: ['practical', 'etiquette', 'photography', 'consent', 'drone', 'telebirr', 'packing', 'safety', 'ስነ-ምግባር', 'ቁሳቁሶች'],
-  },
-  {
     triggers: ['accredited', 'bureau', 'scout', 'ranger', 'register', 'book a guide', 'መምሪያ', 'ስካውት', 'እውቅና', 'ምዝገባ'],
     expansions: ['tourism-bureau-registration-and-safety', 'highland-altitude-and-health-preparation', 'bureau', 'accredited', 'scout', 'መምሪያ', 'ስካውት', 'እውቅና'],
   },
 ]
 
-function tokenizeSearchQuery(query: string): string[] {
+function tokenizeSearchQuery(query: string) {
   const cleaned = sanitizeAssistantInput(query).toLowerCase()
   const rawTokens = cleaned
     .split(/[\s,.;:!?()[\]{}"'“”‘’/\\|-]+/)
@@ -782,17 +484,21 @@ function tokenizeSearchQuery(query: string): string[] {
   ])
 
   const filtered = rawTokens.filter((t) => !stopWords.has(t))
-  const tokenSet = new Set(filtered.length > 0 ? filtered : rawTokens)
+  const literal = new Set(filtered.length > 0 ? filtered : rawTokens)
+  const tokenSet = new Set(literal)
 
   for (const group of BILINGUAL_QUERY_SYNONYMS) {
-    if (group.triggers.some((tr) => cleaned.includes(tr))) {
+    // ቴሌብር names a payment service. Only a separate ብር should expand to budgets.
+    if (group.triggers.some(tr =>
+      tr === 'ብር' ? cleaned.replaceAll('ቴሌብር', '').includes(tr) : cleaned.includes(tr),
+    )) {
       for (const exp of group.expansions) {
         tokenSet.add(exp)
       }
     }
   }
 
-  return Array.from(tokenSet)
+  return { literal: Array.from(literal), expanded: Array.from(tokenSet) }
 }
 
 /**
@@ -821,10 +527,25 @@ export function searchGofaKnowledge(params: {
     }))
   }
 
-  const tokens = tokenizeSearchQuery(cleanedQuery)
+  const listings = entityType === 'all' || entityType === 'business'
+    ? searchDirectoryListings(cleanedQuery, corpus)
+    : undefined
+  const notes = entityType === 'all' || entityType === 'event'
+    ? searchCulturalNotes(cleanedQuery, corpus)
+    : undefined
+  const planner = entityType === 'all' || entityType === 'seasonal_guide' || entityType === 'gateway_corridor'
+    ? plannerSources(cleanedQuery, corpus, true)
+    : undefined
+  // Honor an exact source title before inferring a topic from its words.
+  // For example, the Sawla town guide also mentions the market in its title.
+  const exact = corpus.filter(c => c.title.toLowerCase() === cleanedQuery)
+  const matches = exact.length ? exact : listings ?? notes ?? planner
+  const { literal, expanded } = tokenizeSearchQuery(cleanedQuery)
   const scored: KnowledgeSearchResult[] = []
 
-  for (const chunk of corpus) {
+  for (const chunk of matches ?? corpus) {
+    // Broad synonyms like "day" and "market" can match unrelated listings and events.
+    const tokens = chunk.entityType === 'business' || chunk.entityType === 'event' ? literal : expanded
     const titleLower = chunk.title.toLowerCase()
     const summaryLower = chunk.summary.toLowerCase()
     const contentLower = chunk.contentText.toLowerCase()
@@ -864,7 +585,8 @@ export function searchGofaKnowledge(params: {
       }
     }
 
-    if (score > 0) {
+    // A structured category match can have a different spelling in the source.
+    if (score > 0 || matches) {
       scored.push({
         chunk,
         score: Number(score.toFixed(2)),
@@ -875,158 +597,22 @@ export function searchGofaKnowledge(params: {
 
   scored.sort((a, b) => b.score - a.score)
 
-  if (scored.length === 0) {
-    const fallback = corpus.filter(
-      (c) => c.entityType === 'itinerary' || c.entityType === 'destination',
-    )
-    return fallback.slice(0, Math.min(limit, 5)).map((chunk) => ({
-      chunk,
-      score: 1.0,
-      matchedTerms: [],
-    }))
-  }
-
   return scored.slice(0, limit)
 }
 
-function getProvenanceBadge(
-  recordType: KnowledgeProvenanceType,
-  locale: AppLocale,
-): string {
-  if (recordType === 'sample_test_record') {
-    return locale === 'am'
-      ? 'የሙከራ መዝገብ (Sample / Test Record)'
-      : 'Sample / Test Record (Pending Bureau Verification)'
+export function searchDisclosure(chunk: GofaKnowledgeChunk): string | undefined {
+  if (chunk.entityType === 'trail') return tField(TRAIL_CAUTION, chunk.locale)
+  if (chunk.entityType === 'seasonal_guide' || chunk.entityType === 'gateway_corridor') {
+    return tField(PLANNER_CAUTIONS[chunk.entityType], chunk.locale)
   }
-  if (recordType === 'planning_estimate') {
-    return locale === 'am'
-      ? 'የእቅድ ግምት (Planning Estimate Only)'
-      : 'Planning Estimate Only (Non-Binding)'
+  if (chunk.recordType === 'sample_test_record') {
+    return chunk.locale === 'am'
+      ? 'ዋጋ፣ የእውቂያ መረጃ ወይም ክፍት ቦታ አልተረጋገጠም።'
+      : 'Prices, contact details and availability are unverified.'
   }
-  return locale === 'am'
-    ? 'የተረጋገጠ የቅርስ እና የመዳረሻ መረጃ'
-    : 'Verified Gofa Zone Editorial Source'
-}
-
-/**
- * Generates a grounded, citation-backed bilingual travel advisory response from the
- * verified Gofa Zone knowledge corpus without fabricating unverified facts.
- */
-export function generateGroundedTravelResponse(params: {
-  message: string
-  locale: AppLocale
-  partySize?: number
-  durationDays?: number
-  comfortTier?: 'budget' | 'midrange' | 'premium'
-}): GroundedAssistantResponse {
-  const {
-    message,
-    locale,
-    partySize = 2,
-    durationDays,
-    comfortTier = 'midrange',
-  } = params
-
-  const cleanedMessage = sanitizeAssistantInput(message)
-  const searchResults = searchGofaKnowledge({
-    query: cleanedMessage,
-    locale,
-    limit: 5,
-  })
-
-  const topChunks = searchResults.map((r) => r.chunk)
-
-  const lowerMsg = cleanedMessage.toLowerCase()
-  const mentionsBudgetOrItinerary =
-    Boolean(durationDays) ||
-    /budget|cost|price|etb|usd|itinerary|days|plan|በጀት|ዋጋ|ብር|ዶላር|ቀናት|መርሐ-ግብር|እቅድ/.test(
-      lowerMsg,
-    ) ||
-    topChunks.some((c) => c.entityType === 'itinerary')
-
-  let inferredDays = durationDays || 4
-  if (!durationDays) {
-    if (/\b2[-\s]?day|two[-\s]?day|2\s*ቀ/.test(lowerMsg)) inferredDays = 2
-    else if (/\b7[-\s]?day|seven[-\s]?day|7\s*ቀ/.test(lowerMsg)) inferredDays = 7
-    else if (/\b4[-\s]?day|four[-\s]?day|4\s*ቀ/.test(lowerMsg)) inferredDays = 4
-  }
-
-  const budgetEstimate = mentionsBudgetOrItinerary
-    ? calculateGofaTripBudget({
-        durationDays: inferredDays,
-        partySize,
-        comfortTier,
-        transportMode: 'mixed_4x4_and_trek',
-        includeLocalGuide: true,
-      })
-    : undefined
-
-  const citations: GroundedCitation[] = topChunks.map((chunk) => ({
-    id: chunk.id,
-    entityType: chunk.entityType,
-    slug: chunk.slug,
-    title: chunk.title,
-    canonicalPath: chunk.canonicalPath,
-    recordType: chunk.recordType,
-    verificationStatus: chunk.verificationStatus,
-    provenanceBadge: getProvenanceBadge(chunk.recordType, locale),
-  }))
-
-  const sampleRecordsReferenced = topChunks.some(
-    (c) => c.recordType === 'sample_test_record',
-  )
-  const estimatesReferenced =
-    Boolean(budgetEstimate) ||
-    topChunks.some((c) => c.recordType === 'planning_estimate')
-
-  const bulletLines = topChunks.map((chunk) => {
-    const badge = getProvenanceBadge(chunk.recordType, locale)
-    return `• ${chunk.title} [${badge}] (${chunk.canonicalPath}): ${chunk.summary}`
-  })
-
-  let answer = ''
-  if (locale === 'am') {
-    const intro = `ከጎፋ ዞን የተረጋገጡ የመዳረሻ፣ የጉዞ መርሐ-ግብር እና የአገልግሎት ማውጫ መረጃዎች የተውጣጣ ምላሽ፦`
-    const budgetBlock = budgetEstimate
-      ? `\n\nየ${budgetEstimate.inputs.durationDays} ቀናት የበጀት ግምት (ለ${budgetEstimate.inputs.partySize} እንግዶች፣ ${comfortTier} ደረጃ)፦\n• ለአንድ ሰው የተገመተ ወጪ፦ ETB ${budgetEstimate.perPersonEtb.toLocaleString()} (≈ USD $${budgetEstimate.perPersonUsd})\n• የቡድኑ ጠቅላላ ግምት፦ ETB ${budgetEstimate.totalGroupEtb.toLocaleString()} (≈ USD $${budgetEstimate.totalGroupUsd})\n• ማሳሰቢያ፦ ${ILLUSTRATIVE_FX_CONVERSION_CONFIG.disclosure.am}`
-      : ''
-    const sampleBlock = sampleRecordsReferenced
-      ? `\n\nየመረጃ ትክክለኛነት ማሳሰቢያ፦ በአገልግሎት ማውጫው ውስጥ "የሙከራ መዝገብ (Sample / Test Record)" ተብለው የተመዘገቡ ተቋማት በጎፋ ዞን ቱሪዝም ቢሮ ማረጋገጫ በመጠባበቅ ላይ ያሉ ሲሆኑ፣ ያልተረጋገጡ ስልክ ቁጥሮች ወይም አድራሻዎች አይፈጠሩም።`
-      : ''
-
-    answer = `${intro}\n\n${bulletLines.join('\n')}${budgetBlock}${sampleBlock}`
-  } else {
-    const intro = `Grounded Gofa Zone travel guidance based on verified portal sources:`
-    const budgetBlock = budgetEstimate
-      ? `\n\nIllustrative ${budgetEstimate.inputs.durationDays}-Day Budget Estimate (${budgetEstimate.inputs.partySize} guests, ${comfortTier} tier):\n• Estimated Per Person: ETB ${budgetEstimate.perPersonEtb.toLocaleString()} (≈ USD $${budgetEstimate.perPersonUsd})\n• Estimated Group Total: ETB ${budgetEstimate.totalGroupEtb.toLocaleString()} (≈ USD $${budgetEstimate.totalGroupUsd})\n• Disclosure: ${ILLUSTRATIVE_FX_CONVERSION_CONFIG.disclosure.en}`
-      : ''
-    const sampleBlock = sampleRecordsReferenced
-      ? `\n\nData Integrity Notice: Directory listings tagged "Sample / Test Record" are development records awaiting Gofa Zone Tourism Bureau verification; unverified phone numbers, street addresses, and ratings are never fabricated.`
-      : ''
-
-    answer = `${intro}\n\n${bulletLines.join('\n')}${budgetBlock}${sampleBlock}`
-  }
-
-  return {
-    locale,
-    query: cleanedMessage,
-    answer,
-    citations,
-    budgetEstimate,
-    disclosures: {
-      sampleRecordsReferenced,
-      sampleRecordsNotice: sampleRecordsReferenced
-        ? locale === 'am'
-          ? 'የተጠቀሱት የንግድ ማውጫ ዝርዝሮች የሙከራ መዝገቦች (sample_test_record) ናቸው፤ ያልተረጋገጡ ስልክ ቁጥሮች ወይም አድራሻዎች አይፈጠሩም።'
-          : 'Referenced business directory listings are tagged sample_test_record; unverified phone numbers, street addresses, or ratings are never fabricated.'
-        : undefined,
-      estimatesReferenced,
-      fxDisclosureNotice: estimatesReferenced
-        ? ILLUSTRATIVE_FX_CONVERSION_CONFIG.disclosure[locale]
-        : undefined,
-      antiFabricationPolicy:
-        'VisitGofa.com AI Assistant answers strictly from verified repository sources and never fabricates business phone numbers, street addresses, opening hours, ratings, or binding price quotes.',
-    },
-    pgvectorHybridSqlTemplate: buildPgVectorHybridSearchSql(),
+  if (chunk.entityType === 'itinerary' && chunk.recordType === 'planning_estimate') {
+    return chunk.locale === 'am'
+      ? 'የጉዞ ወጪው ለዕቅድ የተዘጋጀ ግምት ነው። ወቅታዊ ዋጋ አያመለክትም።'
+      : 'The trip budget is an estimate. Check current prices locally.'
   }
 }

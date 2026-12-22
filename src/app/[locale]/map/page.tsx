@@ -16,7 +16,7 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const tMap = await getTranslations({ locale, namespace: 'Map' })
   return {
-    title: `${tMap('heading')} | VisitGofa.com`,
+    title: `${tMap('heading')} | VisitGofa`,
     description: tMap('subheading'),
     alternates: buildCanonicalAlternates(typedLocale, '/map'),
   }
@@ -41,7 +41,7 @@ export default async function InteractiveMapPage({
   ])
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-14">
+    <main className="mx-auto max-w-7xl px-6 py-14 [overflow-wrap:anywhere]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -61,17 +61,17 @@ export default async function InteractiveMapPage({
 
       <div className="mt-10">
         <GofaMapExplorer
+          key={place}
           locale={typedLocale}
           initialSlug={place}
           labels={{
+            heading: tMap('heading'),
+            unavailable: tMap('unavailable'),
             filterCategory: tMap('filterCategory'),
             allCategories: tMap('allCategories'),
-            minElevation: tMap('minElevation'),
             showTrails: tMap('showTrails'),
             showBusinesses: tMap('showBusinesses'),
             selectedPlace: tMap('selectedPlace'),
-            elevation: tMap('elevation'),
-            distanceFromSawla: tMap('distanceFromSawla'),
             nearestNeighbors: tMap('nearestNeighbors'),
             nearbyServicesHeading: tMap('nearbyServicesHeading'),
             sampleServiceBadge: tMap('sampleServiceBadge'),
@@ -81,7 +81,6 @@ export default async function InteractiveMapPage({
             openTripPlanner: tMap('openTripPlanner'),
             daysUnit: tMap('daysUnit'),
             openGuide: tMap('openGuide'),
-            downloadGpx: tMap('downloadGpx'),
             corridorsHeading: tMap('corridorsHeading'),
             corridorsSub: tMap('corridorsSub'),
             flyTo: tMap('flyTo'),

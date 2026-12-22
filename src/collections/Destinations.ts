@@ -111,25 +111,21 @@ export const Destinations: CollectionConfig = {
         {
           name: 'elevationMeters',
           type: 'number',
-          required: true,
           min: 400,
           max: 4500,
         },
         {
           name: 'distanceFromSawlaKm',
           type: 'number',
-          required: true,
           min: 0,
         },
         {
           name: 'latitude',
           type: 'number',
-          required: true,
         },
         {
           name: 'longitude',
           type: 'number',
-          required: true,
         },
       ],
     },
@@ -139,19 +135,16 @@ export const Destinations: CollectionConfig = {
         {
           name: 'bestSeason',
           type: 'text',
-          required: true,
           localized: true,
         },
         {
           name: 'travelTime',
           type: 'text',
-          required: true,
           localized: true,
         },
         {
           name: 'difficulty',
           type: 'text',
-          required: true,
           localized: true,
         },
       ],

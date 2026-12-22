@@ -15,7 +15,6 @@ export async function GET(request: NextRequest) {
   const lat = Number(searchParams.get('lat') ?? '6.2994')
   const lng = Number(searchParams.get('lng') ?? '36.8852')
   const radiusKm = Number(searchParams.get('radiusKm') ?? '85')
-  const minElevation = Number(searchParams.get('minElevation') ?? '0')
   const category = (searchParams.get('category') ?? 'all') as CategorySlug | 'all'
   const includeBusinesses = searchParams.get('includeBusinesses') !== 'false'
   const businessType = (searchParams.get('businessType') ?? 'all') as
@@ -37,7 +36,6 @@ export async function GET(request: NextRequest) {
     lng,
     radiusKm,
     category,
-    minElevation,
     limit,
   })
 
@@ -53,11 +51,11 @@ export async function GET(request: NextRequest) {
     : []
 
   return NextResponse.json({
+    distanceBasis: 'straight_line_between_approximate_pins',
     origin: { lat, lng },
     filters: {
       radiusKm,
       category,
-      minElevation,
       includeBusinesses,
       businessType,
       verifiedBusinessesOnly,
@@ -71,10 +69,8 @@ export async function GET(request: NextRequest) {
       category: destination.category,
       title: destination.title,
       woreda: destination.woreda,
-      elevationMeters: destination.elevationMeters,
       coordinates: destination.coordinates,
       distanceFromOriginKm: distanceKm,
-      distanceFromSawlaKm: destination.distanceFromSawlaKm,
     })),
     nearbyBusinesses: businessResults.map(({ business, distanceKm }) => ({
       slug: business.slug,

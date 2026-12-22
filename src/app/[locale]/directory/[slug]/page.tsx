@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import {
   BUSINESS_CATEGORIES,
   GOFA_BUSINESSES,
   getBusinessBySlug,
+  isPublicBusiness,
   type PriceBand,
 } from '@/data/gofa-businesses'
 import {
@@ -13,14 +14,13 @@ import {
   tField,
 } from '@/data/gofa-destinations'
 import { DestinationCard } from '@/components/DestinationCard'
-import { BusinessInquiryForm } from '@/components/BusinessInquiryForm'
 import {
   buildBreadcrumbJsonLd,
   buildBusinessJsonLd,
   buildCanonicalAlternates,
 } from '@/lib/schema-org'
 import { buildVerifiedContactChannelLinks } from '@/lib/business-inquiries'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: string }> = {
   am: { en: 'Amharic (አማርኛ)', am: 'አማርኛ' },
@@ -30,7 +30,9 @@ const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: stri
 }
 
 export function generateStaticParams() {
-  return GOFA_BUSINESSES.map((b) => ({ slug: b.slug }))
+  return routing.locales.flatMap(locale =>
+    GOFA_BUSINESSES.map(({ slug }) => ({ locale, slug })),
+  )
 }
 
 export async function generateMetadata({
@@ -42,15 +44,16 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale
   const business = getBusinessBySlug(slug)
   if (!business) {
-    return { title: 'VisitGofa.com' }
+    return { title: 'VisitGofa' }
   }
+  const tDir = await getTranslations({ locale, namespace: 'Directory' })
+  const verified = isPublicBusiness(business)
   return {
-    title: `${tField(business.name, typedLocale)} | VisitGofa.com`,
-    description: tField(business.tagline, typedLocale),
-    alternates: buildCanonicalAlternates(
-      typedLocale,
-      `/directory/${business.slug}`,
-    ),
+    title: `${verified ? '' : tDir('badgeSample') + ' · '}${tField(business.name, typedLocale)} | VisitGofa`,
+    description: verified ? tField(business.tagline, typedLocale) : tDir('sampleTransparencyBody'),
+    ...(verified
+      ? { alternates: buildCanonicalAlternates(typedLocale, `/directory/${business.slug}`) }
+      : { robots: { index: false, follow: false } }),
   }
 }
 
@@ -67,6 +70,7 @@ export default async function BusinessDetailPage({
     notFound()
   }
 
+  setRequestLocale(typedLocale)
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tDir = await getTranslations('Directory')
@@ -103,17 +107,19 @@ export default async function BusinessDetailPage({
   }
 
   return (
-    <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
-        }}
-      />
+    <main className="[overflow-wrap:anywhere]">
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([jsonLd, breadcrumbJsonLd]),
+          }}
+        />
+      )}
 
       {/* Hero Header */}
       <section className="border-b border-gofa-hair bg-gofa-forest text-white">
-        <div className="mx-auto max-w-7xl px-6 py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 py-16 md:py-20">
           <Link
             href={`/${typedLocale}/directory`}
             className="inline-block text-xs font-semibold uppercase tracking-wider text-white/80 hover:text-white"
@@ -153,7 +159,7 @@ export default async function BusinessDetailPage({
 
       {/* Telemetry & Attributes Strip */}
       <section className="border-b border-gofa-hair bg-gofa-mist">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-6 px-3 sm:px-6 py-7 sm:grid-cols-2 md:grid-cols-4">
           <div>
             <p className="text-xs text-gofa-slate">{tDir('priceBandLabel')}</p>
             <p className="mt-1 text-sm font-semibold text-gofa-ink">
@@ -185,7 +191,7 @@ export default async function BusinessDetailPage({
       </section>
 
       {/* Main Details + Structured Inquiry Form */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-7xl gap-12 px-3 sm:px-6 py-16 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
           <div>
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
@@ -236,51 +242,53 @@ export default async function BusinessDetailPage({
           </div>
         </div>
 
-        {/* Structured Inquiry Sidebar */}
+        {/* Direct contact: verified listings open the visitor's own app. Nothing is stored here. */}
         <aside className="lg:col-span-5">
-          <BusinessInquiryForm
-            businessSlug={business.slug}
-            locale={typedLocale}
-            isVerifiedBusiness={channels.isVerifiedBusiness}
-            labels={{
-              formHeading: tDir('formHeading'),
-              formSubheading: tDir('formSubheading'),
-              yourNameLabel: tDir('yourNameLabel'),
-              yourNamePlaceholder: tDir('yourNamePlaceholder'),
-              yourEmailLabel: tDir('yourEmailLabel'),
-              yourEmailPlaceholder: tDir('yourEmailPlaceholder'),
-              yourPhoneLabel: tDir('yourPhoneLabel'),
-              yourPhonePlaceholder: tDir('yourPhonePlaceholder'),
-              travelDateLabel: tDir('travelDateLabel'),
-              travelDatePlaceholder: tDir('travelDatePlaceholder'),
-              partySizeLabel: tDir('partySizeLabel'),
-              preferredChannelLabel: tDir('preferredChannelLabel'),
-              channelStructured: tDir('channelStructured'),
-              channelWhatsapp: tDir('channelWhatsapp'),
-              channelTelegram: tDir('channelTelegram'),
-              channelEmail: tDir('channelEmail'),
-              channelWebsite: tDir('channelWebsite'),
-              messageLabel: tDir('messageLabel'),
-              messagePlaceholder: tDir('messagePlaceholder'),
-              submitButton: tDir('submitButton'),
-              submittingButton: tDir('submittingButton'),
-              successTitle: tDir('successTitle'),
-              referenceCodeLabel: tDir('referenceCodeLabel'),
-              openWhatsapp: tDir('openWhatsapp'),
-              openTelegram: tDir('openTelegram'),
-              openEmail: tDir('openEmail'),
-              openWebsite: tDir('openWebsite'),
-              directChannelsDisabledNote: tDir('directChannelsDisabledNote'),
-              errorGeneric: tDir('errorGeneric'),
-            }}
-          />
+          <div className="border border-gofa-hair bg-gofa-paper p-6">
+            <h2 className="font-display text-2xl font-normal text-gofa-ink">{tDir('formHeading')}</h2>
+            {channels.isVerifiedBusiness &&
+            (channels.whatsappUrl || channels.telegramUrl || channels.mailtoUrl || channels.websiteUrl) ? (
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {channels.whatsappUrl && (
+                  <li>
+                    <a href={channels.whatsappUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center bg-gofa-forest px-5 font-semibold text-white hover:bg-gofa-emerald">
+                      {tDir('openWhatsapp')}
+                    </a>
+                  </li>
+                )}
+                {channels.telegramUrl && (
+                  <li>
+                    <a href={channels.telegramUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openTelegram')}
+                    </a>
+                  </li>
+                )}
+                {channels.mailtoUrl && (
+                  <li>
+                    <a href={channels.mailtoUrl} className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openEmail')}
+                    </a>
+                  </li>
+                )}
+                {channels.websiteUrl && (
+                  <li>
+                    <a href={channels.websiteUrl} rel="noopener noreferrer" className="inline-flex min-h-11 items-center border border-gofa-forest px-5 font-semibold text-gofa-forest hover:bg-gofa-mist">
+                      {tDir('openWebsite')}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm leading-relaxed text-gofa-slate">{tDir('directChannelsDisabledNote')}</p>
+            )}
+          </div>
         </aside>
       </section>
 
       {/* Related Destinations Section */}
       {relatedDestinations.length > 0 && (
         <section className="border-t border-gofa-hair bg-gofa-mist/50 py-16">
-          <div className="mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6">
             <h2 className="font-display text-2xl font-normal text-gofa-ink sm:text-3xl">
               {tDir('relatedDestinationsHeading')}
             </h2>
