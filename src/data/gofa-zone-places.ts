@@ -23,8 +23,8 @@ const PLACES: ZonePlace[] = [
     },
     story: [
       {
-        en: 'The department places the forest 16 km from the Melo Gada woreda town and 102 km from Sawla.',
-        am: 'መምሪያው ደኑ ከመሎ ጋዳ ወረዳ ዋና ከተማ 16 ኪሎ ሜትር፣ ከሳውላ ደግሞ 102 ኪሎ ሜትር ርቆ እንደሚገኝ ገልጿል።',
+        en: 'The department says the forest covers 1,200 hectares, 2,300 to 3,000 metres above sea level, and lies 16 km from Womba, the Melo Gada woreda town, and 102 km from Sawla.',
+        am: 'መምሪያው እንደገለጸው ደኑ 1,200 ሄክታር ይሸፍናል፤ ከባሕር ጠለል በላይ ከ2,300 እስከ 3,000 ሜትር ከፍታ ላይ ይገኛል። ከመሎ ጋዳ ወረዳ ዋና ከተማ ዎምባ 16 ኪሎ ሜትር፣ ከሳውላ ደግሞ 102 ኪሎ ሜትር ርቆ ይገኛል።',
       },
     ],
     highlights: [
