@@ -77,7 +77,26 @@ async function open(page, url) {
   // Place pages now carry photos, and next start encodes each image size as
   // AVIF on its first request. On a busy CI runner that can take longer than
   // Playwright's 15 s default before the network goes idle, so allow 45 s.
-  const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 })
+  // If the page never goes idle, say which requests were still open.
+  const pending = new Map()
+  const started = (request) => pending.set(request, Date.now())
+  const ended = (request) => pending.delete(request)
+  page.on('request', started)
+  page.on('requestfinished', ended)
+  page.on('requestfailed', ended)
+  let response
+  try {
+    response = await page.goto(url, { waitUntil: 'networkidle', timeout: 45_000 })
+  } catch (error) {
+    for (const [request, at] of pending) {
+      console.error(`Still open after ${Date.now() - at} ms: ${request.method()} ${request.resourceType()} ${request.url()}`)
+    }
+    throw error
+  } finally {
+    page.off('request', started)
+    page.off('requestfinished', ended)
+    page.off('requestfailed', ended)
+  }
   assert.equal(response.status(), 200, url)
   assert.equal(
     await page.locator('html').getAttribute('lang'),
