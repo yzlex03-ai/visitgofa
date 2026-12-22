@@ -74,9 +74,8 @@ async function checkPublicRoutes(origin) {
 }
 
 async function open(page, url) {
-  // Place pages now carry photos, and next start encodes each image size as
-  // AVIF on its first request. On a busy CI runner that can take longer than
-  // Playwright's 15 s default before the network goes idle, so allow 45 s.
+  // Place pages carry photos, and next start encodes each image size on its
+  // first request, so allow 45 s before the network goes idle.
   // If the page never goes idle, say which requests were still open.
   const pending = new Map()
   const started = (request) => pending.set(request, Date.now())
