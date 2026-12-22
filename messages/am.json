@@ -66,8 +66,8 @@
     "mapHeading": "ጎፋን በካርታ ይመልከቱ",
     "mapBody": "የአካባቢ ማዕከላትና በከተሞች መካከል ያሉ ግምታዊ መስመሮች። ካርታው በዝግተኛ ኢንተርኔትም ይሠራል፤ ባይከፈት እንኳ መመሪያዎቹ ይታያሉ።",
     "mapCta": "ካርታውን ይክፈቱ",
-    "askHeading": "ስለ ጎፋ ይጠይቁ",
-    "askSub": "መመሪያዎቹን በአማርኛ ወይም በእንግሊዝኛ ይፈልጉ። ከእነዚህ ጥያቄዎች አንዱን ይሞክሩ፡"
+    "askHeading": "መመሪያዎቹን ይፈልጉ",
+    "askSub": "መዳረሻዎችን፣ የጉዞ ዕቅዶችን፣ ታሪኮችንና የጉዞ ምክሮችን በአማርኛ ወይም በእንግሊዝኛ ይፈልጉ።"
   },
   "Categories": {
     "nature": "ተፈጥሮ እና ደጋማ አካባቢዎች",
@@ -113,7 +113,11 @@
     "tour360Heading": "የ360° ጉብኝት",
     "tour360Credit": "ጉብኝቱን ያዘጋጀው፡",
     "kmAway": "ኪ.ሜ በቀጥታ መስመር",
-    "newPlaceNotice": "ይህ ቦታ ከዞኑ የራሱ ልጥፎችና ቪዲዮዎች የተጨመረ ነው። ቦታውና መዳረሻው ገና እየተረጋገጡ ነው።"
+    "newPlaceNotice": "ይህ ቦታ ከዞኑ የራሱ ልጥፎችና ቪዲዮዎች የተጨመረ ነው። ቦታውና መዳረሻው ገና እየተረጋገጡ ነው።",
+    "photoBy": "ፎቶ፦",
+    "photoOriginal": "የመጀመሪያው ልጥፍ",
+    "photosHeading": "ፎቶዎች",
+    "photosNotice": "እነዚህ ፎቶዎች ከጎፋ ዞን ቱሪዝም መምሪያ የፌስቡክ ገጽ በዞኑ ፈቃድ የተወሰዱ ናቸው።"
   },
   "Footer": {
     "about": "VisitGofa ስለ ጎፋ ዞን በእንግሊዝኛና በአማርኛ የተዘጋጀ ገለልተኛና ክፍት ምንጭ (open-source) የጉዞ መመሪያ ነው። እያንዳንዱ መመሪያ ምንጮቹንና የተረጋገጠበትን ቀን ይዘረዝራል።",
@@ -123,7 +127,7 @@
     "directoryLink": "የአካባቢ አገልግሎቶች",
     "assistantLink": "ፍለጋ",
     "practicalLink": "የጉዞ ምክሮች",
-    "copyright": "© 2026 VisitGofa · በNext.js እና Payload CMS የተገነባ ክፍት ምንጭ ፕሮጀክት።",
+    "copyright": "© 2026 VisitGofa · ስለ ጎፋ ዞን ክፍት ምንጭ የጉዞ መመሪያ።",
     "exploreTitle": "ያስሱ",
     "planTitle": "ያቅዱ",
     "aboutTitle": "ስለ እኛ",
@@ -156,7 +160,7 @@
     "readStory": "ስለ በዓሉ ያንብቡ"
   },
   "Map": {
-    "kicker": "የጎፋ ዞን ዲጂታል ካርታ · MapLibre GL JS + OpenFreeMap + PostGIS",
+    "kicker": "የጎፋ ዞን ካርታ",
     "heading": "ጎፋን በካርታ ይተዋወቁ",
     "subheading": "ከዝርዝሩ ውስጥ ቦታ ወይም ከካርታው ላይ ምልክት ይምረጡ። ምልክቶቹ አጠቃላይ አካባቢውን ያሳያሉ። የተቆራረጡት መስመሮች አብረው ሊጎበኙ የሚችሉ ቦታዎችን ያገናኛሉ። ካርታውን ለመንገድ መሪነት አይጠቀሙበት።",
     "unavailable": "ካርታው አልተከፈተም። የጉዞ መረጃውን ለማንበብ ከታች ካለው ዝርዝር ቦታ ይምረጡ።",
@@ -179,7 +183,7 @@
     "flyTo": "ወደ መዳረሻው ይሂዱ"
   },
   "Directory": {
-    "kicker": "የጎፋ ዞን የንግድ እና የቱሪዝም አገልግሎት ማውጫ",
+    "kicker": "የአካባቢ አገልግሎቶች",
     "heading": "የአካባቢ አገልግሎቶች ማውጫ",
     "subheading": "የማረፊያ፣ የአስጎብኚና የትራንስፖርት አገልግሎት ምሳሌዎችን ይመልከቱ። የሙከራ ጥያቄዎች ለአገልግሎት ሰጪዎች አይላኩም፤ ቦታም አያስይዙም።",
     "sampleTransparencyTitle": "የመረጃ ትክክለኛነት እና የማረጋገጫ ግልጽነት",
@@ -207,7 +211,7 @@
     "priceCustom": "በስምምነት (Custom Quote)",
     "languagesLabel": "የሚነገሩ ቋንቋዎች",
     "locationAreaLabel": "አጠቃላይ አካባቢ",
-    "coordinatesLabel": "የPostGIS / ጂፒኤስ መጋጠሚያ",
+    "coordinatesLabel": "የካርታ መጋጠሚያ",
     "servicesHeading": "የሚሰጡ አገልግሎቶች",
     "aboutHeading": "ስለ ተቋሙ አጭር መግለጫ",
     "relatedDestinationsHeading": "ተያያዥ የጎፋ መዳረሻዎች",
@@ -215,7 +219,7 @@
     "viewDetails": "ዝርዝሩን ይመልከቱ እና ይጠይቁ",
     "viewOnMap": "አካባቢውን በዲጂታል ካርታ ይመልከቱ",
     "backToDirectory": "ወደ አገልግሎት ማውጫው ይመለሱ",
-    "formHeading": "የአገልግሎት ጥያቄ ይላኩ",
+    "formHeading": "ይህንን አገልግሎት ያግኙ",
     "formSubheading": "በአገልጋይ ማረጋገጫ፣ በስፓም መከላከያ እና በመጠን ገደብ የተጠበቀ። የግል መረጃዎ በፍጹም ለሕዝብ አይጋለጥም።",
     "yourNameLabel": "ሙሉ ስምዎ",
     "yourNamePlaceholder": "ለምሳሌ፦ አበበ ከበደ",
@@ -246,11 +250,11 @@
     "errorGeneric": "ጥያቄዎን አሁን መላክ አልተቻለም። እባክዎ መረጃዎን አረጋግጠው እንደገና ይሞክሩ።",
     "fieldErrorCheck": "ይህን መስክ እባክዎ ያረጋግጡ።",
     "guideBookingBannerHeading": "እውቅና ያለው የጎፋቶ/ኦይዳኛ የታሪክ አስጎብኚ ወይም የማዜ ፓርክ ስካውት ይፈልጋሉ?",
-    "guideBookingBannerBody": "በምናባዊ መረጃ የአስጎብኚ ወይም የስካውት ጥያቄ ቅጹን ይሞክሩ። ጥያቄው ለማንም አይላክም፤ ቦታ መያዙንም አያረጋግጥም።",
-    "guideBookingBannerCta": "የአስጎብኚ ወይም የስካውት ጥያቄ ይላኩ"
+    "guideBookingBannerBody": "ከመጓዝዎ በፊት ስለ እውቅና ያላቸው አስጎብኚዎችና የፓርክ ስካውቶች የጎፋ ዞን ባህልና ቱሪዝም መምሪያን ይጠይቁ።",
+    "guideBookingBannerCta": "ያግኙን"
   },
   "Plan": {
-    "kicker": "የጉዞ እቅድ እና የተመረጡ መርሐ-ግብሮች · ጎፋ ዞን",
+    "kicker": "የጉዞ ሐሳቦች",
     "heading": "የ2፣ የ4 እና የ7 ቀናት የጎፋ ጉዞ መርሐ-ግብሮች + የETB/USD በጀት ማስያ",
     "subheading": "የጉዞ ዕቅድ ይምረጡ ወይም የራስዎን ያዘጋጁ። ምርጫዎችዎንና የበጀት ግምቱን በአማርኛ ወይም በእንግሊዝኛ እንደገና ለመክፈት አገናኙን ያጋሩ።",
     "curatedCircuitsHeading": "የተመረጡ የጎፋ ዞን የጉዞ መርሐ-ግብሮች",
@@ -313,10 +317,10 @@
   },
   "Assistant": {
     "kicker": "የጎፋ የጉዞ መረጃ",
-    "heading": "ስለ ጎፋ ጉዞዎ ይጠይቁ",
-    "subheading": "በአማርኛ ወይም በእንግሊዝኛ ይጠይቁ። መዳረሻዎችን፣ የጉዞ ዕቅዶችን፣ ታሪኮችንና መመሪያዎችን ይፈልጉ።",
+    "heading": "መመሪያዎቹን ይፈልጉ",
+    "subheading": "መዳረሻዎችን፣ የጉዞ ዕቅዶችን፣ ታሪኮችንና የጉዞ ምክሮችን በአማርኛ ወይም በእንግሊዝኛ ይፈልጉ።",
     "groundingBannerTitle": "ከመጓዝዎ በፊት",
-    "groundingBannerBody": "ምላሾቹ በቪዚት ጎፋ ገጾች ላይ ይመሠረታሉ። የጉብኝት ቀንና የመግቢያ ሁኔታን በአካባቢው ያረጋግጡ። በሙከራ ዝርዝሮች ቦታ መያዝ አይቻልም። ለበጀት ግምቱ የማሳያ ምንዛሬ ተመን እንጠቀማለን።",
+    "groundingBannerBody": "ውጤቶቹ ከቪዚት ጎፋ ገጾች የተወሰዱ ናቸው። ከመጓዝዎ በፊት የመግቢያ ሁኔታንና ቀናትን በአካባቢው ያረጋግጡ።",
     "modeLabel": "የጉዞ ረዳት እና የድረ ገጽ ፍለጋ",
     "tabAssistant": "የጉዞ ረዳት",
     "tabSearch": "ቪዚት ጎፋን ይፈልጉ",
@@ -345,9 +349,9 @@
     "foodLabel": "ምግብ እና ቡና",
     "guideLabel": "አስጎብኚ እና ፈቃድ",
     "disclosuresHeading": "ስለዚህ ምላሽ",
-    "searchInputLabel": "በሁሉም የጎፋ ዞን የቱሪዝም መረጃዎች ውስጥ ይፈልጉ",
+    "searchInputLabel": "ምን እየፈለጉ ነው?",
     "searchInputPlaceholder": "መዳረሻዎችን፣ የጉዞ ሐሳቦችንና መመሪያዎችን ይፈልጉ…",
-    "filterEntityTypeLabel": "በመረጃ አይነት ይለዩ",
+    "filterEntityTypeLabel": "አሳይ",
     "typeAll": "ሁሉም ምንጮች",
     "typeDestination": "መዳረሻዎች",
     "typeItinerary": "የጉዞ እቅዶች (3)",
@@ -359,7 +363,7 @@
     "typeEvent": "በዓላት (3)",
     "typePractical": "ተግባራዊ መመሪያዎች (6)",
     "searchResultsCount": "የታዩ የፍለጋ ውጤቶች",
-    "noSearchResults": "ምንም የሚዛመድ መረጃ አልተገኘም። እባክዎ ማጣሪያውን ያጽዱ ወይም ሳውላ፣ ቡልቂ፣ ማዜ፣ ኦይዳ ወይም ዱንጉዜ ብለው ይፈልጉ።",
+    "noSearchResults": "ምንም የሚዛመድ ነገር አልተገኘም። ሌላ ቃል ይሞክሩ፣ ወይም ሳውላ፣ ቡልቂ፣ ማዜ ወይም ኦይዳ ብለው ይፈልጉ።",
     "badgeVerified": "የጎፋ የጉዞ መረጃ",
     "badgeEstimate": "ለእቅድ ግምት ብቻ",
     "badgeSample": "የሙከራ መዝገብ"
@@ -394,8 +398,8 @@
     "faqSectionHeading": "ለጎፋ ዞን ጎብኚዎች ተደጋግመው የሚነሱ ጥያቄዎች (FAQ)",
     "faqSectionSub": "ስለ አውሮፕላን ማረፊያ መግቢያዎች፣ የ4x4 መኪና አስፈላጊነት፣ የፎቶግራፍ ስነ-ምግባር፣ ባንክ እና የጉብኝት ወቅቶች አጭር ምላሾች።",
     "askAssistantAboutFaq": "በAI የጉዞ ረዳት ተጨማሪ ማብራሪያ ይጠይቁ",
-    "guideFormHeading": "እውቅና ያለው የጎፋ አስጎብኚ ወይም የማዜ ብሔራዊ ፓርክ ስካውት ይጠይቁ",
-    "guideFormSub": "በምናባዊ መረጃ የአስጎብኚ ወይም የስካውት ጥያቄ ቅጹን ይሞክሩ። ጥያቄው ለማንም አይላክም፤ ቦታ መያዙንም አያረጋግጥም።",
+    "guideFormHeading": "እውቅና ያለው የጎፋ አስጎብኚ ወይም የማዜ ብሔራዊ ፓርክ ስካውት ይፈልጋሉ?",
+    "guideFormSub": "ከመጓዝዎ በፊት ስለ እውቅና ያላቸው አስጎብኚዎችና የፓርክ ስካውቶች የጎፋ ዞን ባህልና ቱሪዝም መምሪያን ይጠይቁ።",
     "guideUnconfirmedBadge": "ያልተረጋገጠ የጥያቄ ሂደት (Unconfirmed Request)",
     "guideServiceTypeLabel": "የሚፈለገው የአስጎብኚ ወይም የስካውት አገልግሎት",
     "guideTargetRouteLabel": "የጉዞ መርሐ-ግብር ወይም መዳረሻ",

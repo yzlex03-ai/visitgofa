@@ -29,9 +29,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['var(--font-fraunces)', 'var(--font-ethiopic)', 'Georgia', 'serif'],
-        sans: ['var(--font-jakarta)', 'var(--font-ethiopic)', 'system-ui', 'sans-serif'],
-        ethiopic: ['var(--font-ethiopic)', 'sans-serif'],
+        display: ['var(--font-serif-latin)', 'var(--font-serif-ethiopic)', 'Georgia', 'serif'],
+        sans: ['var(--font-sans-latin)', 'var(--font-sans-ethiopic)', 'system-ui', 'sans-serif'],
+        ethiopic: ['var(--font-sans-ethiopic)', 'sans-serif'],
       },
     },
   },
