@@ -173,6 +173,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         en: 'Town life and seasonal produce',
         am: 'የከተማ ሕይወትና ወቅታዊ ምርቶች',
       },
+      { en: 'A town with five gates, as the Tourism Department describes it', am: 'የቱሪዝም መምሪያው እንደሚገልጻት አምስት በሮች ያሏት ከተማ' },
     ],
     activities: [
       {
@@ -186,7 +187,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'የገበያውን ቀን ያረጋግጡ። የሰዎችን ፎቶ ከማንሳትዎ በፊት ፈቃዳቸውን ይጠይቁ።',
       },
     ],
-    reviewedOn: '2026-12-13',
+    reviewedOn: '2026-12-22',
     sources: [
       {
         label: 'Sawla town study · PMC13276040',
@@ -197,6 +198,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         url: 'https://seari.gov.et/sawulla/',
         indexed: true,
       },
+      { label: 'Gofa Zone Tourism Department · Sawla, 20 Jun 2026', url: 'https://www.facebook.com/story.php?story_fbid=122120898297250962&id=61587528870161' },
     ],
     coordinates: { lat: 6.3, lng: 36.883 },
     satellite: {
@@ -233,12 +235,17 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         en: 'The regional tourism bureau describes a cave and Zigo waterfall beside one another in Gore Oda kebele. The map marks Bulki. A guide can help check whether a visit to Gore Oda is possible.',
         am: 'የክልሉ ቱሪዝም ቢሮ በጎሬ ኦዳ ቀበሌ አንድ ዋሻና የዚጎ ፏፏቴ ጎን ለጎን እንደሚገኙ ይገልጻል። በካርታው ላይ የተመለከተችው ቡልቂ ናት። ጎሬ ኦዳን መጎብኘት እንደሚቻል ከአስጎብኚ ጋር ያረጋግጡ።',
       },
+      {
+        en: 'The Tourism Department describes Kambo protected forest and the Mindire wetland in Kambo and Mindire kebeles of Geze Gofa woreda, near Bulki and 35 km from Sawla. It puts the forest at 2,200 to 2,800 metres above sea level, with trees such as koso, tsid, eresa, berbera, womba and bula, and wild animals and birds. The Mindire wetland is a water source for the community and matters for farming and livestock.',
+        am: 'የቱሪዝም መምሪያው የካምቦ ጥብቅ ደንና የሚንዲሬ ረግረግ መሬት በገዜ ጎፋ ወረዳ በካምቦና ሚንዲሬ ቀበሌያት፣ በቡልቂ አቅራቢያና ከሳውላ 35 ኪሎ ሜትር ርቆ እንደሚገኙ ይገልጻል። ደኑ ከባሕር ጠለል በላይ ከ2,200 እስከ 2,800 ሜትር ከፍታ ላይ የሚገኝ ሲሆን እንደ ኮሶ፣ ጽድ፣ እሬሳ፣ በርበራ፣ ዎንባና ቡላ ያሉ ዛፎች እንዲሁም የዱር እንስሳትና አእዋፍ አሉት። የሚንዲሬ ረግረግ መሬት ለማኅበረሰቡ የውሃ ምንጭና ለግብርናና ለእንስሳት እርባታ ጠቃሚ ነው።',
+      },
     ],
     highlights: [
       {
         en: 'Gore Oda cave and waterfall',
         am: 'የጎሬ ኦዳ ዋሻና ፏፏቴ',
       },
+      { en: 'Kambo protected forest and the Mindire wetland', am: 'የካምቦ ጥብቅ ደንና የሚንዲሬ ረግረግ መሬት' },
     ],
     activities: [
       {
@@ -252,7 +259,10 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'የመግቢያ ፈቃድን፣ የመንገዱን ሁኔታና የመመለሻ መጓጓዣን ቀድመው ያረጋግጡ።',
       },
     ],
-    reviewedOn: '2026-12-13',
+    toConfirm: [
+      { en: 'The size of Kambo forest: the department’s posts give 48.05 hectares and about 1,000 hectares', am: 'የካምቦ ደን ስፋት፦ የመምሪያው ልጥፎች 48.05 ሄክታርና ወደ 1,000 ሄክታር ይላሉ' },
+    ],
+    reviewedOn: '2026-12-22',
     sources: [
       {
         label: 'Global Journal of Management and Business Research · Geze Gofa',
@@ -263,6 +273,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         url: 'https://setourismbureau.gov.et/gore-gojo-seli-cave-zigo-waterfall/',
         indexed: true,
       },
+      { label: 'Gofa Zone Tourism Department · Kambo forest and Mindire wetland, 7 Apr 2026', url: 'https://www.facebook.com/story.php?story_fbid=122112718863250962&id=61587528870161' },
     ],
     coordinates: { lat: 6.282, lng: 36.811 },
     satellite: {
@@ -299,6 +310,10 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         en: 'Researchers studying where hartebeest feed found a preference for short grass. Ask a ranger how the grassland changes through the seasons. Wildlife sightings vary.',
         am: 'የቆርኬዎቹን የግጦሽ ምርጫ ያጠኑ ተመራማሪዎች አጭር ሣር እንደሚመርጡ ደርሰውበታል። ሜዳው በየወቅቱ እንዴት እንደሚለዋወጥ የፓርኩን ጠባቂ ይጠይቁ። እንስሳቱን ሁልጊዜ ማየት ላይቻል ይችላል።',
       },
+      {
+        en: 'Bilbo Fil Wuha is part of Maze National Park, in Zala woreda. In December 2026 the Tourism Department reported a field visit there about building a tourist lodge.',
+        am: 'ብልቦ ፊል ውሃ በዛላ ወረዳ የሚገኝ የማዜ ብሔራዊ ፓርክ አካል ነው። በታኅሣሥ 2019 ዓ.ም. የቱሪዝም መምሪያው በዚያ የቱሪስት ሎጅ ለመገንባት የመስክ ምልከታ መደረጉን ዘግቧል።',
+      },
     ],
     highlights: [
       {
@@ -318,12 +333,13 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'የመግቢያ ቦታን፣ ፈቃድንና የአስጎብኚ መስፈርቶችን ከፓርኩ ያረጋግጡ። የካርታው ምልክት አጠቃላይ አካባቢውን ያሳያል።',
       },
     ],
-    reviewedOn: '2026-12-13',
+    reviewedOn: '2026-12-22',
     sources: [
       {
         label: 'Tamrat et al. · BMC Ecology · Maze habitat study',
         url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6986001/',
       },
+      { label: 'Gofa Zone Tourism Department · Bilbo Fil Wuha, 17 Dec 2026', url: 'https://www.facebook.com/story.php?story_fbid=122139065673250962&id=61587528870161' },
     ],
     coordinates: { lat: 6.41667, lng: 37.23333 },
     satellite: {
@@ -379,7 +395,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         am: 'የጉብኝት ሁኔታንና ፈቃድን ከወረዳው ቱሪዝም ጽሕፈት ቤት ያረጋግጡ።',
       },
     ],
-    reviewedOn: '2026-12-13',
+    reviewedOn: '2026-12-22',
     sources: [
       {
         label: 'Earth · Land use in Melokoza district',
@@ -390,6 +406,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         url: 'https://setourismbureau.gov.et/toba-turmo-cave-twin-waterfall/',
         indexed: true,
       },
+      { label: 'Gofa Zone Tourism Department · Toba Turmo cave and twin waterfall, 27 Nov 2026', url: 'https://www.facebook.com/story.php?story_fbid=122137075983250962&id=61587528870161' },
     ],
     coordinates: { lat: 6.465, lng: 36.612 },
     satellite: {
@@ -525,7 +542,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
   {
     slug: 'kawucha-protected-forest',
     category: 'nature',
-    woreda: { en: 'Galma town administration', am: 'የገልማ ከተማ አስተዳደር' },
+    woreda: { en: 'Galma', am: 'ገልማ' },
     title: { en: 'Kawucha protected forest', am: 'የካውቻ ጥብቅ ደን' },
     tagline: { en: 'A protected forest near Galma', am: 'በገልማ አቅራቢያ የሚገኝ ጥብቅ ደን' },
     summary: {
@@ -537,10 +554,15 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         en: 'Gofa TV’s 10-minute film follows a small group along a stone path through thick forest.',
         am: 'የጎፋ ቴሌቪዥን የ10 ደቂቃ ፊልም ጥቂት ሰዎች ጥቅጥቅ ባለ ደን ውስጥ በድንጋይ መንገድ ሲጓዙ ያሳያል።',
       },
+      {
+        en: 'The Tourism Department places Kawucha forest and its waterfall in Galma woreda, 15 km east of Sawla. It says the forest covers 300 hectares and is home to many kinds of wild animals and birds.',
+        am: 'የቱሪዝም መምሪያው የቃውጫ ደንና ፏፏቴ በገልማ ወረዳ ከሳውላ ከተማ በስተምሥራቅ 15 ኪሎ ሜትር ርቆ እንደሚገኝ ይገልጻል። ደኑ 300 ሄክታር የሚሸፍን ሲሆን የተለያዩ የዱር እንስሳትና የአእዋፍ ዝርያዎች መኖሪያ እንደሆነ ይናገራል።',
+      },
     ],
     highlights: [
       { en: 'Thick natural forest', am: 'ጥቅጥቅ ያለ የተፈጥሮ ደን' },
       { en: 'A stone footpath through the trees', am: 'በዛፎቹ መካከል የሚያልፍ የድንጋይ የእግር መንገድ' },
+      { en: 'A waterfall beside the forest', am: 'ከደኑ አጠገብ ያለ ፏፏቴ' },
     ],
     activities: [{ en: 'Walk the forest path with a local guide.', am: 'ከአካባቢው አስጎብኚ ጋር በደኑ መንገድ ይጓዙ።' }],
     practicalTips: [
@@ -550,7 +572,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
       },
     ],
     toConfirm: [
-      { en: 'Distance from Sawla and the road in', am: 'ከሳውላ ያለው ርቀትና የሚያደርሰው መንገድ' },
+      { en: 'The road in from Sawla', am: 'ከሳውላ የሚያደርሰው መንገድ' },
       { en: 'Whether you need a guide or a permit', am: 'አስጎብኚ ወይም ፈቃድ ያስፈልግ እንደሆነ' },
       { en: 'The best months to visit', am: 'ለጉብኝት ተስማሚ ወራት' },
     ],
@@ -562,10 +584,11 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         channel: 'Gofa TV',
       },
     ],
-    reviewedOn: '2026-12-19',
+    reviewedOn: '2026-12-22',
     sources: [
       { label: 'Gofa TV · Kawucha protected forest (YouTube)', url: 'https://www.youtube.com/watch?v=fE3uWOwON10' },
       { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+      { label: 'Gofa Zone Tourism Department · Kawucha forest and waterfall, 7 Aug 2026', url: 'https://www.facebook.com/story.php?story_fbid=122125497717250962&id=61587528870161' },
     ],
     featured: false,
   },
@@ -621,10 +644,19 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
         en: 'The department’s post shows dense forest and wide views over the mountains around it.',
         am: 'የመምሪያው ልጥፍ ጥቅጥቅ ያለ ደንና በዙሪያው ያሉትን ተራሮች የሚያሳዩ ሰፊ ዕይታዎችን ያሳያል።',
       },
+      {
+        en: 'In an August 2026 post, the department quotes the Koza woreda forest protection team leader: Melo Sirso natural forest covers 3,322.44 hectares, borders eight kebeles, and holds more than 135 native plant species and more than 23 bird species, as well as wild animals.',
+        am: 'መምሪያው በነሐሴ 2018 ዓ.ም. ልጥፉ የኮዛ ወረዳ የደን ጥበቃ ቡድን መሪን ጠቅሶ የመሎ ሲርሶ የተፈጥሮ ደን 3,322.44 ሄክታር እንደሚሸፍን፣ ስምንት ቀበሌያትን እንደሚያዋስን፣ ከ135 በላይ አገር በቀል የዕፅዋት ዝርያዎችና ከ23 በላይ የአእዋፍ ዝርያዎች እንዲሁም የዱር እንስሳት እንደሚገኙበት ገልጿል።',
+      },
+      {
+        en: 'The department’s December 2026 post describes Sirso as one of the protected forests of the South Ethiopia region and a water source for the people who live around it.',
+        am: 'የመምሪያው የታኅሣሥ 2019 ዓ.ም. ልጥፍ ሲርሶን በደቡብ ኢትዮጵያ ክልል ከሚገኙ ጥብቅ ደኖች አንዱና ለአካባቢው ማኅበረሰብ የውሃ ምንጭ እንደሆነ ይገልጻል።',
+      },
     ],
     highlights: [
       { en: 'Dense protected forest', am: 'ጥቅጥቅ ያለ ጥብቅ ደን' },
       { en: 'Mountain views', am: 'የተራራ ዕይታዎች' },
+      { en: 'More than 135 native plant species and 23 bird species', am: 'ከ135 በላይ አገር በቀል ዕፅዋትና ከ23 በላይ የአእዋፍ ዝርያዎች' },
     ],
     activities: [{ en: 'Ask the tourism office about walks in the forest.', am: 'በደኑ ውስጥ ስለሚደረጉ የእግር ጉዞዎች የቱሪዝም መምሪያውን ይጠይቁ።' }],
     practicalTips: [
@@ -637,11 +669,14 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
       { en: 'Where the forest is', am: 'ደኑ የሚገኝበት ቦታ' },
       { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
       { en: 'Entry rules', am: 'የመግቢያ ደንቦች' },
+      { en: 'Which woreda to name for the forest', am: 'ለደኑ የሚጠቀሰው ወረዳ' },
     ],
     addedFromZoneSources: true,
-    reviewedOn: '2026-12-19',
+    reviewedOn: '2026-12-22',
     sources: [
       { label: 'Gofa Zone Tourism Department (Facebook)', url: 'https://www.facebook.com/profile.php?id=61587528870161' },
+      { label: 'Gofa Zone Tourism Department · Sirso forest, 9 Aug 2026', url: 'https://www.facebook.com/story.php?story_fbid=122125743777250962&id=61587528870161' },
+      { label: 'Gofa Zone Tourism Department · Sirso protected forest, 1 Dec 2026', url: 'https://www.facebook.com/story.php?story_fbid=122137480293250962&id=61587528870161' },
     ],
     featured: false,
   },
