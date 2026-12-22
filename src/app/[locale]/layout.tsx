@@ -1,6 +1,6 @@
 import { SITE_URL } from '@/lib/search-policy'
 import type { Metadata } from 'next'
-import { Noto_Sans, Noto_Sans_Ethiopic, Noto_Serif_Display, Noto_Serif_Ethiopic } from 'next/font/google'
+import localFont from 'next/font/local'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -14,31 +14,44 @@ import '../globals.css'
 // Two weights each keeps the download small on mobile data. The Ethiopic files
 // are not preloaded: English pages never fetch them, and Amharic pages fetch
 // them as soon as the text needs them.
-const serifLatin = Noto_Serif_Display({
-  subsets: ['latin'],
-  weight: ['400', '600'],
+//
+// The font files live in src/fonts (Noto, SIL Open Font License; see OFL.txt
+// there), copied from the Fontsource packages. Building from local files means
+// a build never depends on downloading fonts from Google, which failed three
+// builds on Dec 22, 2026.
+const serifLatin = localFont({
+  src: [
+    { path: '../../fonts/noto-serif-display-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-serif-display-latin-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-serif-latin',
   display: 'swap',
 })
 
-const serifEthiopic = Noto_Serif_Ethiopic({
-  subsets: ['ethiopic'],
-  weight: ['400', '600'],
+const serifEthiopic = localFont({
+  src: [
+    { path: '../../fonts/noto-serif-ethiopic-ethiopic-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-serif-ethiopic-ethiopic-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-serif-ethiopic',
   display: 'swap',
   preload: false,
 })
 
-const sansLatin = Noto_Sans({
-  subsets: ['latin'],
-  weight: ['400', '600'],
+const sansLatin = localFont({
+  src: [
+    { path: '../../fonts/noto-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-sans-latin',
   display: 'swap',
 })
 
-const sansEthiopic = Noto_Sans_Ethiopic({
-  subsets: ['ethiopic'],
-  weight: ['400', '600'],
+const sansEthiopic = localFont({
+  src: [
+    { path: '../../fonts/noto-sans-ethiopic-ethiopic-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-sans-ethiopic-ethiopic-600-normal.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-sans-ethiopic',
   display: 'swap',
   preload: false,
