@@ -8,3 +8,6 @@ public/media/*
 !public/media/.gitkeep
 *.log
 .DS_Store
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo
