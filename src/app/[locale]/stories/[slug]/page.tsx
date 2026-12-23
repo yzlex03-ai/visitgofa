@@ -13,14 +13,16 @@ import {
   buildStoryJsonLd,
 } from '@/lib/schema-org'
 import { DestinationCard } from '@/components/DestinationCard'
-import type { AppLocale } from '@/i18n/routing'
+import { routing, type AppLocale } from '@/i18n/routing'
 
 // Only the listed pages exist. Any other address gets the server-rendered
 // 404 in app/global-not-found.tsx, with the right <html lang>.
 export const dynamicParams = false
 
+// The locale layout has no static params of its own, so list both languages
+// here too: with dynamicParams = false, a page not listed in full is a 404.
 export function generateStaticParams() {
-  return GOFA_STORIES.map((s) => ({ slug: s.slug }))
+  return routing.locales.flatMap((locale) => GOFA_STORIES.map((s) => ({ locale, slug: s.slug })))
 }
 
 export async function generateMetadata({
