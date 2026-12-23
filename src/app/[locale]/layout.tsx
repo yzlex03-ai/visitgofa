@@ -12,8 +12,11 @@ import '../globals.css'
 
 // One type family for both scripts, so English and Amharic look designed together.
 // Two weights each keeps the download small on mobile data. The Ethiopic files
-// are not preloaded: English pages never fetch them, and Amharic pages fetch
-// them as soon as the text needs them.
+// are not preloaded, and they declare the Ethiopic letters as their
+// unicode-range (the characters kept in the Amharic files; see
+// src/fonts/README.md). Without it, any character the Latin files lack (an arrow,
+// say) made English pages download an Ethiopic file just to look for it.
+// Amharic pages fetch them as soon as the text needs them.
 //
 // The font files live in src/fonts (Noto, SIL Open Font License; see OFL.txt
 // there), copied from the Fontsource packages. Building from local files means
@@ -30,12 +33,13 @@ const serifLatin = localFont({
 
 const serifEthiopic = localFont({
   src: [
-    { path: '../../fonts/noto-serif-ethiopic-ethiopic-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../fonts/noto-serif-ethiopic-ethiopic-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../../fonts/noto-serif-ethiopic-amharic-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-serif-ethiopic-amharic-600-normal.woff2', weight: '600', style: 'normal' },
   ],
   variable: '--font-serif-ethiopic',
   display: 'swap',
   preload: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+1200-137F' }],
 })
 
 const sansLatin = localFont({
@@ -49,12 +53,13 @@ const sansLatin = localFont({
 
 const sansEthiopic = localFont({
   src: [
-    { path: '../../fonts/noto-sans-ethiopic-ethiopic-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../fonts/noto-sans-ethiopic-ethiopic-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../../fonts/noto-sans-ethiopic-amharic-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/noto-sans-ethiopic-amharic-600-normal.woff2', weight: '600', style: 'normal' },
   ],
   variable: '--font-sans-ethiopic',
   display: 'swap',
   preload: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+1200-137F' }],
 })
 
 export const metadata: Metadata = {

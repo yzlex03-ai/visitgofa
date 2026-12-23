@@ -9,6 +9,7 @@
 // imported. Files are copied byte for byte; the site makes its own sizes.
 // Checksums are computed here from the files, not taken from the manifests.
 
+import { makeWebp } from './make-webp.mjs'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -135,3 +136,6 @@ export function getPhotosForPlace(slug: string): { hero?: GofaPhoto; gallery: Go
 `,
 )
 console.log(`Imported ${out.length} photos for ${Object.keys(selection.places).length} places.`)
+
+// Phone-sized and full-width WebP copies for the place pages' <picture> elements.
+console.log(`Wrote WebP copies for ${await makeWebp()} photos.`)

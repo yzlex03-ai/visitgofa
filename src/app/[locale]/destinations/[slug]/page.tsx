@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { ZonePhoto } from '@/components/ZonePhoto'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -197,18 +198,13 @@ export default async function DestinationDetailPage({
         <div className="lg:col-span-7">
           {photos.hero && (
             <figure data-photo={photos.hero.id} className="mb-10">
-              <Image
-                src={photos.hero.src}
+              <ZonePhoto
+                photo={photos.hero}
                 alt={tField(photos.hero.alt, typedLocale)}
-                width={photos.hero.width}
-                height={photos.hero.height}
-                sizes="(min-width: 1024px) 700px, 100vw"
-                // The department's photos are already small JPEGs (1040 px wide
-                // at most), so serve them as they are, like the satellite view.
-                // The image optimizer under next start left the Maze photo's
-                // request open in CI until the browser test gave up.
-                unoptimized
-                className="h-auto w-full"
+                // The story column is 7 of 12 columns from 1024 px, and the
+                // page has 24 px padding on each side below that.
+                sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, calc(100vw - 48px)"
+                priority
               />
               <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
                 {photoCredit(photos.hero)}
@@ -344,14 +340,10 @@ export default async function DestinationDetailPage({
               {photos.gallery.map((photo) => (
                 <li key={photo.id}>
                   <figure data-photo={photo.id}>
-                    <Image
-                      src={photo.src}
+                    <ZonePhoto
+                      photo={photo}
                       alt={tField(photo.alt, typedLocale)}
-                      width={photo.width}
-                      height={photo.height}
-                      sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                      unoptimized
-                      className="h-auto w-full"
+                      sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, calc(100vw - 48px)"
                     />
                     <figcaption className="mt-2 text-xs leading-relaxed text-gofa-slate">
                       {photoCredit(photo)}

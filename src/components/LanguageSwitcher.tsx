@@ -30,7 +30,12 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: AppLocale }
       className="inline-flex min-h-11 items-center gap-2 border border-gofa-hair px-3 py-1.5 text-sm font-medium text-gofa-ink transition-colors hover:border-gofa-emerald hover:text-gofa-forest"
       aria-label={currentLocale === 'en' ? 'Switch to Amharic' : 'Switch to English'}
     >
-      <span lang={targetLocale}>{currentLocale === 'en' ? 'አማርኛ' : 'English'}</span>
+      {/* On English pages this is the only Amharic text. The phone's own
+          Ethiopic font draws it, so English pages skip about 150 KB of
+          Noto Sans Ethiopic. */}
+      <span lang={targetLocale} className={currentLocale === 'en' ? '[font-family:system-ui,sans-serif]' : undefined}>
+        {currentLocale === 'en' ? 'አማርኛ' : 'English'}
+      </span>
     </Link>
   )
 }
