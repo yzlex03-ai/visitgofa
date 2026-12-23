@@ -85,6 +85,7 @@ export default async function DestinationsIndexPage({
             key={dest.slug}
             destination={dest}
             locale={typedLocale}
+            headingLevel={2}
           />
         ))}
       </div>
