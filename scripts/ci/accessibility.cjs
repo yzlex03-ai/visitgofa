@@ -32,7 +32,7 @@ async function audit(page) {
 }
 
 // Homepage, a place page with photos, Things to do, Plan your trip, News,
-// About, Contact, Search and the not-found page, in the context's language.
+// About, Contact, Search and two not-found pages, in the context's language.
 async function checkAccessibility(context, origin, locale, placeSlug) {
   const paths = [
     ['', 200],
@@ -44,6 +44,7 @@ async function checkAccessibility(context, origin, locale, placeSlug) {
     ['/contact', 200],
     ['/search?q=Sawla', 200],
     ['/no-such-page', 404],
+    ['/destinations/no-such-place', 404],
   ]
   const page = await context.newPage()
   const found = []
@@ -53,6 +54,10 @@ async function checkAccessibility(context, origin, locale, placeSlug) {
       // 'load' waits for the page and its eager images. Photos below the fold
       // load lazily and are not needed for the audit, so this stays well
       // inside the 45 s that place pages are allowed elsewhere.
+      // The server's HTML sets the page language itself, before any JavaScript
+      // runs: screen readers and browsers without JavaScript read it as sent.
+      const html = await (await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(10_000) })).text()
+      assert.match(html, new RegExp(`<html lang="${locale}"`), url + ' server HTML lang')
       const response = await page.goto(url, { waitUntil: 'load', timeout: 45_000 })
       assert.equal(response.status(), status, url)
       assert.equal(await page.locator('html').getAttribute('lang'), locale, url + ' lang')

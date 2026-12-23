@@ -1,0 +1,117 @@
+{
+  "/destinations/bulki.webp": [
+    {
+      "src": "/destinations/bulki-480.avif",
+      "type": "image/avif",
+      "width": 480,
+      "height": 270,
+      "sha256": "b39e5e70b165f86ecb39c1a63745f37401c24023e7b794bb4dd5700d51c79b65"
+    },
+    {
+      "src": "/destinations/bulki.avif",
+      "type": "image/avif",
+      "width": 960,
+      "height": 540,
+      "sha256": "1c09aef14ca8e648a54f110f7ad840f3de9dc5ce30edf8eb78cad1535bd31fe1"
+    },
+    {
+      "src": "/destinations/bulki-480.webp",
+      "type": "image/webp",
+      "width": 480,
+      "height": 270,
+      "sha256": "b7a7c4029a487018234c5a7dd39be7f6fbc8c14ea2dccfe3efc6ce18d4c338d8"
+    }
+  ],
+  "/destinations/maze.webp": [
+    {
+      "src": "/destinations/maze-480.avif",
+      "type": "image/avif",
+      "width": 480,
+      "height": 270,
+      "sha256": "7bbf044f5b4ab421f73669cf9bf92a1f8fabfa6432dd3bb9e437699a0a6f000a"
+    },
+    {
+      "src": "/destinations/maze.avif",
+      "type": "image/avif",
+      "width": 960,
+      "height": 540,
+      "sha256": "c5d27bc4ad3c4da63551d138f82b0ecbf1a7371cedfba88317d5587ca54a0cb8"
+    },
+    {
+      "src": "/destinations/maze-480.webp",
+      "type": "image/webp",
+      "width": 480,
+      "height": 270,
+      "sha256": "3b7fb2bbf970b93a52ae251d3c6b5407f883343b301da66237dc5689b8c5e57e"
+    }
+  ],
+  "/destinations/melo.webp": [
+    {
+      "src": "/destinations/melo-480.avif",
+      "type": "image/avif",
+      "width": 480,
+      "height": 270,
+      "sha256": "7fbf96c31eac644833a386bed3893e72728f0e128ad49f7a204e4200c8309e99"
+    },
+    {
+      "src": "/destinations/melo.avif",
+      "type": "image/avif",
+      "width": 960,
+      "height": 540,
+      "sha256": "4ae678708341a348734df378bd63cfa34b16306b9d021b81837ad2e051fbede4"
+    },
+    {
+      "src": "/destinations/melo-480.webp",
+      "type": "image/webp",
+      "width": 480,
+      "height": 270,
+      "sha256": "ff249c874d25c30af76b0b4a6a241840bea1a9d246f4e9af85b7feff5141d624"
+    }
+  ],
+  "/destinations/oyda.webp": [
+    {
+      "src": "/destinations/oyda-480.avif",
+      "type": "image/avif",
+      "width": 480,
+      "height": 270,
+      "sha256": "610a9959a994adaaf271c6e966aed8c9e3b232babf055dc5acfee196a76ef43a"
+    },
+    {
+      "src": "/destinations/oyda.avif",
+      "type": "image/avif",
+      "width": 960,
+      "height": 540,
+      "sha256": "6df34ef861172af1cb60af85689f99609848334f00201a0afe97fcb209fdcdab"
+    },
+    {
+      "src": "/destinations/oyda-480.webp",
+      "type": "image/webp",
+      "width": 480,
+      "height": 270,
+      "sha256": "3d205c983ace3ba96c1147721fd6114c798cd0b688da3953501241b171ccf2ed"
+    }
+  ],
+  "/destinations/sawla.webp": [
+    {
+      "src": "/destinations/sawla-480.avif",
+      "type": "image/avif",
+      "width": 480,
+      "height": 270,
+      "sha256": "f4e581216b997ed4f6ab3733e946f4f6c75ff7527b96b962bd404011599cc1b9"
+    },
+    {
+      "src": "/destinations/sawla.avif",
+      "type": "image/avif",
+      "width": 960,
+      "height": 540,
+      "sha256": "0dc874e86d3f46672c4fcfb42db0a96f06957a76c0a9d43accc23812b2d9169d"
+    },
+    {
+      "src": "/destinations/sawla-480.webp",
+      "type": "image/webp",
+      "width": 480,
+      "height": 270,
+      "sha256": "1b5c3df0e50ab55a698cf70d2610c94fa60995a565e2df7a65a80ff0dbe492e5"
+    }
+  ]
+}

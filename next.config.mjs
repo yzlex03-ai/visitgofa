@@ -54,6 +54,9 @@ const nextConfig = {
     // so phones on slow data don't wait for a second request before drawing
     // text. Lighthouse estimated this saves about 1 s of render blocking.
     inlineCss: true,
+    // app/global-not-found.tsx: a 404 page the server renders in full, with
+    // <html lang> set from the address, for addresses that match no page.
+    globalNotFound: true,
   },
   // Old addresses from before the redesign keep working (decisions D3, D4 and D6).
   async redirects() {

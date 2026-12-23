@@ -23,6 +23,10 @@ import {
 import { routing, type AppLocale } from '@/i18n/routing'
 import { defaultPlan, tripPath } from '@/lib/trip-plan'
 
+// Only the listed pages exist. Any other address gets the server-rendered
+// 404 in app/global-not-found.tsx, with the right <html lang>.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return routing.locales.flatMap(locale =>
     GOFA_CURATED_ITINERARIES.map(({ slug }) => ({ locale, slug })),

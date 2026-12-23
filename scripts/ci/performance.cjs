@@ -6,10 +6,11 @@ const assert = require('node:assert/strict')
 // English pages need only the four small Latin files; Amharic pages also need
 // the four Ethiopic files, cut down to the Amharic letters (src/fonts/README.md).
 const KB = 1024
-// Amharic pages may go 60 KB over the 500 KB because of those Ethiopic files.
+// Both languages keep to the 500 KB total since the satellite views got
+// phone-sized copies (Amharic Maze went from 505 KB to 446 KB).
 const budgets = {
   script: 150 * KB,
-  total: { en: 500 * KB, am: 560 * KB },
+  total: { en: 500 * KB, am: 500 * KB },
   font: { en: 70 * KB, am: 235 * KB },
 }
 

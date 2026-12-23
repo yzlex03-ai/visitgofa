@@ -15,6 +15,10 @@ import {
 import { DestinationCard } from '@/components/DestinationCard'
 import type { AppLocale } from '@/i18n/routing'
 
+// Only the listed pages exist. Any other address gets the server-rendered
+// 404 in app/global-not-found.tsx, with the right <html lang>.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return GOFA_STORIES.map((s) => ({ slug: s.slug }))
 }
