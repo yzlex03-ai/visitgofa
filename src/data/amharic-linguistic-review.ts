@@ -233,6 +233,6 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     ],
     reviewPriority: 'high',
     rationaleForHumanReview:
-      'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
+      'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo, Dubdube; Kintti Shallo follows the department’s 16 Sep 2026 caption, ቅንጢ ሻሎ, and Dubdube’s ዱብዱቤ is a draft not yet checked against its post) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
 ]

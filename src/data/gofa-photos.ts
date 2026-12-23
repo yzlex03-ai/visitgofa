@@ -655,14 +655,14 @@ export const GOFA_PHOTOS: GofaPhoto[] = [
   },
   {
     "id": "122115236325250962",
-    "placeSlug": "oyda-cultural-villages-and-terraces",
-    "src": "/photos/oyda-cultural-villages-and-terraces/122115236325250962.jpg",
+    "placeSlug": "kintti-shallo-rock",
+    "src": "/photos/kintti-shallo-rock/122115236325250962.jpg",
     "width": 720,
     "height": 480,
     "sha256": "4a6ceb7c9bf770d010faf86f8945b011923b3b3e857eacd87f9f2cef7fab2c37",
     "alt": {
       "en": "The orange and grey face of Kintti Shallo rock in Oyda under a clear blue sky, with a few visitors on top.",
-      "am": "በኦይዳ የሚገኘው የክንቲሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
+      "am": "በኦይዳ የሚገኘው የቅንጢ ሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
     },
     "hero": true,
     "postedOn": "2026-04-27",
@@ -671,19 +671,67 @@ export const GOFA_PHOTOS: GofaPhoto[] = [
   },
   {
     "id": "122115236487250962",
-    "placeSlug": "oyda-cultural-villages-and-terraces",
-    "src": "/photos/oyda-cultural-villages-and-terraces/122115236487250962.jpg",
+    "placeSlug": "kintti-shallo-rock",
+    "src": "/photos/kintti-shallo-rock/122115236487250962.jpg",
     "width": 720,
     "height": 480,
     "sha256": "afe5e6454e4902f95877ee87b0c479e989068c00b2a0b84e5c3e8753b3074047",
     "alt": {
       "en": "A red dirt path between piles of stones and green trees on the way to Kintti Shallo in Oyda.",
-      "am": "በኦይዳ ወደ ክንቲሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
+      "am": "በኦይዳ ወደ ቅንጢ ሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
     },
     "hero": false,
     "postedOn": "2026-04-27",
     "postUrl": "https://www.facebook.com/story.php?story_fbid=122115236613250962&id=61587528870161",
     "photoUrl": "https://www.facebook.com/photo/?fbid=122115236487250962"
+  },
+  {
+    "id": "122129335311250962",
+    "placeSlug": "kintti-shallo-rock",
+    "src": "/photos/kintti-shallo-rock/122129335311250962.jpg",
+    "width": 720,
+    "height": 480,
+    "sha256": "38a503405cc20dfef8e97a60f57a29716a04a66ad92a29994e0dea8338e72486",
+    "alt": {
+      "en": "A pool of green water in a hollow of the orange and grey Kintti Shallo rock.",
+      "am": "በብርቱካናማና ግራጫው የቅንጢ ሻሎ ድንጋይ ጎድጓዳ ውስጥ ያለ አረንጓዴ ውሃ ያለበት ኩሬ።"
+    },
+    "hero": false,
+    "postedOn": "2026-09-16",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122129335593250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122129335311250962"
+  },
+  {
+    "id": "122129335545250962",
+    "placeSlug": "kintti-shallo-rock",
+    "src": "/photos/kintti-shallo-rock/122129335545250962.jpg",
+    "width": 720,
+    "height": 480,
+    "sha256": "6d6b85c55abd9a7b5b053d6572c7e1957b90fbed002f74154e025b8f9b10174f",
+    "alt": {
+      "en": "Visitors standing on the grey top of Kintti Shallo rock, beside its orange and red face, under a blue sky.",
+      "am": "በሰማያዊ ሰማይ ስር ብርቱካናማና ቀይ ገጽታ ካለው የቅንጢ ሻሎ ድንጋይ አጠገብ በግራጫው አናት ላይ የቆሙ ጎብኚዎች።"
+    },
+    "hero": false,
+    "postedOn": "2026-09-16",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122129335593250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122129335545250962"
+  },
+  {
+    "id": "122098416135250962",
+    "placeSlug": "dubdube-waterfall",
+    "src": "/photos/dubdube-waterfall/122098416135250962.jpg",
+    "width": 562,
+    "height": 1280,
+    "sha256": "d3776baed028b1264f49431736905fac33466f735219df0d52ed01b7340842f4",
+    "alt": {
+      "en": "A tall, narrow waterfall falling down a cliff covered in green plants into a pool among dark rocks.",
+      "am": "በአረንጓዴ ተክሎች በተሸፈነ ገደል ላይ ወርዶ በጥቁር ድንጋዮች መካከል ወዳለ ኩሬ የሚወድቅ ረጅምና ጠባብ ፏፏቴ።"
+    },
+    "hero": true,
+    "postedOn": "2026-02-07",
+    "postUrl": "https://www.facebook.com/story.php?story_fbid=122098416369250962&id=61587528870161",
+    "photoUrl": "https://www.facebook.com/photo/?fbid=122098416135250962"
   }
 ]
 

@@ -310,12 +310,12 @@
         }
       }
     ],
-    "oyda-cultural-villages-and-terraces": [
+    "kintti-shallo-rock": [
       {
         "photoId": "122115236325250962",
         "alt": {
           "en": "The orange and grey face of Kintti Shallo rock in Oyda under a clear blue sky, with a few visitors on top.",
-          "am": "በኦይዳ የሚገኘው የክንቲሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
+          "am": "በኦይዳ የሚገኘው የቅንጢ ሻሎ አለት ብርቱካናማና ግራጫ ገጽታ በጠራ ሰማያዊ ሰማይ ስር፤ በአናቱ ላይ ጥቂት ጎብኚዎች ይታያሉ።"
         },
         "hero": true
       },
@@ -323,8 +323,32 @@
         "photoId": "122115236487250962",
         "alt": {
           "en": "A red dirt path between piles of stones and green trees on the way to Kintti Shallo in Oyda.",
-          "am": "በኦይዳ ወደ ክንቲሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
+          "am": "በኦይዳ ወደ ቅንጢ ሻሎ በሚወስደው መንገድ ላይ በድንጋይ ክምሮችና በአረንጓዴ ዛፎች መካከል ያለ ቀይ የአፈር መንገድ።"
         }
+      },
+      {
+        "photoId": "122129335311250962",
+        "alt": {
+          "en": "A pool of green water in a hollow of the orange and grey Kintti Shallo rock.",
+          "am": "በብርቱካናማና ግራጫው የቅንጢ ሻሎ ድንጋይ ጎድጓዳ ውስጥ ያለ አረንጓዴ ውሃ ያለበት ኩሬ።"
+        }
+      },
+      {
+        "photoId": "122129335545250962",
+        "alt": {
+          "en": "Visitors standing on the grey top of Kintti Shallo rock, beside its orange and red face, under a blue sky.",
+          "am": "በሰማያዊ ሰማይ ስር ብርቱካናማና ቀይ ገጽታ ካለው የቅንጢ ሻሎ ድንጋይ አጠገብ በግራጫው አናት ላይ የቆሙ ጎብኚዎች።"
+        }
+      }
+    ],
+    "dubdube-waterfall": [
+      {
+        "photoId": "122098416135250962",
+        "alt": {
+          "en": "A tall, narrow waterfall falling down a cliff covered in green plants into a pool among dark rocks.",
+          "am": "በአረንጓዴ ተክሎች በተሸፈነ ገደል ላይ ወርዶ በጥቁር ድንጋዮች መካከል ወዳለ ኩሬ የሚወድቅ ረጅምና ጠባብ ፏፏቴ።"
+        },
+        "hero": true
       }
     ]
   }
