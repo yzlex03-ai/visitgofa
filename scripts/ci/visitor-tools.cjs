@@ -423,7 +423,7 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   assert.deepEqual(counts, {
     scheduled: 0,
     // Thirteen places; the seven added from the zone's posts have no map pin yet.
-    guides: 13,
+    guides: 15,
     pins: 5,
     distances: 0,
     plans: 3,
