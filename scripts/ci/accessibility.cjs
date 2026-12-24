@@ -32,7 +32,8 @@ async function audit(page) {
 }
 
 // Homepage, a place page with photos, Things to do, Plan your trip, News,
-// About, Contact, Search and two not-found pages, in the context's language.
+// About, Culture and heritage, Contact, Search and two not-found pages, in the
+// context's language.
 async function checkAccessibility(context, origin, locale, placeSlug) {
   const paths = [
     ['', 200],
@@ -41,6 +42,7 @@ async function checkAccessibility(context, origin, locale, placeSlug) {
     ['/plan', 200],
     ['/news', 200],
     ['/about', 200],
+    ['/culture', 200],
     ['/contact', 200],
     ['/search?q=Sawla', 200],
     ['/no-such-page', 404],

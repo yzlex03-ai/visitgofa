@@ -235,4 +235,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo, Dubdube; Kintti Shallo follows the department’s 16 Sep 2026 caption, ቅንጢ ሻሎ, and Dubdube’s ዱብዱቤ is a draft not yet checked against its post) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
+  {
+    id: 'LR-17-CULTURE-AND-HERITAGE-PAGE',
+    category: 'language_and_ethnonym',
+    englishTerm: 'Culture and heritage page (title, introduction, section headings and links)',
+    currentAmharicRendering: 'ባህልና ቅርስ፤ በዓላት፤ የእምነትና የታሪክ ቦታዎች፤ የገበያ ሕይወት፤ መመሪያውን ያንብቡ፤ መቼ፦',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/culture/page.tsx', 'src/app/[locale]/about/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the culture page’s title, introduction, section headings, guide link, footer link and the About page link. Check that “የእምነትና የታሪክ ቦታዎች” fits a church and a museum together, and that the introduction reads naturally.',
+  },
 ]

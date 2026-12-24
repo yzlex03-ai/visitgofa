@@ -251,6 +251,30 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
+  // Culture and heritage: six sections and five guides; every photo credited with its post's
+  // date and a link to the post; every guide link opens one of the guides.
+  await open(page, root + '/culture')
+  assert.equal(await page.locator('main section[aria-labelledby] > h2').count(), 6)
+  const cultureFigures = page.locator('main figure[data-photo]')
+  assert.ok((await cultureFigures.count()) >= 3)
+  for (let i = 0; i < (await cultureFigures.count()); i++) {
+    const figure = cultureFigures.nth(i)
+    await figure.scrollIntoViewIfNeeded()
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  const cultureGuides = await page
+    .locator('main a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.equal(cultureGuides.length, 5)
+  assert.ok(cultureGuides.every((href) => guides.includes(href)), 'Culture links a guide that does not exist')
+  assert.ok((await page.locator('main a[href*="/stories/"]').count()) >= 1)
+  console.log(locale, 'Culture and heritage links five guides and a story, with credited photos')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {

@@ -135,7 +135,8 @@
     "contactLink": "Contact",
     "sourcesLink": "How we check information",
     "photoCredits": "Photos are credited where they appear.",
-    "stripeLabel": "Colours from the Gofa cultural cloth"
+    "stripeLabel": "Colours from the Gofa cultural cloth",
+    "cultureLink": "Culture and heritage"
   },
   "Stories": {
     "kicker": "Stories",
@@ -482,7 +483,8 @@
     "sourcesHeading": "How we check information",
     "sourcesItems": "Every place lists its sources and the date it was last checked.|Anything nobody has checked yet is listed as “still to confirm”.|Videos play through YouTube’s own player, with the channel’s name.|We use real photographs only, credited to the person who took them, and no AI-generated images of people or places.|Corrections are welcome.",
     "videoPlay": "Play video",
-    "videoBy": "Video by"
+    "videoBy": "Video by",
+    "cultureLink": "Read more about Gofa’s culture and heritage"
   },
   "Contact": {
     "heading": "Contact",
@@ -502,5 +504,14 @@
     "heading": "Page not found",
     "body": "This address does not match a page on VisitGofa. The page may have moved, or the link may be mistyped.",
     "home": "Go to the home page"
+  },
+  "Culture": {
+    "heading": "Culture and heritage",
+    "intro": "Short introductions to Gofa’s peoples, history, festivals and places of faith. Each one comes from a guide or story on VisitGofa that lists its sources.",
+    "festivalsHeading": "Festivals",
+    "faithHeading": "Places of faith and memory",
+    "marketHeading": "Market life",
+    "readGuide": "Read the guide",
+    "whenLabel": "When:"
   }
 }
