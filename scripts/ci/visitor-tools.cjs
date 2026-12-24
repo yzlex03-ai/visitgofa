@@ -251,6 +251,32 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
+  // Gofa in pictures: the same 44 photos, each credited with its post date and
+  // a link to the post, in one section per place that links to the place.
+  await open(page, root + '/gallery')
+  const galleryFigures = page.locator('main figure[data-photo]')
+  assert.equal(await galleryFigures.count(), 44)
+  const galleryIds = new Set()
+  for (let i = 0; i < 44; i++) {
+    const figure = galleryFigures.nth(i)
+    galleryIds.add(await figure.getAttribute('data-photo'))
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  assert.equal(galleryIds.size, 44)
+  const galleryPlaces = await page
+    .locator('main section[id] a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.ok(galleryPlaces.length >= 12 && galleryPlaces.every((href) => guides.includes(href)))
+  const lastFigure = galleryFigures.nth(43)
+  await lastFigure.scrollIntoViewIfNeeded()
+  await lastFigure.locator('img').evaluate((el) => el.decode())
+  console.log(locale, 'Gofa in pictures shows the 44 credited photos, grouped under links to their places')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {

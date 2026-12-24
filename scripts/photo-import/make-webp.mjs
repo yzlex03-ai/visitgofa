@@ -3,6 +3,9 @@
 //   <id>.webp           the photo's own width
 //   <id>-card-400.webp  400 x 200, cut to the 2:1 frame of a place card
 //   <id>-card.webp      the same frame at up to 720 x 360
+//   <id>-thumb-160.webp, <id>-thumb-400.webp  square crops for the
+//                       Gofa in pictures grid, small enough that a phone can
+//                       show many at once inside the page size budget
 // Place pages offer these through <picture> with srcset and sizes, and keep
 // the JPEG as the fallback. The card copies keep the middle of the photo, so a
 // tall photo (Dubdube waterfall) costs a phone card about 20 KB instead of
@@ -17,6 +20,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const PHONE_WIDTH = 480
 export const CARD_PHONE_WIDTH = 400
 export const CARD_WIDTH = 720
+export const THUMB_SIZES = [160, 400]
+const THUMB_QUALITY = 55
 const QUALITY = 72
 const CARD_QUALITY = 62
 
@@ -44,6 +49,12 @@ export async function makeWebp(photosDir = join(root, 'public', 'photos')) {
         .toFile(base + `-${PHONE_WIDTH}.webp`)
       await writeCard(jpg, base + `-card-${CARD_PHONE_WIDTH}.webp`, Math.min(CARD_PHONE_WIDTH, width))
       await writeCard(jpg, base + '-card.webp', Math.min(CARD_WIDTH, width))
+      for (const size of THUMB_SIZES) {
+        await sharp(jpg)
+          .resize({ width: size, height: size, fit: 'cover', position: 'centre' })
+          .webp({ quality: THUMB_QUALITY })
+          .toFile(base + `-thumb-${size}.webp`)
+      }
       written++
     }
   }
