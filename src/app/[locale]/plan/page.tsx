@@ -43,6 +43,7 @@ export default async function PlanYourTripPage({
   const tBrand = await getTranslations('Brand')
   const tNav = await getTranslations('Nav')
   const tPractical = await getTranslations('Practical')
+  const tMonths = await getTranslations('Months')
   const tHub = await getTranslations('PlanHub')
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
@@ -132,6 +133,12 @@ export default async function PlanYourTripPage({
           {tPractical('heading')}
         </h2>
         <p className="mt-2 max-w-3xl text-gofa-slate">{tPractical('subheading')}</p>
+        <Link
+          href={`/${typedLocale}/plan/when-to-go`}
+          className="mt-3 inline-flex min-h-11 items-center font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+        >
+          {tMonths('planLink')}
+        </Link>
         <div className="mt-6 border-l-4 border-gofa-stripe bg-gofa-mist/70 p-4 text-sm leading-relaxed text-gofa-ink">
           <strong className="font-semibold text-gofa-forest">{tPractical('etiquetteBannerTitle')}:</strong>{' '}
           {tPractical('etiquetteBannerBody')}

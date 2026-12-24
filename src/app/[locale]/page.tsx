@@ -1,14 +1,22 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { GOFA_DESTINATIONS, tField } from '@/data/gofa-destinations'
+import { GOFA_DESTINATIONS, getDestinationBySlug, tField } from '@/data/gofa-destinations'
+import { PHOTO_CREDIT, getPhotosForPlace } from '@/data/gofa-photos'
 import { getStoryBySlug } from '@/data/gofa-stories-events'
 import { getLatestNews } from '@/data/gofa-news'
 import { DestinationCard } from '@/components/DestinationCard'
 import { ClothStripe } from '@/components/ClothStripe'
 import { NewsList } from '@/components/NewsList'
+import { InterestTiles } from '@/components/InterestTiles'
+import { ZonePhoto } from '@/components/ZonePhoto'
+import { formatGregorian } from '@/lib/dates'
 import { buildCanonicalAlternates, buildWebSiteJsonLd } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
+
+// The opening photo: the Omo gorge escarpment in Melo Koza, from the Gofa Zone
+// Tourism Department's own page (see src/data/gofa-photos.ts).
+const OPENING_PLACE = 'melo-koza-omo-gorge-escarpment'
 
 export async function generateMetadata({
   params,
@@ -33,6 +41,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tHome = await getTranslations('Home')
   const tNav = await getTranslations('Nav')
   const tNews = await getTranslations('News')
+  const tDest = await getTranslations('Destination')
+  const openingPlace = getDestinationBySlug(OPENING_PLACE)
+  const openingPhoto = getPhotosForPlace(OPENING_PLACE).hero
   const webSiteJsonLd = buildWebSiteJsonLd(typedLocale)
 
   const featured = GOFA_DESTINATIONS.filter((d) => d.featured).slice(0, 3)
@@ -53,10 +64,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
       />
 
-      {/* 1. Opening: plain words, no stock image. Real photos come with the shoot. */}
+      {/* 1. Opening: plain words beside a real photo from the Tourism Department. */}
       <section className="bg-gofa-forest text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12">
+          <div className="lg:col-span-7 lg:row-start-1">
             <p className="text-sm font-semibold text-white/85">{tHome('kicker')}</p>
             <h1 className="mt-4 font-display text-4xl font-normal leading-tight sm:text-6xl">
               {tHome('headline')}
@@ -77,10 +88,36 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             </div>
           </div>
-          <aside className="self-end border-l-4 border-gofa-stripe bg-white/10 p-5 lg:col-span-4">
+          {openingPhoto && openingPlace && (
+            <figure data-photo={openingPhoto.id} className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+              <ZonePhoto
+                photo={openingPhoto}
+                alt={tField(openingPhoto.alt, typedLocale)}
+                // 5 of 12 columns from 1024 px in a page at most 1280 px wide;
+                // the full width less 16 px padding each side below that.
+                sizes="(min-width: 1280px) 500px, (min-width: 1024px) 40vw, calc(100vw - 32px)"
+                priority
+              />
+              <figcaption className="mt-3 text-xs leading-relaxed text-white/85">
+                <Link
+                  href={`/${typedLocale}/destinations/${openingPlace.slug}`}
+                  className="font-semibold text-white underline underline-offset-4"
+                >
+                  {tField(openingPlace.title, typedLocale)}
+                </Link>{' '}
+                · {tDest('photoBy')} {tField(PHOTO_CREDIT, typedLocale)} ·{' '}
+                <time dateTime={openingPhoto.postedOn}>{formatGregorian(openingPhoto.postedOn, typedLocale)}</time> ·{' '}
+                <a href={openingPhoto.postUrl} className="underline underline-offset-4">
+                  {tDest('photoOriginal')}
+                </a>
+              </figcaption>
+            </figure>
+          )}
+          {/* After the photo on phones; under the headline from 1024 px. */}
+          <div className="max-w-2xl border-l-4 border-gofa-stripe bg-white/10 p-5 lg:col-span-7 lg:row-start-2">
             <h2 className="font-semibold">{tHome('askFirstTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/90">{tHome('askFirstBody')}</p>
-          </aside>
+          </div>
         </div>
         <ClothStripe />
       </section>
@@ -127,7 +164,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 4. A story from the zone's own channels */}
+      {/* 4. Interests, each with a Tourism Department photo. Below the places so
+          a phone's first view loads fewer photos. */}
+      <section aria-labelledby="interests-heading" className="border-t border-gofa-hair py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <h2 id="interests-heading" className="font-display text-3xl font-normal text-gofa-ink sm:text-4xl">
+            {tHome('categoriesHeading')}
+          </h2>
+          <p className="mt-2 max-w-2xl text-gofa-slate">{tHome('categoriesSub')}</p>
+          <div className="mt-8">
+            <InterestTiles locale={typedLocale} />
+          </div>
+        </div>
+      </section>
+
+      {/* 5. A story from the zone's own channels */}
       {story && (
         <section aria-labelledby="story-heading" className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -151,7 +202,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 5. News from the zone's offices */}
+      {/* 6. News from the zone's offices */}
       <section aria-labelledby="news-heading" className="border-t border-gofa-hair py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -171,7 +222,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 6. Getting here and the map */}
+      {/* 7. Getting here and the map */}
       <section className="bg-gofa-mist">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
           <div>
@@ -197,7 +248,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 7. Search the guides (a plain GET form: works without JavaScript) */}
+      {/* 8. Search the guides (a plain GET form: works without JavaScript) */}
       <section aria-labelledby="ask-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 id="ask-heading" className="font-display text-3xl font-normal text-gofa-ink">{tHome('askHeading')}</h2>
         <p className="mt-2 text-gofa-slate">{tHome('askSub')}</p>

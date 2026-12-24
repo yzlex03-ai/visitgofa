@@ -14,7 +14,7 @@ const budgets = {
   font: { en: 70 * KB, am: 235 * KB },
 }
 
-const pages = (placeSlug) => ['', '/destinations/' + placeSlug, '/things-to-do', '/plan', '/news']
+const pages = (placeSlug) => ['', '/destinations/' + placeSlug, '/areas', '/things-to-do', '/plan', '/plan/when-to-go', '/news', '/gallery', '/culture']
 
 // Each page gets a fresh phone context, so nothing comes from an earlier
 // page's cache: this is a first visit.

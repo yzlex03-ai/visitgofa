@@ -38,6 +38,7 @@ export default async function DestinationsIndexPage({
   const typedLocale = locale as AppLocale
   const tBrand = await getTranslations('Brand')
   const tHome = await getTranslations('Home')
+  const tAreas = await getTranslations('Areas')
   const tCat = await getTranslations('Categories')
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
@@ -58,6 +59,12 @@ export default async function DestinationsIndexPage({
         <p className="mt-4 max-w-2xl text-base text-gofa-slate">
           {tHome('featuredSub')}
         </p>
+        <Link
+          href={`/${typedLocale}/areas`}
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+        >
+          {tAreas('placesLink')}
+        </Link>
 
         {/* Category Filter Pills */}
         <div className="mt-8 flex flex-wrap gap-2.5">
@@ -80,12 +87,13 @@ export default async function DestinationsIndexPage({
       </div>
 
       <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {GOFA_DESTINATIONS.map((dest) => (
+        {GOFA_DESTINATIONS.map((dest, index) => (
           <DestinationCard
             key={dest.slug}
             destination={dest}
             locale={typedLocale}
             headingLevel={2}
+            priority={index === 0}
           />
         ))}
       </div>

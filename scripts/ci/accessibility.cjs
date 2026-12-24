@@ -31,18 +31,23 @@ async function audit(page) {
   )
 }
 
-// Homepage, a place page with photos, Things to do, Plan your trip, News,
-// About, Contact, Search and two not-found pages, in the context's language.
+// Homepage, a place page with photos, Gofa by area, Things to do, Plan your
+// trip, Gofa month by month, News, About, Culture and heritage, Contact,
+// Search, Gofa in pictures and two not-found pages, in the context's language.
 async function checkAccessibility(context, origin, locale, placeSlug) {
   const paths = [
     ['', 200],
     ['/destinations/' + placeSlug, 200],
+    ['/areas', 200],
     ['/things-to-do', 200],
     ['/plan', 200],
+    ['/plan/when-to-go', 200],
     ['/news', 200],
     ['/about', 200],
+    ['/culture', 200],
     ['/contact', 200],
     ['/search?q=Sawla', 200],
+    ['/gallery', 200],
     ['/no-such-page', 404],
     ['/destinations/no-such-place', 404],
   ]

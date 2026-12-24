@@ -13,9 +13,12 @@ export async function Footer({ locale }: { locale: AppLocale }) {
       title: tFooter('exploreTitle'),
       links: [
         { href: `/${locale}/destinations`, label: tNav('places') },
+        { href: `/${locale}/areas`, label: tFooter('areasLink') },
         { href: `/${locale}/things-to-do`, label: tNav('thingsToDo') },
         { href: `/${locale}/events`, label: tNav('events') },
         { href: `/${locale}/stories`, label: tNav('stories') },
+        { href: `/${locale}/gallery`, label: tFooter('galleryLink') },
+        { href: `/${locale}/culture`, label: tFooter('cultureLink') },
         { href: `/${locale}/map`, label: tNav('map') },
       ],
     },
@@ -24,6 +27,7 @@ export async function Footer({ locale }: { locale: AppLocale }) {
       links: [
         { href: `/${locale}/plan`, label: tNav('plan') },
         { href: `/${locale}/plan/builder`, label: tFooter('plannerLink') },
+        { href: `/${locale}/plan/when-to-go`, label: tFooter('monthsLink') },
         { href: `/${locale}/plan#travel-tips`, label: tFooter('practicalLink') },
         { href: `/${locale}/search`, label: tFooter('assistantLink') },
       ],

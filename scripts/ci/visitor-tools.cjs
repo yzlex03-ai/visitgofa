@@ -149,6 +149,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   ]
   let photos = 0
   let zonePhotos = 0
+  let cardPhotos = 0
   for (const url of new Set(guides)) {
     await open(page, url)
     assert.ok((await page.locator('main h1').innerText()).length > 0)
@@ -174,7 +175,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
         /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
       )
       assert.match(await zoneFigure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
-      zonePhotos++
+      // Cards for nearby places carry those places' main photos, credited
+      // the same way; count them apart from the page's own photos.
+      if (await zoneFigure.evaluate((el) => !!el.closest('article'))) cardPhotos++
+      else zonePhotos++
     }
     const figure = page.locator('main figure[data-satellite]')
     if (withoutSatellite.some((slug) => url.includes(slug))) {
@@ -241,10 +245,112 @@ async function checkVisitorTools(context, origin, locale, labels) {
   }
   assert.equal(photos, 5)
   assert.equal(zonePhotos, 44)
+  assert.ok(cardPhotos > 0, 'Nearby place cards should show credited photos')
   console.log(
     locale,
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
+
+  // Gofa in pictures: the same 44 photos, each credited with its post date and
+  // a link to the post, in one section per place that links to the place.
+  await open(page, root + '/gallery')
+  const galleryFigures = page.locator('main figure[data-photo]')
+  assert.equal(await galleryFigures.count(), 44)
+  const galleryIds = new Set()
+  for (let i = 0; i < 44; i++) {
+    const figure = galleryFigures.nth(i)
+    galleryIds.add(await figure.getAttribute('data-photo'))
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  assert.equal(galleryIds.size, 44)
+  const galleryPlaces = await page
+    .locator('main section[id] a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.ok(galleryPlaces.length >= 12 && galleryPlaces.every((href) => guides.includes(href)))
+  // The last photo loads once it is scrolled to. Later sections are laid out
+  // only near the screen (content-visibility), and decode() can reject for a
+  // lazy image whose fetch hasn't started yet, so wait for the image itself.
+  const lastFigure = galleryFigures.nth(43)
+  await lastFigure.scrollIntoViewIfNeeded()
+  const lastImage = await lastFigure.locator('img').elementHandle()
+  await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, lastImage, { timeout: 15000 })
+  console.log(locale, 'Gofa in pictures shows the 44 credited photos, grouped under links to their places')
+
+  // Culture and heritage: six sections and five guides; every photo credited with its post's
+  // date and a link to the post; every guide link opens one of the guides.
+  await open(page, root + '/culture')
+  assert.equal(await page.locator('main section[aria-labelledby] > h2').count(), 6)
+  const cultureFigures = page.locator('main figure[data-photo]')
+  assert.ok((await cultureFigures.count()) >= 3)
+  for (let i = 0; i < (await cultureFigures.count()); i++) {
+    const figure = cultureFigures.nth(i)
+    await figure.scrollIntoViewIfNeeded()
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  const cultureGuides = await page
+    .locator('main a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.equal(cultureGuides.length, 5)
+  assert.ok(cultureGuides.every((href) => guides.includes(href)), 'Culture links a guide that does not exist')
+  assert.ok((await page.locator('main a[href*="/stories/"]').count()) >= 1)
+  console.log(locale, 'Culture and heritage links five guides and a story, with credited photos')
+
+  // Gofa month by month: twelve months, the Masqala note in October with its
+  // dated source post, and every photo credited with its post and date.
+  await open(page, root + '/plan/when-to-go')
+  assert.equal(await page.locator('main ol > li h2').count(), 12)
+  const october = page.locator('main li#month-10')
+  assert.match(
+    await october.locator('a[href*="facebook.com/story.php"]').first().getAttribute('href'),
+    /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+  )
+  assert.equal(await october.locator('time').first().getAttribute('datetime'), '2026-10-01')
+  const monthFigures = page.locator('main figure[data-photo]')
+  assert.ok((await monthFigures.count()) >= 9)
+  for (let i = 0; i < (await monthFigures.count()); i++) {
+    const figure = monthFigures.nth(i)
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  console.log(locale, 'Gofa month by month shows twelve months, the sourced Masqala note and credited photos')
+
+  // Gofa by area: every guide listed once under the woreda its guide names,
+  // map links only for places with a checked map point, photos credited.
+  await open(page, root + '/areas')
+  const areaGuides = await page
+    .locator('main section h3 a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.equal(areaGuides.length, 15)
+  assert.deepEqual([...areaGuides].sort(), [...new Set(guides)].sort())
+  const mapLinks = await page
+    .locator('main a[href*="/map?place="]')
+    .evaluateAll((links) => links.map((link) => new URL(link.href).searchParams.get('place')))
+  assert.equal(mapLinks.length, 5)
+  const areaFigures = page.locator('main figure[data-photo]')
+  assert.ok((await areaFigures.count()) >= 8)
+  for (let i = 0; i < (await areaFigures.count()); i++) {
+    const figure = areaFigures.nth(i)
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+  }
+  console.log(locale, 'Gofa by area lists the fifteen guides under their woredas, with five map links and credited photos')
 
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {

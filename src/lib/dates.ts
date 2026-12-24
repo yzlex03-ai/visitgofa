@@ -19,6 +19,13 @@ export function formatGregorian(iso: string, locale: AppLocale, precision: DateP
   return new Intl.DateTimeFormat(locale === 'am' ? 'am-ET' : 'en-GB', OPTIONS[precision]).format(toDate(iso))
 }
 
+/** The name of a Gregorian month (1 to 12), in English or Amharic. */
+export function formatMonthName(month: number, locale: AppLocale) {
+  return new Intl.DateTimeFormat(locale === 'am' ? 'am-ET' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2026, month - 1, 15, 12)),
+  )
+}
+
 /** The same date in the Ethiopian calendar, e.g. "26 Hedar 2019 E.C." or "26 ኅዳር 2019 ዓ.ም.". */
 export function formatEthiopian(iso: string, locale: AppLocale, precision: DatePrecision = 'day') {
   const tag = locale === 'am' ? 'am-ET-u-ca-ethiopic' : 'en-GB-u-ca-ethiopic'
