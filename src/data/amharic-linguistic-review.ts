@@ -255,4 +255,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the culture page’s title, introduction, section headings, guide link, footer link and the About page link. Check that “የእምነትና የታሪክ ቦታዎች” fits a church and a museum together, and that the introduction reads naturally.',
   },
+  {
+    id: 'LR-18-GOFA-MONTH-BY-MONTH',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Gofa month by month (page title, introduction, labels, Masqala note and links)',
+    currentAmharicRendering: 'ጎፋ በየወሩ፤ መንገዶች፦፤ በዓል፤ ምንጭ፦ የጎፋ ዞን ቱሪዝም መምሪያ፤ በዚህ ወር የወጣ፤ በየወሩ',
+    sourceFiles: ['messages/am.json', 'src/data/gofa-months.ts', 'src/app/[locale]/plan/when-to-go/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the month page and its Masqala note. Gregorian month names come from the browser’s Amharic calendar names (ጃንዋሪ …): check whether readers expect Ethiopian months beside them. The trip planner’s season ranges (ጥቅምት – የካቲት for October to February) use Ethiopian month names for Gregorian months and may need rewording.',
+  },
 ]

@@ -137,7 +137,8 @@
     "photoCredits": "የፎቶዎች ባለቤቶች በፎቶዎቹ ሥር ተጠቅሰዋል።",
     "stripeLabel": "ቀለሞቹ ከጎፋ ባህላዊ ልብስ የተወሰዱ ናቸው",
     "galleryLink": "ጎፋ በፎቶ",
-    "cultureLink": "ባህልና ቅርስ"
+    "cultureLink": "ባህልና ቅርስ",
+    "monthsLink": "በየወሩ"
   },
   "Stories": {
     "kicker": "ታሪኮች",
@@ -520,5 +521,15 @@
     "marketHeading": "የገበያ ሕይወት",
     "readGuide": "መመሪያውን ያንብቡ",
     "whenLabel": "መቼ፦"
+  },
+  "Months": {
+    "heading": "ጎፋ በየወሩ",
+    "intro": "እያንዳንዱ ወር ለጉብኝት ብዙ ጊዜ ምን እንደሚመስል፣ ምንጭ ያላቸው በዓላትና የቱሪዝም መምሪያው በዚያ ወር ያወጣቸው ፎቶዎች።",
+    "roadsLabel": "መንገዶች፦",
+    "festivalLabel": "በዓል",
+    "sourceLabel": "ምንጭ፦ የጎፋ ዞን ቱሪዝም መምሪያ",
+    "photoLabel": "በዚህ ወር የወጣ",
+    "photoNote": "ቀኑ የቱሪዝም መምሪያው ፎቶውን ያወጣበት ቀን ነው። ፎቶው ቀደም ብሎ ተነስቶ ሊሆን ይችላል።",
+    "planLink": "ጎፋን በየወሩ ይመልከቱ"
   }
 }

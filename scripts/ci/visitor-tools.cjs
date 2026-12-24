@@ -305,6 +305,29 @@ async function checkVisitorTools(context, origin, locale, labels) {
   assert.ok((await page.locator('main a[href*="/stories/"]').count()) >= 1)
   console.log(locale, 'Culture and heritage links five guides and a story, with credited photos')
 
+  // Gofa month by month: twelve months, the Masqala note in October with its
+  // dated source post, and every photo credited with its post and date.
+  await open(page, root + '/plan/when-to-go')
+  assert.equal(await page.locator('main ol > li h2').count(), 12)
+  const october = page.locator('main li#month-10')
+  assert.match(
+    await october.locator('a[href*="facebook.com/story.php"]').first().getAttribute('href'),
+    /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+  )
+  assert.equal(await october.locator('time').first().getAttribute('datetime'), '2026-10-01')
+  const monthFigures = page.locator('main figure[data-photo]')
+  assert.ok((await monthFigures.count()) >= 9)
+  for (let i = 0; i < (await monthFigures.count()); i++) {
+    const figure = monthFigures.nth(i)
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  console.log(locale, 'Gofa month by month shows twelve months, the sourced Masqala note and credited photos')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
