@@ -80,12 +80,13 @@ export default async function DestinationsIndexPage({
       </div>
 
       <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {GOFA_DESTINATIONS.map((dest) => (
+        {GOFA_DESTINATIONS.map((dest, index) => (
           <DestinationCard
             key={dest.slug}
             destination={dest}
             locale={typedLocale}
             headingLevel={2}
+            priority={index === 0}
           />
         ))}
       </div>

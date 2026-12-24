@@ -1,7 +1,9 @@
 import type { GofaPhoto } from '@/data/gofa-photos'
 
-// Phone width of the WebP copies made by scripts/photo-import/make-webp.mjs.
+// Widths of the WebP copies made by scripts/photo-import/make-webp.mjs.
 const PHONE_WIDTH = 480
+const CARD_PHONE_WIDTH = 400
+const CARD_WIDTH = 720
 
 // A Tourism Department photo, served as WebP at phone and full width with the
 // original JPEG as the fallback. These are plain files, not next/image: the
@@ -12,20 +14,29 @@ export function ZonePhoto({
   alt,
   sizes,
   priority = false,
+  className = 'h-auto w-full',
+  card = false,
 }: {
   photo: GofaPhoto
   alt: string
   sizes: string
   /** Only for the page's main photo: load it first instead of lazily. */
   priority?: boolean
+  /** Classes for the img; cards pass a fixed height with object-cover. */
+  className?: string
+  /** Use the 2:1 copies cut for place cards instead of the whole photo. */
+  card?: boolean
 }) {
   const base = photo.src.replace(/\.jpg$/, '')
   const phone = Math.min(PHONE_WIDTH, photo.width)
+  const srcSet = card
+    ? `${base}-card-${CARD_PHONE_WIDTH}.webp ${Math.min(CARD_PHONE_WIDTH, photo.width)}w, ${base}-card.webp ${Math.min(CARD_WIDTH, photo.width)}w`
+    : `${base}-${PHONE_WIDTH}.webp ${phone}w, ${base}.webp ${photo.width}w`
   return (
     <picture>
       <source
         type="image/webp"
-        srcSet={`${base}-${PHONE_WIDTH}.webp ${phone}w, ${base}.webp ${photo.width}w`}
+        srcSet={srcSet}
         sizes={sizes}
       />
       <img
@@ -36,7 +47,7 @@ export function ZonePhoto({
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
-        className="h-auto w-full"
+        className={className}
       />
     </picture>
   )
