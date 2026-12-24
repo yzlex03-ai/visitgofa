@@ -149,6 +149,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   ]
   let photos = 0
   let zonePhotos = 0
+  let cardPhotos = 0
   for (const url of new Set(guides)) {
     await open(page, url)
     assert.ok((await page.locator('main h1').innerText()).length > 0)
@@ -174,7 +175,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
         /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
       )
       assert.match(await zoneFigure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
-      zonePhotos++
+      // Cards for nearby places carry those places' main photos, credited
+      // the same way; count them apart from the page's own photos.
+      if (await zoneFigure.evaluate((el) => !!el.closest('article'))) cardPhotos++
+      else zonePhotos++
     }
     const figure = page.locator('main figure[data-satellite]')
     if (withoutSatellite.some((slug) => url.includes(slug))) {
@@ -241,6 +245,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   }
   assert.equal(photos, 5)
   assert.equal(zonePhotos, 44)
+  assert.ok(cardPhotos > 0, 'Nearby place cards should show credited photos')
   console.log(
     locale,
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',

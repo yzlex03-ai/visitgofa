@@ -9,6 +9,7 @@ import { PHOTO_CREDIT, getPhotosForPlace } from '@/data/gofa-photos'
 import type { AppLocale } from '@/i18n/routing'
 import { ClothStripe } from './ClothStripe'
 import { ZonePhoto } from './ZonePhoto'
+import { formatGregorian } from '@/lib/dates'
 
 export async function DestinationCard({
   destination,
@@ -34,20 +35,32 @@ export async function DestinationCard({
     <article className="group flex flex-col justify-between border border-gofa-hair bg-gofa-paper transition-colors hover:border-gofa-emerald">
       <div>
         {hero ? (
-          <figure data-photo={hero.id} className="relative h-48 overflow-hidden bg-gofa-forest">
-            <ZonePhoto
-              photo={hero}
-              alt={tField(hero.alt, locale)}
-              // One card is the full width on phones, half from 768 px and a
-              // third from 1024 px, in a page at most 1280 px wide.
-              sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, calc(100vw - 32px)"
-              priority={priority}
-              card
-              className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
-            <span className="absolute left-4 top-4 bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
-              {categoryLabel}
-            </span>
+          // Credited like every zone photo: the department, the date of the
+          // post and a link to it (the visitor test checks each figure).
+          <figure data-photo={hero.id}>
+            <div className="relative h-48 overflow-hidden bg-gofa-forest">
+              <ZonePhoto
+                photo={hero}
+                alt={tField(hero.alt, locale)}
+                // One card is the full width on phones, half from 768 px and a
+                // third from 1024 px, in a page at most 1280 px wide.
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, calc(100vw - 32px)"
+                priority={priority}
+                card
+                className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+              <span className="absolute left-4 top-4 bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+                {categoryLabel}
+              </span>
+            </div>
+            <ClothStripe />
+            <figcaption className="px-6 pt-4 text-xs leading-relaxed text-gofa-slate">
+              {tDest('photoBy')} {tField(PHOTO_CREDIT, locale)} ·{' '}
+              <time dateTime={hero.postedOn}>{formatGregorian(hero.postedOn, locale)}</time> ·{' '}
+              <a href={hero.postUrl} className="underline underline-offset-4">
+                {tDest('photoOriginal')}
+              </a>
+            </figcaption>
           </figure>
         ) : (
           <div className="relative flex h-44 flex-col justify-between bg-gofa-forest p-6 text-white">
@@ -66,7 +79,7 @@ export async function DestinationCard({
             </div>
           </div>
         )}
-        <ClothStripe />
+        {!hero && <ClothStripe />}
 
         <div className="p-6">
           {hero && (
@@ -83,11 +96,7 @@ export async function DestinationCard({
           <p className="mt-3 text-sm leading-relaxed text-gofa-slate">
             {tField(destination.summary, locale)}
           </p>
-          {hero && (
-            <p className="mt-4 text-xs text-gofa-slate">
-              {tDest('photoBy')} {tField(PHOTO_CREDIT, locale)}
-            </p>
-          )}
+
         </div>
       </div>
 
