@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { YouTubeEmbed } from '@/components/YouTubeEmbed'
@@ -43,6 +44,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <section aria-labelledby="history" className="mt-10">
         <h2 id="history" className="font-display text-2xl text-gofa-ink">{t('historyHeading')}</h2>
         <p className="mt-3 leading-relaxed text-gofa-slate">{t('historyBody')}</p>
+        <Link
+          href={`/${typedLocale}/culture`}
+          className="mt-4 inline-flex min-h-11 items-center font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+        >
+          {t('cultureLink')}
+        </Link>
       </section>
 
       <section aria-labelledby="from-air" className="mt-10">

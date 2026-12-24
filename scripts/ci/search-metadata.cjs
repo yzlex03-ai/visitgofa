@@ -108,8 +108,8 @@ async function run() {
   assert.match(xml, /<urlset\b/)
   assert.doesNotMatch(xml + robots, /visitgofa\.com|\/directory\/sample-/i)
   const urls = sitemap.map(entry => entry.url)
-  // 34 pages in each language: 13 main pages, 15 places, 3 itineraries and 3 shown stories.
-  assert.equal(new Set(urls).size, 68)
+  // 36 pages in each language: 15 main pages, 15 places, 3 itineraries and 3 shown stories.
+  assert.equal(new Set(urls).size, 72)
   assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), release ? urls : [])
   if (release) {
     assert(robots.includes('Sitemap: ' + fixture + '/sitemap.xml'))
