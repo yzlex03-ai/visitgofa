@@ -245,4 +245,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the gallery page title, introduction, place list label and footer link. Check that “ጎፋ በፎቶ” reads naturally as a page title and that the introduction states the Communication Office’s permission accurately.',
   },
+  {
+    id: 'LR-17-CULTURE-AND-HERITAGE-PAGE',
+    category: 'language_and_ethnonym',
+    englishTerm: 'Culture and heritage page (title, introduction, section headings and links)',
+    currentAmharicRendering: 'ባህልና ቅርስ፤ በዓላት፤ የእምነትና የታሪክ ቦታዎች፤ የገበያ ሕይወት፤ መመሪያውን ያንብቡ፤ መቼ፦',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/culture/page.tsx', 'src/app/[locale]/about/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the culture page’s title, introduction, section headings, guide link, footer link and the About page link. Check that “የእምነትና የታሪክ ቦታዎች” fits a church and a museum together, and that the introduction reads naturally.',
+  },
 ]

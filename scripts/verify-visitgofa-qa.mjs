@@ -174,6 +174,8 @@ const nsMap = {
   tAssistant: 'Assistant',
   tPractical: 'Practical',
   tGallery: 'Gallery',
+  tCulture: 'Culture',
+  tAbout: 'About',
 }
 let totalTranslationCalls = 0
 for (const file of tsFiles) {

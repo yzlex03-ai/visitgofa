@@ -17,6 +17,7 @@ export async function Footer({ locale }: { locale: AppLocale }) {
         { href: `/${locale}/events`, label: tNav('events') },
         { href: `/${locale}/stories`, label: tNav('stories') },
         { href: `/${locale}/gallery`, label: tFooter('galleryLink') },
+        { href: `/${locale}/culture`, label: tFooter('cultureLink') },
         { href: `/${locale}/map`, label: tNav('map') },
       ],
     },
