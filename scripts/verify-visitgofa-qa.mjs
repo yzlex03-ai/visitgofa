@@ -124,7 +124,27 @@ for (const [src, crop] of Object.entries(crops)) {
   const bytes = fs.readFileSync(path.join(ROOT, 'public', src))
   assert.equal(createHash('sha256').update(bytes).digest('hex'), crop.webpSha256, src)
 }
-console.log('PASS [Satellite imagery] Five local WebP hashes, catalog times and native crop bounds matched.')
+// Smaller copies for phones (scripts/satellite/derive-sizes.mjs): each audited
+// original has a 480 px AVIF and WebP and a 960 px AVIF, with recorded hashes.
+const derived = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/satellite-derived.json'), 'utf8'))
+assert.deepEqual(Object.keys(derived).sort(), Object.keys(crops).sort())
+for (const [src, variants] of Object.entries(derived)) {
+  const base = src.replace(/\.webp$/, '')
+  assert.deepEqual(
+    variants.map((v) => [v.src, v.type, v.width, v.height]).sort(),
+    [
+      [base + '-480.avif', 'image/avif', 480, 270],
+      [base + '-480.webp', 'image/webp', 480, 270],
+      [base + '.avif', 'image/avif', 960, 540],
+    ],
+    src + ' smaller copies',
+  )
+  for (const v of variants) {
+    const bytes = fs.readFileSync(path.join(ROOT, 'public', v.src))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), v.sha256, v.src)
+  }
+}
+console.log('PASS [Satellite imagery] Five local WebP hashes, catalog times and native crop bounds matched; 15 smaller copies matched their recorded hashes.')
 
 // 2. Gate D: English/Amharic parity, translation call resolution & linguistic review registry
 const enRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'messages/en.json'), 'utf8'))

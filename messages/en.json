@@ -497,5 +497,10 @@
     "travelHeading": "Travel questions",
     "travelBody": "For questions about visiting, the Gofa Zone Tourism Department posts updates on its Facebook page.",
     "travelCta": "Gofa Zone Tourism Department on Facebook"
+  },
+  "NotFound": {
+    "heading": "Page not found",
+    "body": "This address does not match a page on VisitGofa. The page may have moved, or the link may be mistyped.",
+    "home": "Go to the home page"
   }
 }

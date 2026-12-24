@@ -3,9 +3,11 @@ const { execFileSync, spawn } = require('node:child_process')
 const { setTimeout: delay } = require('node:timers/promises')
 const { Client } = require('pg')
 const { chromium } = require('playwright-core')
+const checkAccessibility = require('./accessibility.cjs')
 const checkMap = require('./map.cjs')
 const checkNavigation = require('./navigation.cjs')
 const checkSearch = require('./search.cjs')
+const checkPerformance = require('./performance.cjs')
 const { checkVisitorTools, checkPublicRoutes, checkVisitorSeed } = require('./visitor-tools.cjs')
 
 const origin = 'http://127.0.0.1:3100'
@@ -80,8 +82,10 @@ async function exercise(browser) {
     await checkMap(page, new URL('/' + locale + '/map', origin), labels.Map)
     await page.close()
     await checkVisitorTools(context, origin, locale, labels)
+    await checkAccessibility(context, origin, locale, 'maze-valley-wildlife-corridor-zala')
     await checkSearch(context, origin, locale)
     await context.close()
+    await checkPerformance(browser, origin, locale, 'maze-valley-wildlife-corridor-zala')
   }
 
   // Public pages never depend on the database: readiness reports the outage,

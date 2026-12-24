@@ -11,10 +11,14 @@ import { ClothStripe } from './ClothStripe'
 export async function DestinationCard({
   destination,
   locale,
+  headingLevel = 3,
 }: {
   destination: GofaDestination
   locale: AppLocale
+  /** 2 where the cards sit straight under the page's h1, so no heading level is skipped. */
+  headingLevel?: 2 | 3
 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const tDest = await getTranslations('Destination')
   const category = getCategoryBySlug(destination.category)
 
@@ -31,9 +35,9 @@ export async function DestinationCard({
             <p className="text-xs font-medium text-white/85">
               {tField(destination.woreda, locale)}
             </p>
-            <h3 className="mt-1 font-display text-2xl font-normal leading-snug text-white">
+            <Heading className="mt-1 font-display text-2xl font-normal leading-snug text-white">
               {tField(destination.title, locale)}
-            </h3>
+            </Heading>
           </div>
         </div>
         <ClothStripe />

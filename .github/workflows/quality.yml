@@ -201,7 +201,7 @@ jobs:
         run: |
           npm install --global pnpm@9.12.0 --ignore-scripts
           pnpm install --frozen-lockfile
-          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright-core" install --only-shell chromium
       - name: Migrate a fresh cluster, build, and test mobile submissions and outages
         run: bash scripts/ci/postgres18.sh

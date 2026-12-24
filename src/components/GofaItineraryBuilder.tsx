@@ -547,7 +547,7 @@ export function GofaItineraryBuilder({
                       setActiveMode('custom')
                       setCustomDays(Math.min(21, Math.max(1, Math.trunc(Number(e.target.value)))))
                     }}
-                    className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+                    className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
                   />
                 </div>
 
@@ -566,7 +566,7 @@ export function GofaItineraryBuilder({
                     max={30}
                     value={partySize}
                     onChange={(e) => setPartySize(Math.min(30, Math.max(1, Math.trunc(Number(e.target.value)))))}
-                    className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+                    className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 font-mono text-sm text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
                   />
                 </div>
               </div>
@@ -586,7 +586,7 @@ export function GofaItineraryBuilder({
                       e.target.value as 'budget' | 'midrange' | 'premium',
                     )
                   }
-                  className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+                  className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
                 >
                   <option value="budget">{labels.tierBudget}</option>
                   <option value="midrange">{labels.tierMidrange}</option>
@@ -607,7 +607,7 @@ export function GofaItineraryBuilder({
                   onChange={(e) =>
                     setTransportMode(e.target.value as ItineraryTransportMode)
                   }
-                  className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+                  className="mt-1 w-full border border-gofa-hair bg-gofa-paper px-3 py-2 text-xs text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
                 >
                   <option value="mixed_4x4_and_trek">
                     {labels.transportMixed}

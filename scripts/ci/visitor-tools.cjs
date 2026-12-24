@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const checkReflow = require('./reflow.cjs')
 const { createHash } = require('node:crypto')
 const satelliteSources = require('../../src/data/satellite-sources.json')
+const satelliteDerived = require('../../src/data/satellite-derived.json')
 
 // Inspect the public representation, including structured data and API responses.
 const unsupported =
@@ -131,7 +132,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   const guides = await page
     .locator('main a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
-  assert.equal(new Set(guides).size, 13)
+  assert.equal(new Set(guides).size, 15)
   // The royal hilltop has no clear satellite crop, and the places added from
   // the zone's own posts have none either.
   const withoutSatellite = [
@@ -143,6 +144,8 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'omo-river-demba-gofa',
     'gelta-st-michael-church',
     'uba-debre-tsehay-museum',
+    'kintti-shallo-rock',
+    'dubdube-waterfall',
   ]
   let photos = 0
   let zonePhotos = 0
@@ -198,12 +201,25 @@ async function checkVisitorTools(context, origin, locale, labels) {
     assert.equal(await figure.locator('a[lang=en]').getAttribute('href'),
       'https://dataspace.copernicus.eu/terms-and-conditions')
     assert.ok((await figure.innerText()).includes('Contains modified Copernicus Sentinel data ' + source.acquiredAt.slice(0, 4)))
+    // The phone gets one of the recorded smaller copies or the original,
+    // each 16:9, and every copy offered in srcset matches its recorded hash.
     await photo.evaluate((img) => img.decode())
-    assert.ok(
-      await photo.evaluate(
-        (img) => img.naturalWidth === 960 && img.naturalHeight === 540 && img.alt.length > 5,
-      ),
-    )
+    const shown = await photo.evaluate((img) => ({
+      current: new URL(img.currentSrc).pathname, width: img.naturalWidth, height: img.naturalHeight, alt: img.alt,
+    }))
+    const variants = satelliteDerived[src]
+    const offered = new Map([[src, { width: 960, height: 540 }], ...variants.map((v) => [v.src, v])])
+    assert.ok(offered.has(shown.current), 'Unrecorded satellite file shown: ' + shown.current)
+    // With srcset, naturalWidth is scaled to the chosen size, so check the shape.
+    assert.ok(shown.width > 0 && Math.abs(shown.width / shown.height - 16 / 9) < 0.02, shown.current)
+    assert.ok(shown.alt.length > 5)
+    const srcsets = await figure.locator('source').evaluateAll((els) => els.map((el) => el.getAttribute('srcset')))
+    const listed = srcsets.flatMap((set) => set.split(',').map((entry) => entry.trim().split(' ')[0]))
+    assert.deepEqual([...new Set(listed)].sort(), [...offered.keys()].sort())
+    for (const variant of variants) {
+      const copy = Buffer.from(await (await fetch(origin + variant.src, { redirect: 'error' })).arrayBuffer())
+      assert.equal(createHash('sha256').update(copy).digest('hex'), variant.sha256, variant.src)
+    }
     assert.match(await figure.innerText(), /Contains modified Copernicus Sentinel data 2025/)
     assert.ok((await figure.innerText()).includes(labels.Destination.satellite))
     assert.equal(await figure.locator('a[href^="https://"]').count(), 2)
@@ -224,10 +240,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
     photos++
   }
   assert.equal(photos, 5)
-  assert.equal(zonePhotos, 41)
+  assert.equal(zonePhotos, 44)
   console.log(
     locale,
-    'thirteen sourced destination guides, five decoded satellite views and 35 credited zone photos with source links and times on mobile',
+    'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.
@@ -407,7 +423,7 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   assert.deepEqual(counts, {
     scheduled: 0,
     // Thirteen places; the seven added from the zone's posts have no map pin yet.
-    guides: 13,
+    guides: 15,
     pins: 5,
     distances: 0,
     plans: 3,

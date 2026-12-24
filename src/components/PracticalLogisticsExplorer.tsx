@@ -244,7 +244,7 @@ export function PracticalLogisticsExplorer({
 
               {/* Safety or Cultural Etiquette Callout */}
               <div className="mt-6 border border-amber-800/30 bg-amber-900/10 p-4 text-xs leading-relaxed text-amber-950">
-                <strong className="font-semibold uppercase tracking-wider text-gofa-terracotta">
+                <strong className="font-semibold uppercase tracking-wider text-gofa-ochre">
                   {labels.safetyEtiquetteCalloutLabel}:
                 </strong>{' '}
                 {tField(guide.safetyOrEtiquetteCallout, locale)}

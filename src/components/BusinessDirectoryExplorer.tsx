@@ -149,7 +149,7 @@ export function BusinessDirectoryExplorer({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={labels.searchPlaceholder}
-              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink placeholder:text-gofa-slate/70 focus:border-gofa-emerald focus:outline-none"
+              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink placeholder:text-gofa-slate/70 focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
             />
           </div>
 
@@ -164,7 +164,7 @@ export function BusinessDirectoryExplorer({
               id="directory-woreda-select"
               value={selectedWoreda}
               onChange={(e) => setSelectedWoreda(e.target.value)}
-              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
             >
               <option value="all">{labels.allWoredas}</option>
               {distinctWoredas.map((w) => (
@@ -186,7 +186,7 @@ export function BusinessDirectoryExplorer({
               id="directory-verification-select"
               value={verifiedOnly ? 'verified' : 'all'}
               onChange={(e) => setVerifiedOnly(e.target.value === 'verified')}
-              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink focus:border-gofa-emerald focus:outline-none"
+              className="mt-1.5 w-full border border-gofa-hair bg-gofa-paper px-3.5 py-2.5 text-sm text-gofa-ink focus:border-gofa-emerald focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gofa-emerald"
             >
               <option value="all">{labels.allRecords}</option>
               <option value="verified">{labels.verifiedOnly}</option>
