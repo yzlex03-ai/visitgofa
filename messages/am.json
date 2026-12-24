@@ -139,7 +139,8 @@
     "galleryLink": "ጎፋ በፎቶ",
     "cultureLink": "ባህልና ቅርስ",
     "monthsLink": "በየወሩ",
-    "areasLink": "ቦታዎች በአካባቢ"
+    "areasLink": "ቦታዎች በአካባቢ",
+    "promiseLink": "የጉዞ ቃል ኪዳን"
   },
   "Stories": {
     "kicker": "ታሪኮች",
@@ -542,5 +543,13 @@
     "onMap": "በካርታው ላይ ይመልከቱ",
     "mapNote": "በካርታው ላይ የሚከፈቱት የተረጋገጠ የካርታ ነጥብ ያላቸው ቦታዎች ብቻ ናቸው።",
     "placesLink": "ቦታዎችን በአካባቢ ይመልከቱ"
+  },
+  "Promise": {
+    "heading": "ጎፋን በጥንቃቄ ይጎብኙ",
+    "intro": "ለጎብኚዎች አጭር ቃል ኪዳን። እያንዳንዱ መስመር ከVisitGofa የጉዞ ምክሮች የተወሰደ ሲሆን ወደ ምክሩ ይመራል።",
+    "promiseHeading": "በጥንቃቄ እንዴት እንደሚጓዙ",
+    "sourceLabel": "ከጉዞ ምክሩ",
+    "planLink": "የጉዞ ቃል ኪዳኑን ያንብቡ",
+    "allTipsLink": "ሁሉንም የጉዞ ምክሮች ይመልከቱ"
   }
 }
