@@ -52,6 +52,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/search', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/map', priority: 0.85, changeFrequency: 'weekly' },
     { path: '/stories', priority: 0.85, changeFrequency: 'weekly' },
+    { path: '/gallery', priority: 0.8, changeFrequency: 'weekly' },
   ]
 
   const entries: MetadataRoute.Sitemap = []
