@@ -272,9 +272,13 @@ async function checkVisitorTools(context, origin, locale, labels) {
     .locator('main section[id] a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
   assert.ok(galleryPlaces.length >= 12 && galleryPlaces.every((href) => guides.includes(href)))
+  // The last photo loads once it is scrolled to. Later sections are laid out
+  // only near the screen (content-visibility), and decode() can reject for a
+  // lazy image whose fetch hasn't started yet, so wait for the image itself.
   const lastFigure = galleryFigures.nth(43)
   await lastFigure.scrollIntoViewIfNeeded()
-  await lastFigure.locator('img').evaluate((el) => el.decode())
+  const lastImage = await lastFigure.locator('img').elementHandle()
+  await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, lastImage, { timeout: 15000 })
   console.log(locale, 'Gofa in pictures shows the 44 credited photos, grouped under links to their places')
 
   // Capture the share intent without invoking any native application or external service.
