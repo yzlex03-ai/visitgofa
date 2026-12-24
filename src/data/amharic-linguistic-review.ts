@@ -235,4 +235,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo, Dubdube; Kintti Shallo follows the department’s 16 Sep 2026 caption, ቅንጢ ሻሎ, and Dubdube’s ዱብዱቤ is a draft not yet checked against its post) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
+  {
+    id: 'LR-18-GOFA-MONTH-BY-MONTH',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Gofa month by month (page title, introduction, labels, Masqala note and links)',
+    currentAmharicRendering: 'ጎፋ በየወሩ፤ መንገዶች፦፤ በዓል፤ ምንጭ፦ የጎፋ ዞን ቱሪዝም መምሪያ፤ በዚህ ወር የወጣ፤ በየወሩ',
+    sourceFiles: ['messages/am.json', 'src/data/gofa-months.ts', 'src/app/[locale]/plan/when-to-go/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the month page and its Masqala note. Gregorian month names come from the browser’s Amharic calendar names (ጃንዋሪ …): check whether readers expect Ethiopian months beside them. The trip planner’s season ranges (ጥቅምት – የካቲት for October to February) use Ethiopian month names for Gregorian months and may need rewording.',
+  },
 ]

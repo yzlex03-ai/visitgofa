@@ -135,7 +135,8 @@
     "contactLink": "Contact",
     "sourcesLink": "How we check information",
     "photoCredits": "Photos are credited where they appear.",
-    "stripeLabel": "Colours from the Gofa cultural cloth"
+    "stripeLabel": "Colours from the Gofa cultural cloth",
+    "monthsLink": "Month by month"
   },
   "Stories": {
     "kicker": "Stories",
@@ -502,5 +503,15 @@
     "heading": "Page not found",
     "body": "This address does not match a page on VisitGofa. The page may have moved, or the link may be mistyped.",
     "home": "Go to the home page"
+  },
+  "Months": {
+    "heading": "Gofa month by month",
+    "intro": "What each month is usually like for a visit, festivals with a source, and photos the Tourism Department posted that month.",
+    "roadsLabel": "Roads:",
+    "festivalLabel": "Festival",
+    "sourceLabel": "Source: Gofa Zone Tourism Department",
+    "photoLabel": "Posted this month",
+    "photoNote": "The date is when the Tourism Department posted the photo. It may have been taken earlier.",
+    "planLink": "See Gofa month by month"
   }
 }
