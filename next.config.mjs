@@ -50,6 +50,10 @@ const nextConfig = {
   },
   experimental: {
     reactCompiler: false,
+    // Put the site's one small stylesheet (about 7 KB compressed) in the HTML,
+    // so phones on slow data don't wait for a second request before drawing
+    // text. Lighthouse estimated this saves about 1 s of render blocking.
+    inlineCss: true,
   },
   // Old addresses from before the redesign keep working (decisions D3, D4 and D6).
   async redirects() {
