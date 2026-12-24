@@ -135,7 +135,8 @@
     "contactLink": "Contact",
     "sourcesLink": "How we check information",
     "photoCredits": "Photos are credited where they appear.",
-    "stripeLabel": "Colours from the Gofa cultural cloth"
+    "stripeLabel": "Colours from the Gofa cultural cloth",
+    "areasLink": "Places by area"
   },
   "Stories": {
     "kicker": "Stories",
@@ -502,5 +503,15 @@
     "heading": "Page not found",
     "body": "This address does not match a page on VisitGofa. The page may have moved, or the link may be mistyped.",
     "home": "Go to the home page"
+  },
+  "Areas": {
+    "heading": "Gofa by area",
+    "intro": "The places in VisitGofa’s guides, grouped by the woreda or area that each guide names. Some guides don’t name a woreda yet.",
+    "jumpLabel": "Areas",
+    "unconfirmedHeading": "Woreda still to confirm",
+    "unconfirmedBody": "These guides say only that the place is in Gofa Zone.",
+    "onMap": "See it on the map",
+    "mapNote": "Only places with a checked map point open on the map.",
+    "placesLink": "See places by area"
   }
 }

@@ -235,4 +235,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo, Dubdube; Kintti Shallo follows the department’s 16 Sep 2026 caption, ቅንጢ ሻሎ, and Dubdube’s ዱብዱቤ is a draft not yet checked against its post) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
+  {
+    id: 'LR-19-GOFA-BY-AREA',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Gofa by area (page title, introduction, unconfirmed-woreda heading, map note and links)',
+    currentAmharicRendering: 'ጎፋ በአካባቢ፤ አካባቢዎች፤ ወረዳው ገና የሚረጋገጥ፤ በካርታው ላይ ይመልከቱ፤ ቦታዎች በአካባቢ',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/areas/page.tsx', 'src/app/[locale]/destinations/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the area page. The section names are the guides’ own woreda labels (ሳውላ, ገዜ ጎፋ, የማዜ አካባቢ, መሎ ኮዛ, ኦይዳ, ገልማ, መሎ ጋዳ, ደምባ ጎፋ, ዛላ, ኡባ ደብረ ፀሐይ): check their spelling and whether Sawla, Galma and the Maze area should be named as woredas, town administrations or areas.',
+  },
 ]

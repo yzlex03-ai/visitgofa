@@ -251,6 +251,30 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
+  // Gofa by area: every guide listed once under the woreda its guide names,
+  // map links only for places with a checked map point, photos credited.
+  await open(page, root + '/areas')
+  const areaGuides = await page
+    .locator('main section h3 a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.equal(areaGuides.length, 15)
+  assert.deepEqual([...areaGuides].sort(), [...new Set(guides)].sort())
+  const mapLinks = await page
+    .locator('main a[href*="/map?place="]')
+    .evaluateAll((links) => links.map((link) => new URL(link.href).searchParams.get('place')))
+  assert.equal(mapLinks.length, 5)
+  const areaFigures = page.locator('main figure[data-photo]')
+  assert.ok((await areaFigures.count()) >= 8)
+  for (let i = 0; i < (await areaFigures.count()); i++) {
+    const figure = areaFigures.nth(i)
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+  }
+  console.log(locale, 'Gofa by area lists the fifteen guides under their woredas, with five map links and credited photos')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
