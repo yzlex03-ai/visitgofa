@@ -173,6 +173,10 @@ const nsMap = {
   tPlan: 'Plan',
   tAssistant: 'Assistant',
   tPractical: 'Practical',
+  tGallery: 'Gallery',
+  tCulture: 'Culture',
+  tAbout: 'About',
+  tMonths: 'Months',
   tAreas: 'Areas',
 }
 let totalTranslationCalls = 0
