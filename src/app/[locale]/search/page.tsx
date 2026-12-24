@@ -183,9 +183,13 @@ export default async function SearchPage({
 
       {searched && (
         <section aria-labelledby="search-results-heading" className="mt-10">
-          <h2 id="search-results-heading" role="status" className="text-sm text-gofa-slate">
-            {t('searchResultsCount')}: <strong className="text-gofa-ink">{results.length}</strong>
-          </h2>
+          {/* The count is announced when it changes. role="status" sits on a
+              wrapper so the heading keeps its heading role. */}
+          <div role="status">
+            <h2 id="search-results-heading" className="text-sm text-gofa-slate">
+              {t('searchResultsCount')}: <strong className="text-gofa-ink">{results.length}</strong>
+            </h2>
+          </div>
 
           {results.length === 0 ? (
             <p className="mt-6 border border-gofa-hair bg-gofa-paper p-6 text-gofa-slate">

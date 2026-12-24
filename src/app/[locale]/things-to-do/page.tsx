@@ -96,7 +96,7 @@ export default async function ThingsToDoPage({
         {places.length ? (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {places.map((dest) => (
-              <DestinationCard key={dest.slug} destination={dest} locale={typedLocale} />
+              <DestinationCard key={dest.slug} destination={dest} locale={typedLocale} headingLevel={2} />
             ))}
           </div>
         ) : (

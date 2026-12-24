@@ -445,6 +445,7 @@ export function GofaMapExplorer({
             data-testid="map-viewport"
             aria-busy={!trailsReady}
             className="h-[520px] w-full"
+            role="region"
             aria-label={labels.heading}
           />
 

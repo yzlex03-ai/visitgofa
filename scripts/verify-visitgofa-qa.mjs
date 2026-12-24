@@ -397,8 +397,13 @@ for (const requiredSitemapSegment of [
   assert(sitemapSrc.includes(requiredSitemapSegment), `Sitemap missing route segment ${requiredSitemapSegment}`)
 }
 
+// [...rest] only calls notFound() so unknown addresses get the localized
+// not-found page; it never renders content of its own, so it has no metadata.
 const publicPages = allFiles.filter(
-  (f) => f.includes(path.join('src', 'app', '[locale]')) && f.endsWith('page.tsx'),
+  (f) =>
+    f.includes(path.join('src', 'app', '[locale]')) &&
+    f.endsWith('page.tsx') &&
+    !f.includes(path.join('[locale]', '[...rest]')),
 )
 assert(publicPages.length >= 14, `Expected at least 14 public page.tsx files, found ${publicPages.length}`)
 for (const pg of publicPages) {
