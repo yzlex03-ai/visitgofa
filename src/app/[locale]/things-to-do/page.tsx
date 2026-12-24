@@ -95,8 +95,14 @@ export default async function ThingsToDoPage({
       <section aria-label={active ? tField(active.title, typedLocale) : t('all')} className="py-12">
         {places.length ? (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {places.map((dest) => (
-              <DestinationCard key={dest.slug} destination={dest} locale={typedLocale} headingLevel={2} />
+            {places.map((dest, index) => (
+              <DestinationCard
+                key={dest.slug}
+                destination={dest}
+                locale={typedLocale}
+                headingLevel={2}
+                priority={index === 0}
+              />
             ))}
           </div>
         ) : (
