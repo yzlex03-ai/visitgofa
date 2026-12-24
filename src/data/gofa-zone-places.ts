@@ -195,6 +195,103 @@ const PLACES: ZonePlace[] = [
     ],
     featured: false,
   },
+  {
+    slug: 'kintti-shallo-rock',
+    category: 'nature',
+    woreda: { en: 'Oyda', am: 'ኦይዳ' },
+    title: { en: 'Kintti Shallo rock', am: 'የቅንጢ ሻሎ ድንጋይ' },
+    tagline: { en: 'A great rock in Oyda woreda', am: 'በኦይዳ ወረዳ የሚገኝ ትልቅ ድንጋይ' },
+    summary: {
+      en: 'The Gofa Zone Tourism Department features Kintti Shallo, a large rock in Oyda woreda.',
+      am: 'የጎፋ ዞን ቱሪዝም መምሪያ በኦይዳ ወረዳ የሚገኘውን ትልቁን የቅንጢ ሻሎ ድንጋይ አስተዋውቋል።',
+    },
+    story: [
+      {
+        en: 'The department’s photos show a wide dome of grey rock with a face streaked orange and red, a pool of green water in a hollow of the rock, and visitors standing on the top. A path between piles of stones and trees leads towards it.',
+        am: 'የመምሪያው ፎቶዎች ብርቱካናማና ቀይ ጅራቶች ያሉበት ሰፊ ግራጫ ድንጋይ፣ በድንጋዩ ጎድጓዳ ውስጥ ያለ አረንጓዴ ውሃ ያለበት ኩሬ፣ እንዲሁም በአናቱ ላይ የቆሙ ጎብኚዎችን ያሳያሉ። በድንጋይ ክምሮችና በዛፎች መካከል ያለ መንገድ ወደዚያው ይወስዳል።',
+      },
+    ],
+    highlights: [
+      { en: 'Orange and red streaks on the rock face', am: 'በድንጋዩ ገጽታ ላይ ያሉ ብርቱካናማና ቀይ ጅራቶች' },
+      { en: 'A rock pool near the top', am: 'ከአናቱ አቅራቢያ ያለ የድንጋይ ኩሬ' },
+    ],
+    activities: [
+      {
+        en: 'Ask the zone Tourism Department or the Oyda woreda office about visiting the rock.',
+        am: 'ድንጋዩን ስለመጎብኘት የዞኑን ቱሪዝም መምሪያ ወይም የኦይዳ ወረዳ ጽሕፈት ቤትን ይጠይቁ።',
+      },
+    ],
+    practicalTips: [
+      {
+        en: 'Bare rock gets hot and slippery. Wear shoes with grip and keep back from the edges.',
+        am: 'ባዶ ድንጋይ ይግላል፤ ያንሸራትታልም። የማያንሸራትቱ ጫማዎችን ያድርጉ፤ ከጠርዞቹም ይራቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'How far it is from Oyda town and from Sawla', am: 'ከኦይዳ ከተማና ከሳውላ ያለው ርቀት' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'Whether climbing the rock is allowed', am: 'ድንጋዩ ላይ መውጣት ይፈቀድ እንደሆነ' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-23',
+    sources: [
+      {
+        label: 'Gofa Zone Tourism Department · Kintti Shallo rock, Oyda (Facebook, 27 Apr 2026)',
+        url: TOURISM_DEPARTMENT_POST('122115236613250962'),
+      },
+      {
+        label: 'Gofa Zone Tourism Department · Kintti Shallo rock (Facebook, 16 Sep 2026)',
+        url: TOURISM_DEPARTMENT_POST('122129335593250962'),
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'dubdube-waterfall',
+    category: 'nature',
+    woreda: { en: 'Melo Gada', am: 'መሎ ጋዳ' },
+    title: { en: 'Dubdube waterfall', am: 'የዱብዱቤ ፏፏቴ' },
+    tagline: { en: 'A tall waterfall in Melo Gada', am: 'በመሎ ጋዳ የሚገኝ ረጅም ፏፏቴ' },
+    summary: {
+      en: 'The Gofa Zone Tourism Department features Dubdube waterfall in Melo Gada woreda.',
+      am: 'የጎፋ ዞን ቱሪዝም መምሪያ በመሎ ጋዳ ወረዳ የሚገኘውን የዱብዱቤ ፏፏቴ አስተዋውቋል።',
+    },
+    story: [
+      {
+        en: 'The department’s photo shows a tall, narrow waterfall dropping down a cliff covered in green plants into a pool among dark rocks.',
+        am: 'የመምሪያው ፎቶ በአረንጓዴ ተክሎች በተሸፈነ ገደል ላይ ወርዶ በጥቁር ድንጋዮች መካከል ወዳለ ኩሬ የሚወድቅ ረጅምና ጠባብ ፏፏቴ ያሳያል።',
+      },
+    ],
+    highlights: [
+      { en: 'A long single drop down a green cliff', am: 'በአረንጓዴ ገደል ላይ የሚወርድ ረጅም ፏፏቴ' },
+    ],
+    activities: [
+      {
+        en: 'Ask the zone Tourism Department or the Melo Gada woreda office about visiting the waterfall.',
+        am: 'ፏፏቴውን ስለመጎብኘት የዞኑን ቱሪዝም መምሪያ ወይም የመሎ ጋዳ ወረዳ ጽሕፈት ቤትን ይጠይቁ።',
+      },
+    ],
+    practicalTips: [
+      {
+        en: 'Rocks near waterfalls are slippery. Stay back from the pool’s edge.',
+        am: 'በፏፏቴዎች አቅራቢያ ያሉ ድንጋዮች ያንሸራትታሉ። ከኩሬው ዳርቻ ይራቁ።',
+      },
+    ],
+    toConfirm: [
+      { en: 'How far it is from Womba and from Sawla', am: 'ከዎምባና ከሳውላ ያለው ርቀት' },
+      { en: 'How to get there', am: 'እንዴት እንደሚደርሱ' },
+      { en: 'The department’s Amharic spelling of Dubdube', am: 'መምሪያው ዱብዱቤን በአማርኛ የሚጽፍበት መንገድ' },
+    ],
+    addedFromZoneSources: true,
+    reviewedOn: '2026-12-23',
+    sources: [
+      {
+        label: 'Gofa Zone Tourism Department · Dubdube waterfall, Melo Gada (Facebook, 7 Feb 2026)',
+        url: TOURISM_DEPARTMENT_POST('122098416369250962'),
+      },
+    ],
+    featured: false,
+  },
 ]
 
 // The cast keeps these entries valid whether or not GofaDestination still has

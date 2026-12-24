@@ -132,7 +132,7 @@ async function checkVisitorTools(context, origin, locale, labels) {
   const guides = await page
     .locator('main a[href*="/destinations/"]')
     .evaluateAll((links) => links.map((link) => link.href))
-  assert.equal(new Set(guides).size, 13)
+  assert.equal(new Set(guides).size, 15)
   // The royal hilltop has no clear satellite crop, and the places added from
   // the zone's own posts have none either.
   const withoutSatellite = [
@@ -144,6 +144,8 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'omo-river-demba-gofa',
     'gelta-st-michael-church',
     'uba-debre-tsehay-museum',
+    'kintti-shallo-rock',
+    'dubdube-waterfall',
   ]
   let photos = 0
   let zonePhotos = 0
@@ -238,10 +240,10 @@ async function checkVisitorTools(context, origin, locale, labels) {
     photos++
   }
   assert.equal(photos, 5)
-  assert.equal(zonePhotos, 41)
+  assert.equal(zonePhotos, 44)
   console.log(
     locale,
-    'thirteen sourced destination guides, five decoded satellite views and 35 credited zone photos with source links and times on mobile',
+    'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
   // Capture the share intent without invoking any native application or external service.
@@ -421,7 +423,7 @@ module.exports.checkVisitorSeed = async function checkVisitorSeed(query) {
   assert.deepEqual(counts, {
     scheduled: 0,
     // Thirteen places; the seven added from the zone's posts have no map pin yet.
-    guides: 13,
+    guides: 15,
     pins: 5,
     distances: 0,
     plans: 3,
