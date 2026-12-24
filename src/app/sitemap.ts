@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }> = [
     { path: '', priority: 1.0, changeFrequency: 'weekly' },
     { path: '/destinations', priority: 0.95, changeFrequency: 'weekly' },
+    { path: '/areas', priority: 0.85, changeFrequency: 'monthly' },
     { path: '/things-to-do', priority: 0.95, changeFrequency: 'weekly' },
     { path: '/events', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/plan', priority: 0.95, changeFrequency: 'weekly' },

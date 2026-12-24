@@ -265,4 +265,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the month page and its Masqala note. Gregorian month names come from the browser’s Amharic calendar names (ጃንዋሪ …): check whether readers expect Ethiopian months beside them. The trip planner’s season ranges (ጥቅምት – የካቲት for October to February) use Ethiopian month names for Gregorian months and may need rewording.',
   },
+  {
+    id: 'LR-19-GOFA-BY-AREA',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Gofa by area (page title, introduction, unconfirmed-woreda heading, map note and links)',
+    currentAmharicRendering: 'ጎፋ በአካባቢ፤ አካባቢዎች፤ ወረዳው ገና የሚረጋገጥ፤ በካርታው ላይ ይመልከቱ፤ ቦታዎች በአካባቢ',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/areas/page.tsx', 'src/app/[locale]/destinations/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the area page. The section names are the guides’ own woreda labels (ሳውላ, ገዜ ጎፋ, የማዜ አካባቢ, መሎ ኮዛ, ኦይዳ, ገልማ, መሎ ጋዳ, ደምባ ጎፋ, ዛላ, ኡባ ደብረ ፀሐይ): check their spelling and whether Sawla, Galma and the Maze area should be named as woredas, town administrations or areas.',
+  },
 ]

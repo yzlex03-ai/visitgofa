@@ -13,6 +13,7 @@ export async function Footer({ locale }: { locale: AppLocale }) {
       title: tFooter('exploreTitle'),
       links: [
         { href: `/${locale}/destinations`, label: tNav('places') },
+        { href: `/${locale}/areas`, label: tFooter('areasLink') },
         { href: `/${locale}/things-to-do`, label: tNav('thingsToDo') },
         { href: `/${locale}/events`, label: tNav('events') },
         { href: `/${locale}/stories`, label: tNav('stories') },

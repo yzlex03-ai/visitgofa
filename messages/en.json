@@ -138,7 +138,8 @@
     "stripeLabel": "Colours from the Gofa cultural cloth",
     "galleryLink": "Gofa in pictures",
     "cultureLink": "Culture and heritage",
-    "monthsLink": "Month by month"
+    "monthsLink": "Month by month",
+    "areasLink": "Places by area"
   },
   "Stories": {
     "kicker": "Stories",
@@ -531,5 +532,15 @@
     "photoLabel": "Posted this month",
     "photoNote": "The date is when the Tourism Department posted the photo. It may have been taken earlier.",
     "planLink": "See Gofa month by month"
+  },
+  "Areas": {
+    "heading": "Gofa by area",
+    "intro": "The places in VisitGofa’s guides, grouped by the woreda or area that each guide names. Some guides don’t name a woreda yet.",
+    "jumpLabel": "Areas",
+    "unconfirmedHeading": "Woreda still to confirm",
+    "unconfirmedBody": "These guides say only that the place is in Gofa Zone.",
+    "onMap": "See it on the map",
+    "mapNote": "Only places with a checked map point open on the map.",
+    "placesLink": "See places by area"
   }
 }

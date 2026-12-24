@@ -31,14 +31,14 @@ async function audit(page) {
   )
 }
 
-// Homepage, a place page with photos, Things to do, Plan your trip, Gofa
-// month by month, News, About, Culture and heritage, Contact, Search, Gofa in
-// pictures and two not-found pages, in the
-// context's language.
+// Homepage, a place page with photos, Gofa by area, Things to do, Plan your
+// trip, Gofa month by month, News, About, Culture and heritage, Contact,
+// Search, Gofa in pictures and two not-found pages, in the context's language.
 async function checkAccessibility(context, origin, locale, placeSlug) {
   const paths = [
     ['', 200],
     ['/destinations/' + placeSlug, 200],
+    ['/areas', 200],
     ['/things-to-do', 200],
     ['/plan', 200],
     ['/plan/when-to-go', 200],
