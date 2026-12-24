@@ -29,6 +29,10 @@ const LANGUAGE_LABELS: Record<'am' | 'en' | 'gof' | 'om', { en: string; am: stri
   om: { en: 'Afaan Oromoo', am: 'አፋን ኦሮሞ' },
 }
 
+// Only the listed pages exist. Any other address gets the server-rendered
+// 404 in app/global-not-found.tsx, with the right <html lang>.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return routing.locales.flatMap(locale =>
     GOFA_BUSINESSES.map(({ slug }) => ({ locale, slug })),
