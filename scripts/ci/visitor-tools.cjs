@@ -251,6 +251,36 @@ async function checkVisitorTools(context, origin, locale, labels) {
     'fifteen sourced destination guides, five decoded satellite views and 44 credited zone photos with source links and times on mobile',
   )
 
+  // Gofa in pictures: the same 44 photos, each credited with its post date and
+  // a link to the post, in one section per place that links to the place.
+  await open(page, root + '/gallery')
+  const galleryFigures = page.locator('main figure[data-photo]')
+  assert.equal(await galleryFigures.count(), 44)
+  const galleryIds = new Set()
+  for (let i = 0; i < 44; i++) {
+    const figure = galleryFigures.nth(i)
+    galleryIds.add(await figure.getAttribute('data-photo'))
+    assert.ok((await figure.locator('img').getAttribute('alt')).length > 10)
+    assert.match(
+      await figure.locator('figcaption a').getAttribute('href'),
+      /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+    )
+    assert.match(await figure.locator('figcaption time').getAttribute('datetime'), /^\d{4}-\d\d-\d\d$/)
+  }
+  assert.equal(galleryIds.size, 44)
+  const galleryPlaces = await page
+    .locator('main section[id] a[href*="/destinations/"]')
+    .evaluateAll((links) => links.map((link) => link.href))
+  assert.ok(galleryPlaces.length >= 12 && galleryPlaces.every((href) => guides.includes(href)))
+  // The last photo loads once it is scrolled to. Later sections are laid out
+  // only near the screen (content-visibility), and decode() can reject for a
+  // lazy image whose fetch hasn't started yet, so wait for the image itself.
+  const lastFigure = galleryFigures.nth(43)
+  await lastFigure.scrollIntoViewIfNeeded()
+  const lastImage = await lastFigure.locator('img').elementHandle()
+  await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, lastImage, { timeout: 15000 })
+  console.log(locale, 'Gofa in pictures shows the 44 credited photos, grouped under links to their places')
+
   // Culture and heritage: six sections and five guides; every photo credited with its post's
   // date and a link to the post; every guide link opens one of the guides.
   await open(page, root + '/culture')

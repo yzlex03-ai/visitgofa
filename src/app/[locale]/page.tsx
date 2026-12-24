@@ -8,6 +8,7 @@ import { getLatestNews } from '@/data/gofa-news'
 import { DestinationCard } from '@/components/DestinationCard'
 import { ClothStripe } from '@/components/ClothStripe'
 import { NewsList } from '@/components/NewsList'
+import { InterestTiles } from '@/components/InterestTiles'
 import { ZonePhoto } from '@/components/ZonePhoto'
 import { formatGregorian } from '@/lib/dates'
 import { buildCanonicalAlternates, buildWebSiteJsonLd } from '@/lib/schema-org'
@@ -163,7 +164,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 4. A story from the zone's own channels */}
+      {/* 4. Interests, each with a Tourism Department photo. Below the places so
+          a phone's first view loads fewer photos. */}
+      <section aria-labelledby="interests-heading" className="border-t border-gofa-hair py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <h2 id="interests-heading" className="font-display text-3xl font-normal text-gofa-ink sm:text-4xl">
+            {tHome('categoriesHeading')}
+          </h2>
+          <p className="mt-2 max-w-2xl text-gofa-slate">{tHome('categoriesSub')}</p>
+          <div className="mt-8">
+            <InterestTiles locale={typedLocale} />
+          </div>
+        </div>
+      </section>
+
+      {/* 5. A story from the zone's own channels */}
       {story && (
         <section aria-labelledby="story-heading" className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -187,7 +202,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 5. News from the zone's offices */}
+      {/* 6. News from the zone's offices */}
       <section aria-labelledby="news-heading" className="border-t border-gofa-hair py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,7 +222,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 6. Getting here and the map */}
+      {/* 7. Getting here and the map */}
       <section className="bg-gofa-mist">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
           <div>
@@ -233,7 +248,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 7. Search the guides (a plain GET form: works without JavaScript) */}
+      {/* 8. Search the guides (a plain GET form: works without JavaScript) */}
       <section aria-labelledby="ask-heading" className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 id="ask-heading" className="font-display text-3xl font-normal text-gofa-ink">{tHome('askHeading')}</h2>
         <p className="mt-2 text-gofa-slate">{tHome('askSub')}</p>

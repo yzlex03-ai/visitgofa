@@ -236,6 +236,16 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
       'Machine-drafted Amharic alt text and place descriptions. Check place-name spellings (Melo Gada, Feleha Koysha, Gelta, Uba Debre Tsehay, Turmo, Toba, Kintti Shallo, Dubdube; Kintti Shallo follows the department’s 16 Sep 2026 caption, ቅንጢ ሻሎ, and Dubdube’s ዱብዱቤ is a draft not yet checked against its post) against the Tourism Department’s own spelling, and confirm the photo credit wording.',
   },
   {
+    id: 'LR-16-GOFA-IN-PICTURES',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Gofa in pictures (photo gallery page title, introduction and links)',
+    currentAmharicRendering: 'ጎፋ በፎቶ፤ በፎቶ ማዕከሉ ያሉ ቦታዎች፤ ስለዚህ ቦታ',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/gallery/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the gallery page title, introduction, place list label and footer link. Check that “ጎፋ በፎቶ” reads naturally as a page title and that the introduction states the Communication Office’s permission accurately.',
+  },
+  {
     id: 'LR-17-CULTURE-AND-HERITAGE-PAGE',
     category: 'language_and_ethnonym',
     englishTerm: 'Culture and heritage page (title, introduction, section headings and links)',
