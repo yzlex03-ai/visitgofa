@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SatelliteView } from '@/components/SatelliteView'
+import { SavePlaceButton } from '@/components/SavePlaceButton'
 import { ZonePhoto } from '@/components/ZonePhoto'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -82,6 +83,7 @@ export default async function DestinationDetailPage({
   const tDest = await getTranslations('Destination')
   const tDir = await getTranslations('Directory')
   const tPlan = await getTranslations('Plan')
+  const tSaved = await getTranslations('Saved')
   const jsonLd = buildDestinationJsonLd(destination, typedLocale)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
     { name: tBrand('name'), path: '' },
@@ -169,6 +171,18 @@ export default async function DestinationDetailPage({
           <p className="mt-4 max-w-2xl text-lg text-white/90">
             {tField(destination.tagline, typedLocale)}
           </p>
+          <div className="no-print mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <SavePlaceButton
+              slug={destination.slug}
+              labels={{ save: tSaved('save'), saved: tSaved('saved') }}
+            />
+            <Link
+              href={`/${typedLocale}/plan/saved`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4"
+            >
+              {tSaved('openSheet')}
+            </Link>
+          </div>
         </div>
         <ClothStripe />
       </section>

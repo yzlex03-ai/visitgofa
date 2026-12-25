@@ -32,7 +32,7 @@ async function audit(page) {
 }
 
 // Homepage, a place page with photos, Gofa by area, Things to do, Plan your
-// trip, Gofa month by month, Travel with care, News, About, Culture and heritage, Contact,
+// trip, Gofa month by month, Travel with care, My trip sheet, News, About, Culture and heritage, Contact,
 // Search, Gofa in pictures and two not-found pages, in the context's language.
 async function checkAccessibility(context, origin, locale, placeSlug) {
   const paths = [
@@ -43,6 +43,7 @@ async function checkAccessibility(context, origin, locale, placeSlug) {
     ['/plan', 200],
     ['/plan/when-to-go', 200],
     ['/plan/travel-with-care', 200],
+    ['/plan/saved', 200],
     ['/news', 200],
     ['/about', 200],
     ['/culture', 200],

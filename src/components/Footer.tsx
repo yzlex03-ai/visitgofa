@@ -31,6 +31,7 @@ export async function Footer({ locale }: { locale: AppLocale }) {
         { href: `/${locale}/plan/builder`, label: tFooter('plannerLink') },
         { href: `/${locale}/plan/when-to-go`, label: tFooter('monthsLink') },
         { href: `/${locale}/plan/travel-with-care`, label: tFooter('promiseLink') },
+        { href: `/${locale}/plan/saved`, label: tFooter('savedLink') },
         { href: `/${locale}/plan#travel-tips`, label: tFooter('practicalLink') },
         { href: `/${locale}/search`, label: tFooter('assistantLink') },
       ],

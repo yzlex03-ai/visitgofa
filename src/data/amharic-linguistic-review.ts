@@ -305,4 +305,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic names for the four pages. Use each office’s own Amharic name as it appears on its page (for example, whether Communication Affairs is “ኮሙኒኬሽን ጉዳዮች መምሪያ”).',
   },
+  {
+    id: 'LR-23-TRIP-SHEET',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'My trip sheet (page, save button and messages)',
+    currentAmharicRendering: 'የጉዞ ዝርዝሬ፤ በጉዞ ዝርዝሬ አስቀምጥ፤ ተቀምጧል፤ አስወግድ፤ ዝርዝሩን አጽዳ፤ ያትሙ ወይም እንደ PDF ያስቀምጡ',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/plan/saved/page.tsx', 'src/components/SavePlaceButton.tsx', 'src/components/SavedPlacesSheet.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the saved-places trip sheet. Check that “የጉዞ ዝርዝሬ” works as the name of a personal saved list, that the button text reads as an action, and the privacy line.',
+  },
 ]
