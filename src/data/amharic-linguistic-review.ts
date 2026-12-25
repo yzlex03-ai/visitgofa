@@ -285,4 +285,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the travel promise page and its links. Check whether “ቃል ኪዳን” (promise) reads naturally for a visitor pledge or sounds too solemn. The eight promise lines themselves are the existing travel-tip lines and are covered by earlier reviews.',
   },
+  {
+    id: 'LR-21-FOLLOW-THE-ZONE',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Follow the zone (footer heading, link wording and homepage note)',
+    currentAmharicRendering: 'ዞኑን ይከተሉ፤ {name} በ{platform}፤ የዞኑ ቱሪዝም መምሪያ ከመላው ጎፋ ዜናዎችንና ፎቶዎችን በራሱ ገጽ ያወጣል።',
+    sourceFiles: ['messages/am.json', 'src/components/Footer.tsx', 'src/app/[locale]/page.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the follow links. Check that “የጎፋ ዞን ቱሪዝም መምሪያ በFacebook” reads naturally (or whether ፌስቡክ should be written in Ge’ez), and that the homepage note reads naturally.',
+  },
 ]
