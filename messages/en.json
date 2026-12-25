@@ -142,7 +142,8 @@
     "areasLink": "Places by area",
     "promiseLink": "Travel promise",
     "followTitle": "Follow the zone",
-    "followPage": "{name} on {platform}"
+    "followPage": "{name} on {platform}",
+    "savedLink": "My trip sheet"
   },
   "Stories": {
     "kicker": "Stories",
@@ -555,5 +556,21 @@
     "sourceLabel": "From the travel tip",
     "planLink": "Read the travel promise",
     "allTipsLink": "See all travel tips"
+  },
+  "Saved": {
+    "heading": "My trip sheet",
+    "intro": "The places you saved, with what each guide says about the woreda, season, access and time to allow. Print it or save it as a PDF to take with you.",
+    "privacy": "Your list is kept only in this browser. Nothing is sent, and there is no account.",
+    "noScript": "The trip sheet needs JavaScript to read the places saved in this browser.",
+    "empty": "You haven’t saved any places yet. Use “Save to my trip sheet” on a place page.",
+    "browse": "Browse places",
+    "count": "{count} saved",
+    "remove": "Remove",
+    "clear": "Clear the list",
+    "print": "Print or save as PDF",
+    "onMap": "See it on the map",
+    "save": "Save to my trip sheet",
+    "saved": "Saved",
+    "openSheet": "Open my trip sheet"
   }
 }

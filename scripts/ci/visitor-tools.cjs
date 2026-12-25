@@ -393,6 +393,28 @@ async function checkVisitorTools(context, origin, locale, labels) {
   )
   console.log(locale, 'Follow the zone links to the five confirmed zone pages, in the footer and on the homepage')
 
+  // My trip sheet: a place saved on its page shows on the sheet, kept only in
+  // this browser, and can be removed again.
+  await open(page, root + '/plan/saved')
+  await page.locator('[data-saved-empty]').waitFor()
+  const savedSlug = new URL(guides[0]).pathname.split('/').pop()
+  await open(page, guides[0])
+  const saveButton = page.locator(`button[data-save-place="${savedSlug}"]`)
+  await saveButton.waitFor()
+  await page.waitForFunction((slug) => !document.querySelector(`button[data-save-place="${slug}"]`).disabled, savedSlug)
+  await saveButton.click()
+  assert.equal(await saveButton.getAttribute('aria-pressed'), 'true')
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('visitgofa:saved-places'))), [savedSlug])
+  await open(page, root + '/plan/saved')
+  const savedItem = page.locator(`li[data-saved-place="${savedSlug}"]`)
+  await savedItem.waitFor()
+  assert.equal(await page.locator('li[data-saved-place]').count(), 1)
+  assert.ok((await savedItem.locator(`a[href$="/destinations/${savedSlug}"]`).count()) >= 1)
+  await savedItem.locator('button').click()
+  await page.locator('[data-saved-empty]').waitFor()
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('visitgofa:saved-places'))), [])
+  console.log(locale, 'My trip sheet keeps a saved place in this browser and removes it again')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
