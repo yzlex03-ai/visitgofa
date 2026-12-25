@@ -140,6 +140,7 @@
     "cultureLink": "Culture and heritage",
     "monthsLink": "Month by month",
     "areasLink": "Places by area",
+    "promiseLink": "Travel promise",
     "followTitle": "Follow the zone",
     "followPage": "{name} on {platform}"
   },
@@ -546,5 +547,13 @@
     "onMap": "See it on the map",
     "mapNote": "Only places with a checked map point open on the map.",
     "placesLink": "See places by area"
+  },
+  "Promise": {
+    "heading": "Travel with care in Gofa",
+    "intro": "A short promise for visitors. Each line is one of VisitGofa’s travel tips, and links back to it.",
+    "promiseHeading": "How to travel with care",
+    "sourceLabel": "From the travel tip",
+    "planLink": "Read the travel promise",
+    "allTipsLink": "See all travel tips"
   }
 }

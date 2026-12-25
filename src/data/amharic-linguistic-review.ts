@@ -276,6 +276,16 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
       'Machine-drafted Amharic for the area page. The section names are the guides’ own woreda labels (ሳውላ, ገዜ ጎፋ, የማዜ አካባቢ, መሎ ኮዛ, ኦይዳ, ገልማ, መሎ ጋዳ, ደምባ ጎፋ, ዛላ, ኡባ ደብረ ፀሐይ): check their spelling and whether Sawla, Galma and the Maze area should be named as woredas, town administrations or areas.',
   },
   {
+    id: 'LR-20-TRAVEL-WITH-CARE',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Travel with care in Gofa (page title, introduction, list heading, source label and links)',
+    currentAmharicRendering: 'ጎፋን በጥንቃቄ ይጎብኙ፤ በጥንቃቄ እንዴት እንደሚጓዙ፤ ከጉዞ ምክሩ፤ የጉዞ ቃል ኪዳኑን ያንብቡ፤ የጉዞ ቃል ኪዳን',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/plan/travel-with-care/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the travel promise page and its links. Check whether “ቃል ኪዳን” (promise) reads naturally for a visitor pledge or sounds too solemn. The eight promise lines themselves are the existing travel-tip lines and are covered by earlier reviews.',
+  },
+  {
     id: 'LR-21-FOLLOW-THE-ZONE',
     category: 'toponym_and_woreda',
     englishTerm: 'Follow the zone (footer heading, link wording and homepage note)',

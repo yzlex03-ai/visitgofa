@@ -352,6 +352,24 @@ async function checkVisitorTools(context, origin, locale, labels) {
   }
   console.log(locale, 'Gofa by area lists the fifteen guides under their woredas, with five map links and credited photos')
 
+  // Travel with care: eight promise lines, each linking back to a travel tip
+  // topic, and a credited photo.
+  await open(page, root + '/plan/travel-with-care')
+  const promiseItems = page.locator('main ol > li')
+  assert.equal(await promiseItems.count(), 8)
+  const promiseSources = await page
+    .locator('main ol > li a[href*="/plan?topic="]')
+    .evaluateAll((links) => links.map((link) => new URL(link.href).searchParams.get('topic')))
+  assert.equal(promiseSources.length, 8)
+  assert.ok(promiseSources.every(Boolean))
+  const promiseFigure = page.locator('main figure[data-photo]')
+  assert.equal(await promiseFigure.count(), 1)
+  assert.match(
+    await promiseFigure.locator('figcaption a').getAttribute('href'),
+    /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+  )
+  console.log(locale, 'Travel with care lists eight promises from the travel tips, with a credited photo')
+
   // Follow the zone: the footer on every page and the homepage link only to the
   // Tourism Department's own Facebook page, the page every photo is credited to.
   const officialPage = 'https://www.facebook.com/profile.php?id=61587528870161'

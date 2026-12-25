@@ -48,6 +48,7 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
   const tCulture = await getTranslations('Culture')
   const tAbout = await getTranslations('About')
   const tHome = await getTranslations('Home')
+  const tPromise = await getTranslations('Promise')
   const tBrand = await getTranslations('Brand')
   const tDest = await getTranslations('Destination')
   const tStories = await getTranslations('Stories')
@@ -185,6 +186,12 @@ export default async function CulturePage({ params }: { params: Promise<{ locale
         <div className="max-w-3xl space-y-3 leading-relaxed text-gofa-ink">
           <p>{tHome('askFirstBody')}</p>
           {cultureCategory && <p>{tField(cultureCategory.description, typedLocale)}</p>}
+          <Link
+            href={`/${typedLocale}/plan/travel-with-care`}
+            className="inline-flex min-h-11 items-center font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+          >
+            {tPromise('planLink')}
+          </Link>
         </div>,
       )}
     </main>

@@ -40,6 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const typedLocale = locale as AppLocale
   setRequestLocale(typedLocale)
   const tHome = await getTranslations('Home')
+  const tPromise = await getTranslations('Promise')
   const tNav = await getTranslations('Nav')
   const tNews = await getTranslations('News')
   const tFooter = await getTranslations('Footer')
@@ -119,6 +120,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="max-w-2xl border-l-4 border-gofa-stripe bg-white/10 p-5 lg:col-span-7 lg:row-start-2">
             <h2 className="font-semibold">{tHome('askFirstTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/90">{tHome('askFirstBody')}</p>
+            <Link
+              href={`/${typedLocale}/plan/travel-with-care`}
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4"
+            >
+              {tPromise('planLink')}
+            </Link>
           </div>
         </div>
         <ClothStripe />
