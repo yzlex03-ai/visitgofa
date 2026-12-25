@@ -17,6 +17,7 @@ import {
 import { GOFA_TRAIL_CORRIDORS, TRAIL_CAUTION } from '@/data/gofa-trails'
 import { GOFA_EVENTS, GOFA_STORIES } from '@/data/gofa-stories-events'
 import { GOFA_PRACTICAL_GUIDES, type PracticalGuideTopic } from '@/data/gofa-practical'
+import { SITE_PAGES, sitePageText } from '@/data/gofa-site-pages'
 import type { AppLocale } from '@/i18n/routing'
 
 export type KnowledgeEntityType =
@@ -30,6 +31,7 @@ export type KnowledgeEntityType =
   | 'story'
   | 'event'
   | 'practical_guide'
+  | 'page'
 
 export type KnowledgeProvenanceType =
   | 'cultural_note'
@@ -413,6 +415,26 @@ export function buildGofaKnowledgeCorpus(): GofaKnowledgeChunk[] {
         },
       })
     }
+
+    // VisitGofa's own guide pages (gallery, month guide, areas and others),
+    // found by their own heading, introduction and what they show.
+    for (const page of SITE_PAGES) {
+      const { title, summary, sections, shown } = sitePageText(page, locale)
+      chunks.push({
+        id: `page:${page.slug}:${locale}`,
+        entityType: 'page',
+        slug: page.slug,
+        locale,
+        title,
+        summary,
+        contentText: [title, summary, ...sections, ...shown].join('. '),
+        canonicalPath: `/${locale}${page.path}`,
+        recordType: 'editorial_verified',
+        verificationStatus: 'verified',
+        keywords: [page.slug, ...page.keywords(locale), ...shown].map((k) => k.toLowerCase()),
+        metadata: { path: page.path },
+      })
+    }
   }
 
   cachedCorpus = chunks
@@ -555,6 +577,10 @@ export function searchGofaKnowledge(params: {
     const matchedTerms: string[] = []
 
     if (titleLower.includes(cleanedQuery)) {
+      score += 12
+      matchedTerms.push(cleanedQuery)
+    } else if (chunk.entityType === 'page' && chunk.keywords.includes(cleanedQuery)) {
+      // A guide page named by its own topic, such as "when to go" or "photos".
       score += 12
       matchedTerms.push(cleanedQuery)
     } else if (contentLower.includes(cleanedQuery)) {
