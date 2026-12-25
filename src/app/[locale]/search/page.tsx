@@ -23,6 +23,7 @@ const ENTITY_TYPE_ORDER: Array<KnowledgeEntityType | 'all'> = [
   'story',
   'event',
   'practical_guide',
+  'page',
   'trail',
   'seasonal_guide',
   'gateway_corridor',
@@ -80,6 +81,7 @@ export default async function SearchPage({
     story: t('typeStory'),
     event: t('typeEvent'),
     practical_guide: t('typePractical'),
+    page: t('typePage'),
   }
 
   const badge = (recordType: KnowledgeProvenanceType) => {

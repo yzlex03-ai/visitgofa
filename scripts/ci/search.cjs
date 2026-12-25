@@ -35,6 +35,19 @@ module.exports = async function checkSearch(context, origin, locale) {
     assert.deepEqual(await api(q), [], q)
   }
 
+  // Guide pages: every one opens, and each is found by its own heading.
+  // A month name finds the month-by-month page in both calendars.
+  const guidePages = await api('', 'page')
+  assert.equal(guidePages.length, 10, 'guide pages in search')
+  for (const { canonicalPath, title, slug } of guidePages) {
+    assert.equal((await fetch(origin + canonicalPath, { redirect: 'manual' })).status, 200, canonicalPath)
+    assert.equal((await api(title))[0]?.slug, slug, title + ' does not find its own page first')
+  }
+  for (const q of am ? ['ዲሴምበር', 'ታኅሣሥ'] : ['December', 'when to go']) {
+    assert.equal((await api(q))[0]?.canonicalPath, '/' + locale + '/plan/when-to-go', q)
+  }
+  assert.equal((await api(am ? 'ፎቶዎች' : 'photos'))[0]?.canonicalPath, '/' + locale + '/gallery')
+
   const page = await context.newPage()
   const opened = await page.goto(route, { waitUntil: 'networkidle' })
   assert.equal(opened.status(), 200)
@@ -75,5 +88,5 @@ module.exports = async function checkSearch(context, origin, locale) {
   await page.close()
 
   await checkLinkedLanguage(context, origin, locale)
-  console.log(locale, 'server-rendered search, filters, event visibility and result links passed')
+  console.log(locale, 'server-rendered search, filters, event visibility, guide pages and result links passed')
 }
