@@ -275,4 +275,34 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the area page. The section names are the guides’ own woreda labels (ሳውላ, ገዜ ጎፋ, የማዜ አካባቢ, መሎ ኮዛ, ኦይዳ, ገልማ, መሎ ጋዳ, ደምባ ጎፋ, ዛላ, ኡባ ደብረ ፀሐይ): check their spelling and whether Sawla, Galma and the Maze area should be named as woredas, town administrations or areas.',
   },
+  {
+    id: 'LR-20-TRAVEL-WITH-CARE',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Travel with care in Gofa (page title, introduction, list heading, source label and links)',
+    currentAmharicRendering: 'ጎፋን በጥንቃቄ ይጎብኙ፤ በጥንቃቄ እንዴት እንደሚጓዙ፤ ከጉዞ ምክሩ፤ የጉዞ ቃል ኪዳኑን ያንብቡ፤ የጉዞ ቃል ኪዳን',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/plan/travel-with-care/page.tsx', 'src/components/Footer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the travel promise page and its links. Check whether “ቃል ኪዳን” (promise) reads naturally for a visitor pledge or sounds too solemn. The eight promise lines themselves are the existing travel-tip lines and are covered by earlier reviews.',
+  },
+  {
+    id: 'LR-21-FOLLOW-THE-ZONE',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Follow the zone (footer heading, link wording and homepage note)',
+    currentAmharicRendering: 'ዞኑን ይከተሉ፤ {name} በ{platform}፤ የዞኑ ቱሪዝም መምሪያ ከመላው ጎፋ ዜናዎችንና ፎቶዎችን በራሱ ገጽ ያወጣል።',
+    sourceFiles: ['messages/am.json', 'src/components/Footer.tsx', 'src/app/[locale]/page.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the follow links. Check that “የጎፋ ዞን ቱሪዝም መምሪያ በFacebook” reads naturally (or whether ፌስቡክ should be written in Ge’ez), and that the homepage note reads naturally.',
+  },
+  {
+    id: 'LR-22-ZONE-PAGE-NAMES',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Names of the zone offices’ pages in the follow links, and the homepage follow note',
+    currentAmharicRendering: 'የጎፋ ዞን ኮሙኒኬሽን ጉዳዮች፤ ጎፋ ቴሌቪዥን፤ ጎፋ ቲቪ፤ የጎፋ ዞን አስተዳደር፤ የዞኑ መሥሪያ ቤቶች ዜናዎችን፣ ፎቶዎችንና ቪዲዮዎችን በራሳቸው ገጾች ያወጣሉ።',
+    sourceFiles: ['src/data/gofa-official-pages.ts', 'messages/am.json'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic names for the four pages. Use each office’s own Amharic name as it appears on its page (for example, whether Communication Affairs is “ኮሙኒኬሽን ጉዳዮች መምሪያ”).',
+  },
 ]

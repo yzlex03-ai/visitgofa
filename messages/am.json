@@ -139,7 +139,10 @@
     "galleryLink": "ጎፋ በፎቶ",
     "cultureLink": "ባህልና ቅርስ",
     "monthsLink": "በየወሩ",
-    "areasLink": "ቦታዎች በአካባቢ"
+    "areasLink": "ቦታዎች በአካባቢ",
+    "promiseLink": "የጉዞ ቃል ኪዳን",
+    "followTitle": "ዞኑን ይከተሉ",
+    "followPage": "{name} በ{platform}"
   },
   "Stories": {
     "kicker": "ታሪኮች",
@@ -470,7 +473,9 @@
     "homeAll": "ሁሉም ዜናዎች",
     "empty": "ገና ዜና የለም።",
     "videoPlay": "ቪዲዮውን ያጫውቱ",
-    "watchOnYouTube": "በዩቲዩብ ይመልከቱ"
+    "watchOnYouTube": "በዩቲዩብ ይመልከቱ",
+    "followHeading": "ዞኑን ይከተሉ",
+    "followBody": "የዞኑ መሥሪያ ቤቶች ዜናዎችን፣ ፎቶዎችንና ቪዲዮዎችን በራሳቸው ገጾች ያወጣሉ። በVisitGofa ያሉት ፎቶዎች ከቱሪዝም መምሪያው ልጥፎች የተወሰዱ ናቸው።"
   },
   "About": {
     "heading": "ስለ ጎፋ ዞን",
@@ -542,5 +547,13 @@
     "onMap": "በካርታው ላይ ይመልከቱ",
     "mapNote": "በካርታው ላይ የሚከፈቱት የተረጋገጠ የካርታ ነጥብ ያላቸው ቦታዎች ብቻ ናቸው።",
     "placesLink": "ቦታዎችን በአካባቢ ይመልከቱ"
+  },
+  "Promise": {
+    "heading": "ጎፋን በጥንቃቄ ይጎብኙ",
+    "intro": "ለጎብኚዎች አጭር ቃል ኪዳን። እያንዳንዱ መስመር ከVisitGofa የጉዞ ምክሮች የተወሰደ ሲሆን ወደ ምክሩ ይመራል።",
+    "promiseHeading": "በጥንቃቄ እንዴት እንደሚጓዙ",
+    "sourceLabel": "ከጉዞ ምክሩ",
+    "planLink": "የጉዞ ቃል ኪዳኑን ያንብቡ",
+    "allTipsLink": "ሁሉንም የጉዞ ምክሮች ይመልከቱ"
   }
 }

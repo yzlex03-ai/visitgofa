@@ -139,7 +139,10 @@
     "galleryLink": "Gofa in pictures",
     "cultureLink": "Culture and heritage",
     "monthsLink": "Month by month",
-    "areasLink": "Places by area"
+    "areasLink": "Places by area",
+    "promiseLink": "Travel promise",
+    "followTitle": "Follow the zone",
+    "followPage": "{name} on {platform}"
   },
   "Stories": {
     "kicker": "Stories",
@@ -470,7 +473,9 @@
     "homeAll": "All news",
     "empty": "No news yet.",
     "videoPlay": "Play video",
-    "watchOnYouTube": "Watch on YouTube"
+    "watchOnYouTube": "Watch on YouTube",
+    "followHeading": "Follow the zone",
+    "followBody": "The zone’s offices post news, photos and videos on their own pages. The photos on VisitGofa come from the Tourism Department’s posts."
   },
   "About": {
     "heading": "About Gofa Zone",
@@ -542,5 +547,13 @@
     "onMap": "See it on the map",
     "mapNote": "Only places with a checked map point open on the map.",
     "placesLink": "See places by area"
+  },
+  "Promise": {
+    "heading": "Travel with care in Gofa",
+    "intro": "A short promise for visitors. Each line is one of VisitGofa’s travel tips, and links back to it.",
+    "promiseHeading": "How to travel with care",
+    "sourceLabel": "From the travel tip",
+    "planLink": "Read the travel promise",
+    "allTipsLink": "See all travel tips"
   }
 }

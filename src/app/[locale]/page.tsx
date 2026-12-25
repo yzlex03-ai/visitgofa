@@ -9,6 +9,7 @@ import { DestinationCard } from '@/components/DestinationCard'
 import { ClothStripe } from '@/components/ClothStripe'
 import { NewsList } from '@/components/NewsList'
 import { InterestTiles } from '@/components/InterestTiles'
+import { OFFICIAL_PAGES } from '@/data/gofa-official-pages'
 import { ZonePhoto } from '@/components/ZonePhoto'
 import { formatGregorian } from '@/lib/dates'
 import { buildCanonicalAlternates, buildWebSiteJsonLd } from '@/lib/schema-org'
@@ -39,8 +40,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const typedLocale = locale as AppLocale
   setRequestLocale(typedLocale)
   const tHome = await getTranslations('Home')
+  const tPromise = await getTranslations('Promise')
   const tNav = await getTranslations('Nav')
   const tNews = await getTranslations('News')
+  const tFooter = await getTranslations('Footer')
   const tDest = await getTranslations('Destination')
   const openingPlace = getDestinationBySlug(OPENING_PLACE)
   const openingPhoto = getPhotosForPlace(OPENING_PLACE).hero
@@ -117,6 +120,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="max-w-2xl border-l-4 border-gofa-stripe bg-white/10 p-5 lg:col-span-7 lg:row-start-2">
             <h2 className="font-semibold">{tHome('askFirstTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/90">{tHome('askFirstBody')}</p>
+            <Link
+              href={`/${typedLocale}/plan/travel-with-care`}
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-white underline underline-offset-4"
+            >
+              {tPromise('planLink')}
+            </Link>
           </div>
         </div>
         <ClothStripe />
@@ -218,6 +227,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
           <div className="mt-6">
             <NewsList items={news} locale={typedLocale} headingLevel="h3" />
+          </div>
+          <div className="mt-8 max-w-3xl border-l-4 border-gofa-stripe bg-gofa-mist/70 p-5">
+            <h3 className="font-semibold text-gofa-forest">{tNews('followHeading')}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-gofa-ink">{tNews('followBody')}</p>
+            <ul className="mt-1 text-sm">
+              {OFFICIAL_PAGES.map((page) => (
+                <li key={page.id}>
+                  <a
+                    href={page.url}
+                    rel="noopener"
+                    data-official-page={page.id}
+                    className="inline-flex min-h-11 items-center font-semibold text-gofa-forest underline decoration-gofa-stripe underline-offset-4"
+                  >
+                    {tFooter('followPage', { name: tField(page.name, typedLocale), platform: page.platform })}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

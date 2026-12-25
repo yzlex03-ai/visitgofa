@@ -352,6 +352,47 @@ async function checkVisitorTools(context, origin, locale, labels) {
   }
   console.log(locale, 'Gofa by area lists the fifteen guides under their woredas, with five map links and credited photos')
 
+  // Travel with care: eight promise lines, each linking back to a travel tip
+  // topic, and a credited photo.
+  await open(page, root + '/plan/travel-with-care')
+  const promiseItems = page.locator('main ol > li')
+  assert.equal(await promiseItems.count(), 8)
+  const promiseSources = await page
+    .locator('main ol > li a[href*="/plan?topic="]')
+    .evaluateAll((links) => links.map((link) => new URL(link.href).searchParams.get('topic')))
+  assert.equal(promiseSources.length, 8)
+  assert.ok(promiseSources.every(Boolean))
+  const promiseFigure = page.locator('main figure[data-photo]')
+  assert.equal(await promiseFigure.count(), 1)
+  assert.match(
+    await promiseFigure.locator('figcaption a').getAttribute('href'),
+    /^https:\/\/www\.facebook\.com\/story\.php\?story_fbid=\d+&id=61587528870161$/,
+  )
+  console.log(locale, 'Travel with care lists eight promises from the travel tips, with a credited photo')
+
+  // Follow the zone: the footer on every page and the homepage link to the five
+  // confirmed zone pages, the Tourism Department's (every photo's credit) first.
+  const officialPages = [
+    'https://www.facebook.com/profile.php?id=61587528870161',
+    'https://www.facebook.com/gofazonecommunicationaffairs',
+    'https://www.facebook.com/gofatelevision',
+    'https://youtube.com/@gofatv',
+    'https://youtube.com/@gofazoneadminstration',
+  ]
+  for (const path of ['', '/areas']) {
+    await open(page, root + path)
+    const footerLinks = await page
+      .locator('footer a[data-official-page]')
+      .evaluateAll((links) => links.map((link) => link.href))
+    assert.deepEqual(footerLinks, officialPages)
+  }
+  await open(page, root)
+  assert.deepEqual(
+    await page.locator('main a[data-official-page]').evaluateAll((links) => links.map((link) => link.href)),
+    officialPages,
+  )
+  console.log(locale, 'Follow the zone links to the five confirmed zone pages, in the footer and on the homepage')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {
