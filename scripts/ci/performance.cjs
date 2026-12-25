@@ -1,18 +1,25 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
 
 // Budgets for what a phone downloads before the page's load event, with no
 // scrolling, in compressed bytes. AGENTS.md sets 150 KB of JavaScript and
 // about 500 KB in total for a content page. Fonts are split by language:
 // English pages need only the four small Latin files; Amharic pages also need
-// the four Ethiopic files, cut down to the Amharic letters (src/fonts/README.md).
+// the Ethiopic files, cut down to the Amharic letters, and the bold serif one
+// to the letters of the site's Amharic name (src/fonts/README.md).
 const KB = 1024
 // Both languages keep to the 500 KB total since the satellite views got
 // phone-sized copies (Amharic Maze went from 505 KB to 446 KB).
 const budgets = {
   script: 150 * KB,
   total: { en: 500 * KB, am: 500 * KB },
-  font: { en: 70 * KB, am: 235 * KB },
+  font: { en: 70 * KB, am: 200 * KB },
 }
+
+const boldSerifLetters = fs
+  .readFileSync(path.join(__dirname, '../../src/fonts/serif-ethiopic-600-chars.txt'), 'utf8')
+  .trim()
 
 const pages = (placeSlug) => ['', '/destinations/' + placeSlug, '/areas', '/things-to-do', '/plan', '/plan/when-to-go', '/plan/travel-with-care', '/news', '/gallery', '/culture']
 
@@ -65,7 +72,18 @@ async function measure(browser, origin, url) {
             hero: !!img.closest('figure[data-photo]') && img.closest('figure[data-photo]') === document.querySelector('main figure[data-photo]'),
             zone: !!img.closest('figure[data-photo]'),
           }))
-          setTimeout(() => resolve({ shift, lcp, images }), 250)
+          // Amharic letters set in the bold serif face (font-display at 600 or
+          // more), which holds only the letters of the site's Amharic name.
+          const boldSerifEthiopic = new Set()
+          for (const el of document.querySelectorAll('body *')) {
+            const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('')
+            if (!/[\u1200-\u137F]/.test(own)) continue
+            const style = getComputedStyle(el)
+            if (Number(style.fontWeight) >= 600 && /serifEthiopic/.test(style.fontFamily)) {
+              for (const ch of own) if (/[\u1200-\u137F]/.test(ch)) boldSerifEthiopic.add(ch)
+            }
+          }
+          setTimeout(() => resolve({ shift, lcp, images, boldSerifEthiopic: [...boldSerifEthiopic] }), 250)
         }),
     )
     return { bytes, total: Object.values(bytes).reduce((a, b) => a + b, 0), ...layout }
@@ -97,6 +115,13 @@ async function checkPerformance(browser, origin, locale, placeSlug) {
         assert.equal(img.loading, 'lazy', `${url}: ${img.src} should be lazy-loaded`)
       }
     }
+    // Every Amharic letter set in bold serif must be in the cut-down bold serif
+    // file; any other would be drawn by the phone's own font.
+    // The site name is in the header of every page, so an Amharic page with
+    // none found means this check has stopped seeing the face.
+    if (locale === 'am') assert.ok(m.boldSerifEthiopic.length > 0, `${url}: found no bold serif Amharic text; the font check no longer recognises the face`)
+    const missing = m.boldSerifEthiopic.filter((ch) => !boldSerifLetters.includes(ch))
+    assert.deepEqual(missing, [], `${url} sets ${missing.join('')} in bold serif, which src/fonts/noto-serif-ethiopic-brand-600-normal.woff2 lacks (see src/fonts/README.md)`)
     // The largest thing on screen must never wait for lazy loading.
     if (m.lcp?.tag === 'IMG') assert.notEqual(m.lcp.loading, 'lazy', `${url}: the largest image on screen is lazy-loaded`)
   }

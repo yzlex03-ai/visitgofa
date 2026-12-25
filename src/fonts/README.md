@@ -13,7 +13,20 @@ no-break space and one combining mark. They are about 40% smaller (268 KB to
 The rarer Ethiopic Supplement and Extended letters are dropped; if a page ever
 uses one, the phone's own Ethiopic font draws that letter.
 
-To make them again from the Fontsource files (fonttools with brotli):
+`noto-serif-ethiopic-brand-600-normal.woff2` is the bold serif Ethiopic file
+cut down further, to the letters of the site's Amharic name (ጎፋን ይጎብኙ), the
+only Amharic text the site sets in bold serif. The letters are listed in
+`serif-ethiopic-600-chars.txt`. It is 1.6 KB instead of 38 KB. If the Amharic
+name changes, or another bold serif Amharic text is added, the performance
+check in CI fails until this file is made again with the new letters:
+
+```bash
+U=$(python3 -c "print(','.join(['U+0020','U+00A0']+['U+%04X'%ord(c) for c in open('serif-ethiopic-600-chars.txt').read().strip()]))")
+pyftsubset noto-serif-ethiopic-ethiopic-600-normal.woff2 --unicodes="$U" \
+  --layout-features='*' --flavor=woff2 --output-file=noto-serif-ethiopic-brand-600-normal.woff2
+```
+
+To make the Amharic files again from the Fontsource files (fonttools with brotli):
 
 ```bash
 pyftsubset noto-sans-ethiopic-ethiopic-400-normal.woff2 \
