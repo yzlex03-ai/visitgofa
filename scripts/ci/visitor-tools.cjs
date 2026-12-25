@@ -370,22 +370,28 @@ async function checkVisitorTools(context, origin, locale, labels) {
   )
   console.log(locale, 'Travel with care lists eight promises from the travel tips, with a credited photo')
 
-  // Follow the zone: the footer on every page and the homepage link only to the
-  // Tourism Department's own Facebook page, the page every photo is credited to.
-  const officialPage = 'https://www.facebook.com/profile.php?id=61587528870161'
+  // Follow the zone: the footer on every page and the homepage link to the five
+  // confirmed zone pages, the Tourism Department's (every photo's credit) first.
+  const officialPages = [
+    'https://www.facebook.com/profile.php?id=61587528870161',
+    'https://www.facebook.com/gofazonecommunicationaffairs',
+    'https://www.facebook.com/gofatelevision',
+    'https://youtube.com/@gofatv',
+    'https://youtube.com/@gofazoneadminstration',
+  ]
   for (const path of ['', '/areas']) {
     await open(page, root + path)
     const footerLinks = await page
       .locator('footer a[data-official-page]')
       .evaluateAll((links) => links.map((link) => link.href))
-    assert.deepEqual(footerLinks, [officialPage])
+    assert.deepEqual(footerLinks, officialPages)
   }
   await open(page, root)
   assert.deepEqual(
     await page.locator('main a[data-official-page]').evaluateAll((links) => links.map((link) => link.href)),
-    [officialPage],
+    officialPages,
   )
-  console.log(locale, 'Follow the zone links only to the Tourism Department page, in the footer and on the homepage')
+  console.log(locale, 'Follow the zone links to the five confirmed zone pages, in the footer and on the homepage')
 
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {

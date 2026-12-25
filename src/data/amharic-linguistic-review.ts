@@ -295,4 +295,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the follow links. Check that “የጎፋ ዞን ቱሪዝም መምሪያ በFacebook” reads naturally (or whether ፌስቡክ should be written in Ge’ez), and that the homepage note reads naturally.',
   },
+  {
+    id: 'LR-22-ZONE-PAGE-NAMES',
+    category: 'toponym_and_woreda',
+    englishTerm: 'Names of the zone offices’ pages in the follow links, and the homepage follow note',
+    currentAmharicRendering: 'የጎፋ ዞን ኮሙኒኬሽን ጉዳዮች፤ ጎፋ ቴሌቪዥን፤ ጎፋ ቲቪ፤ የጎፋ ዞን አስተዳደር፤ የዞኑ መሥሪያ ቤቶች ዜናዎችን፣ ፎቶዎችንና ቪዲዮዎችን በራሳቸው ገጾች ያወጣሉ።',
+    sourceFiles: ['src/data/gofa-official-pages.ts', 'messages/am.json'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic names for the four pages. Use each office’s own Amharic name as it appears on its page (for example, whether Communication Affairs is “ኮሙኒኬሽን ጉዳዮች መምሪያ”).',
+  },
 ]
