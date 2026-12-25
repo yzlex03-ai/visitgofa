@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ClothStripe } from './ClothStripe'
 import type { AppLocale } from '@/i18n/routing'
+import { tField } from '@/data/gofa-destinations'
+import { OFFICIAL_PAGES } from '@/data/gofa-official-pages'
 
 export async function Footer({ locale }: { locale: AppLocale }) {
   const tBrand = await getTranslations('Brand')
@@ -53,6 +55,21 @@ export async function Footer({ locale }: { locale: AppLocale }) {
           <p className="mt-4 max-w-md text-sm leading-relaxed text-gofa-slate">{tFooter('about')}</p>
           <p className="mt-6 text-sm font-semibold text-gofa-forest">{tFooter('hubTitle')}</p>
           <p className="mt-1 max-w-md text-sm leading-relaxed text-gofa-slate">{tFooter('hubBody')}</p>
+          <p className="mt-6 text-sm font-semibold text-gofa-forest">{tFooter('followTitle')}</p>
+          <ul className="mt-1 space-y-1 text-sm text-gofa-slate">
+            {OFFICIAL_PAGES.map((page) => (
+              <li key={page.id}>
+                <a
+                  href={page.url}
+                  rel="noopener"
+                  data-official-page={page.id}
+                  className="inline-flex min-h-9 items-center underline underline-offset-4 transition-colors hover:text-gofa-forest"
+                >
+                  {tFooter('followPage', { name: tField(page.name, locale), platform: page.platform })}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {columns.map((column) => (

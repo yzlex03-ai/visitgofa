@@ -352,6 +352,23 @@ async function checkVisitorTools(context, origin, locale, labels) {
   }
   console.log(locale, 'Gofa by area lists the fifteen guides under their woredas, with five map links and credited photos')
 
+  // Follow the zone: the footer on every page and the homepage link only to the
+  // Tourism Department's own Facebook page, the page every photo is credited to.
+  const officialPage = 'https://www.facebook.com/profile.php?id=61587528870161'
+  for (const path of ['', '/areas']) {
+    await open(page, root + path)
+    const footerLinks = await page
+      .locator('footer a[data-official-page]')
+      .evaluateAll((links) => links.map((link) => link.href))
+    assert.deepEqual(footerLinks, [officialPage])
+  }
+  await open(page, root)
+  assert.deepEqual(
+    await page.locator('main a[data-official-page]').evaluateAll((links) => links.map((link) => link.href)),
+    [officialPage],
+  )
+  console.log(locale, 'Follow the zone links only to the Tourism Department page, in the footer and on the homepage')
+
   // Capture the share intent without invoking any native application or external service.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', {

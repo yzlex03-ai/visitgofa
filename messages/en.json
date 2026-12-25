@@ -139,7 +139,9 @@
     "galleryLink": "Gofa in pictures",
     "cultureLink": "Culture and heritage",
     "monthsLink": "Month by month",
-    "areasLink": "Places by area"
+    "areasLink": "Places by area",
+    "followTitle": "Follow the zone",
+    "followPage": "{name} on {platform}"
   },
   "Stories": {
     "kicker": "Stories",
@@ -470,7 +472,9 @@
     "homeAll": "All news",
     "empty": "No news yet.",
     "videoPlay": "Play video",
-    "watchOnYouTube": "Watch on YouTube"
+    "watchOnYouTube": "Watch on YouTube",
+    "followHeading": "Follow the zone",
+    "followBody": "The zone’s Tourism Department posts news and photos from across Gofa on its own page. The photos on VisitGofa come from its posts."
   },
   "About": {
     "heading": "About Gofa Zone",

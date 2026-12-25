@@ -139,7 +139,9 @@
     "galleryLink": "ጎፋ በፎቶ",
     "cultureLink": "ባህልና ቅርስ",
     "monthsLink": "በየወሩ",
-    "areasLink": "ቦታዎች በአካባቢ"
+    "areasLink": "ቦታዎች በአካባቢ",
+    "followTitle": "ዞኑን ይከተሉ",
+    "followPage": "{name} በ{platform}"
   },
   "Stories": {
     "kicker": "ታሪኮች",
@@ -470,7 +472,9 @@
     "homeAll": "ሁሉም ዜናዎች",
     "empty": "ገና ዜና የለም።",
     "videoPlay": "ቪዲዮውን ያጫውቱ",
-    "watchOnYouTube": "በዩቲዩብ ይመልከቱ"
+    "watchOnYouTube": "በዩቲዩብ ይመልከቱ",
+    "followHeading": "ዞኑን ይከተሉ",
+    "followBody": "የዞኑ ቱሪዝም መምሪያ ከመላው ጎፋ ዜናዎችንና ፎቶዎችን በራሱ ገጽ ያወጣል። በVisitGofa ያሉት ፎቶዎች ከልጥፎቹ የተወሰዱ ናቸው።"
   },
   "About": {
     "heading": "ስለ ጎፋ ዞን",
