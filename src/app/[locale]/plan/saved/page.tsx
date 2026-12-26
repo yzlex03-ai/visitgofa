@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { GOFA_DESTINATIONS, tField } from '@/data/gofa-destinations'
 import { SavedPlacesSheet, type SheetPlace } from '@/components/SavedPlacesSheet'
+import { TripSheetOffline } from '@/components/TripSheetOffline'
 import { buildBreadcrumbJsonLd, buildCanonicalAlternates } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
@@ -61,6 +62,7 @@ export default async function SavedPlacesPage({ params }: { params: Promise<{ lo
       <h1 className="font-display text-4xl font-normal text-gofa-ink sm:text-5xl">{tSaved('heading')}</h1>
       <p className="mt-4 text-lg leading-relaxed text-gofa-slate">{tSaved('intro')}</p>
       <p className="no-print mt-2 text-sm text-gofa-slate">{tSaved('privacy')}</p>
+      <TripSheetOffline locale={typedLocale} note={tSaved('offline')} />
       <noscript>
         <p className="mt-6 text-sm text-gofa-ink">{tSaved('noScript')}</p>
       </noscript>
