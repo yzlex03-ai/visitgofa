@@ -315,4 +315,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the saved-places trip sheet. Check that “የጉዞ ዝርዝሬ” works as the name of a personal saved list, that the button text reads as an action, and the privacy line.',
   },
+  {
+    id: 'LR-25-TRIP-SHEET-OFFLINE',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Once you’ve opened your trip sheet here, it also opens on this device without a signal.',
+    currentAmharicRendering: 'ይህን የጉዞ ዝርዝር አንድ ጊዜ እዚህ ከከፈቱት በኋላ በዚህ መሣሪያ ላይ ያለ ኢንተርኔት ይከፈታል።',
+    sourceFiles: ['messages/am.json', 'src/components/TripSheetOffline.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the line that says the trip sheet opens without a signal. Check that “ያለ ኢንተርኔት” is the natural way to say no signal or no data, and that the sentence reads well.',
+  },
 ]

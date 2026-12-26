@@ -561,6 +561,7 @@
     "heading": "My trip sheet",
     "intro": "The places you saved, with what each guide says about the woreda, season, access and time to allow. Print it or save it as a PDF to take with you.",
     "privacy": "Your list is kept only in this browser. Nothing is sent, and there is no account.",
+    "offline": "Once you’ve opened your trip sheet here, it also opens on this device without a signal.",
     "noScript": "The trip sheet needs JavaScript to read the places saved in this browser.",
     "empty": "You haven’t saved any places yet. Use “Save to my trip sheet” on a place page.",
     "browse": "Browse places",
