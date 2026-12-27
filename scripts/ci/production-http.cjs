@@ -7,6 +7,7 @@ const checkAccessibility = require('./accessibility.cjs')
 const checkMap = require('./map.cjs')
 const checkNavigation = require('./navigation.cjs')
 const checkSearch = require('./search.cjs')
+const checkOfflineSheet = require('./offline-sheet.cjs')
 const checkPerformance = require('./performance.cjs')
 const { checkVisitorTools, checkPublicRoutes, checkVisitorSeed } = require('./visitor-tools.cjs')
 
@@ -86,6 +87,7 @@ async function exercise(browser) {
     await checkSearch(context, origin, locale)
     await context.close()
     await checkPerformance(browser, origin, locale, 'maze-valley-wildlife-corridor-zala')
+    await checkOfflineSheet(browser, origin, locale, labels)
   }
 
   // Public pages never depend on the database: readiness reports the outage,
