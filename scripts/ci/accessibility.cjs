@@ -53,6 +53,7 @@ async function checkAccessibility(context, origin, locale, placeSlug) {
     ['/contact', 200],
     ['/search?q=Sawla', 200],
     ['/search?q=Sawla&type=destination', 200],
+    ['/search?q=Sawla&type=page', 200],
     ['/search?q=qqqqqzzzz', 200],
     ['/gallery', 200],
     ['/no-such-page', 404],

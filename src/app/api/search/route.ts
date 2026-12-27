@@ -20,6 +20,7 @@ const VALID_ENTITY_TYPES = new Set<KnowledgeEntityType | 'all'>([
   'story',
   'event',
   'practical_guide',
+  'page',
 ])
 
 export async function GET(request: NextRequest) {

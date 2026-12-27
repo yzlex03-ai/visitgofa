@@ -10,6 +10,7 @@ import type { BusinessType, GofaBusiness } from '@/data/gofa-businesses'
 import type { GofaCuratedItinerary } from '@/data/gofa-itineraries'
 import type { GofaPracticalFaq } from '@/data/gofa-practical'
 import type { AppLocale } from '@/i18n/routing'
+import { PHOTO_CREDIT, PHOTO_CREDIT_PAGE, type GofaPhoto } from '@/data/gofa-photos'
 
 import { SITE_URL } from './search-policy'
 import { isScheduledEvent } from '@/data/gofa-stories-events'
@@ -81,13 +82,53 @@ export function buildBreadcrumbJsonLd(
   }
 }
 
-export function buildDestinationJsonLd(dest: GofaDestination, locale: AppLocale) {
+// The zone itself, as the place pages and the areas page name it.
+function gofaZone(locale: AppLocale) {
+  return { '@type': 'AdministrativeArea', name: locale === 'am' ? 'ጎፋ ዞን' : 'Gofa Zone' }
+}
+
+// Where a place lies, as its own guide names it. A guide that names no woreda
+// gives the whole zone, and nothing narrower is claimed for it.
+function placeArea(dest: GofaDestination, locale: AppLocale) {
+  if (dest.woreda.en === 'Gofa Zone') return gofaZone(locale)
+  return { '@type': 'Place', name: tField(dest.woreda, locale), containedInPlace: gofaZone(locale) }
+}
+
+/** A photo as the page shows it: its caption, who posted it, when, and the post. */
+export function buildPhotoJsonLd(photo: GofaPhoto, locale: AppLocale) {
+  const credit = tField(PHOTO_CREDIT, locale)
+  return {
+    '@type': 'ImageObject',
+    contentUrl: `${BASE_URL}${photo.src}`,
+    width: photo.width,
+    height: photo.height,
+    caption: tField(photo.alt, locale),
+    creditText: credit,
+    creator: { '@type': 'Organization', name: credit, url: PHOTO_CREDIT_PAGE },
+    datePublished: photo.postedOn,
+    isBasedOn: photo.postUrl,
+  }
+}
+
+export interface ShownFact {
+  label: string
+  value: string
+}
+
+export function buildDestinationJsonLd(
+  dest: GofaDestination,
+  locale: AppLocale,
+  shown: { photos?: GofaPhoto[]; facts?: ShownFact[] } = {},
+) {
+  const photos = shown.photos ?? []
+  const facts = shown.facts ?? []
   return {
     '@context': 'https://schema.org',
     '@type': ['TouristDestination', 'TouristAttraction'],
     name: tField(dest.title, locale),
     description: tField(dest.summary, locale),
     url: `${BASE_URL}/${locale}/destinations/${dest.slug}`,
+    inLanguage: locale,
     touristType: [dest.category],
     subjectOf: dest.sources.map(source => source.url),
     address: {
@@ -96,6 +137,37 @@ export function buildDestinationJsonLd(dest: GofaDestination, locale: AppLocale)
       addressRegion: 'Gofa Zone, South Ethiopia Regional State',
       addressCountry: 'ET',
     },
+    containedInPlace: placeArea(dest, locale),
+    ...(photos.length ? { image: photos.map(photo => buildPhotoJsonLd(photo, locale)) } : {}),
+    ...(facts.length
+      ? { additionalProperty: facts.map(fact => ({ '@type': 'PropertyValue', name: fact.label, value: fact.value })) }
+      : {}),
+  }
+}
+
+/** The areas page: each woreda or area its guides name, and the places in it. */
+export function buildAreasJsonLd(
+  locale: AppLocale,
+  areas: Array<{ places: GofaDestination[]; zoneWide: boolean }>,
+) {
+  const place = (dest: GofaDestination) => ({
+    '@type': 'TouristAttraction',
+    name: tField(dest.title, locale),
+    url: `${BASE_URL}/${locale}/destinations/${dest.slug}`,
+  })
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    url: `${BASE_URL}/${locale}/areas`,
+    inLanguage: locale,
+    numberOfItems: areas.length,
+    itemListElement: areas.map(({ places, zoneWide }, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      item: zoneWide
+        ? { ...gofaZone(locale), containsPlace: places.map(place) }
+        : { ...placeArea(places[0], locale), containsPlace: places.map(place) },
+    })),
   }
 }
 
