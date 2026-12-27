@@ -5,7 +5,7 @@ import { GOFA_DESTINATIONS, tField, type GofaDestination } from '@/data/gofa-des
 import { PHOTO_CREDIT, getPhotosForPlace } from '@/data/gofa-photos'
 import { ZonePhoto } from '@/components/ZonePhoto'
 import { formatGregorian } from '@/lib/dates'
-import { buildBreadcrumbJsonLd, buildCanonicalAlternates } from '@/lib/schema-org'
+import { buildAreasJsonLd, buildBreadcrumbJsonLd, buildCanonicalAlternates } from '@/lib/schema-org'
 import type { AppLocale } from '@/i18n/routing'
 
 export async function generateMetadata({
@@ -55,6 +55,11 @@ export default async function AreasPage({ params }: { params: Promise<{ locale: 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
     { name: tBrand('name'), path: '' },
     { name: tAreas('heading'), path: '/areas' },
+  ])
+
+  const areasJsonLd = buildAreasJsonLd(typedLocale, [
+    ...named.map(([, places]) => ({ places, zoneWide: false })),
+    ...(zoneWide.length ? [{ places: zoneWide, zoneWide: true }] : []),
   ])
 
   let firstPhoto = true
@@ -132,7 +137,7 @@ export default async function AreasPage({ params }: { params: Promise<{ locale: 
     <main className="mx-auto max-w-7xl px-4 py-14 [overflow-wrap:anywhere] sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([areasJsonLd, breadcrumbJsonLd]) }}
       />
       <header className="pb-8">
         <h1 className="font-display text-4xl font-normal text-gofa-ink sm:text-5xl">{tAreas('heading')}</h1>

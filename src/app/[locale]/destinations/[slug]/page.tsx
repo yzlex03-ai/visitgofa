@@ -84,7 +84,6 @@ export default async function DestinationDetailPage({
   const tDir = await getTranslations('Directory')
   const tPlan = await getTranslations('Plan')
   const tSaved = await getTranslations('Saved')
-  const jsonLd = buildDestinationJsonLd(destination, typedLocale)
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(typedLocale, [
     { name: tBrand('name'), path: '' },
     { name: tCat('allDestinations'), path: '/destinations' },
@@ -129,6 +128,12 @@ export default async function DestinationDetailPage({
       </a>
     </>
   )
+  // Structured data holds what the page shows: its photos, their credit and
+  // the facts box, nothing more.
+  const jsonLd = buildDestinationJsonLd(destination, typedLocale, {
+    photos: [...(photos.hero ? [photos.hero] : []), ...photos.gallery],
+    facts,
+  })
   const matchingItineraries = GOFA_CURATED_ITINERARIES.filter((it) =>
     it.destinationSlugs.includes(destination.slug),
   )
