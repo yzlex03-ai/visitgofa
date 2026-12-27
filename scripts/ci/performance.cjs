@@ -21,7 +21,11 @@ const boldSerifLetters = fs
   .readFileSync(path.join(__dirname, '../../src/fonts/serif-ethiopic-600-chars.txt'), 'utf8')
   .trim()
 
-const pages = (placeSlug) => ['', '/destinations/' + placeSlug, '/areas', '/things-to-do', '/plan', '/plan/when-to-go', '/plan/travel-with-care', '/news', '/gallery', '/culture']
+const pages = (placeSlug) => [
+  '', '/destinations/' + placeSlug, '/areas', '/things-to-do', '/plan', '/plan/when-to-go',
+  '/plan/travel-with-care', '/plan/saved', '/news', '/gallery', '/culture', '/about', '/contact',
+  '/search?q=Sawla',
+]
 
 // Each page gets a fresh phone context, so nothing comes from an earlier
 // page's cache: this is a first visit.

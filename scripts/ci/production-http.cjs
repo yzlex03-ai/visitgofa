@@ -88,6 +88,13 @@ async function exercise(browser) {
     await context.close()
     await checkPerformance(browser, origin, locale, 'maze-valley-wildlife-corridor-zala')
     await checkOfflineSheet(browser, origin, locale, labels)
+    // The same audit at desktop width, where the menus and grids lay out differently.
+    const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+    desktop.setDefaultTimeout(15000)
+    await desktop.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+    await checkAccessibility(desktop, origin, locale, 'maze-valley-wildlife-corridor-zala')
+    await desktop.close()
   }
 
   // Public pages never depend on the database: readiness reports the outage,
