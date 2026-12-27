@@ -315,4 +315,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the saved-places trip sheet. Check that “የጉዞ ዝርዝሬ” works as the name of a personal saved list, that the button text reads as an action, and the privacy line.',
   },
+  {
+    id: 'LR-24-SEARCH-GUIDE-PAGES',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Guide pages (search filter) and the Amharic search words for them',
+    currentAmharicRendering: 'የመመሪያ ገጾች፤ ፍለጋ ቃላት፦ ወር፣ ወቅት፣ ወረዳ፣ ፎቶ፣ ምስል፣ ጥንቃቄ፣ ቃል ኪዳን፣ ዜና፣ ኢሜይል፣ ስልክ',
+    sourceFiles: ['messages/am.json', 'src/data/gofa-site-pages.ts'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted filter name on the search page, and the hidden Amharic words that find each guide page. Check the filter name reads naturally, and add any word an Amharic speaker would type to find the photo, month, area or travel-care pages.',
+  },
 ]
