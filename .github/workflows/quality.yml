@@ -23,6 +23,8 @@ jobs:
         run: node scripts/ci/copy-check.mjs
       - name: Check design tokens and colour contrast
         run: node scripts/ci/tokens-check.mjs
+      - name: Test the post-deploy check against stand-in deployments
+        run: node scripts/ci/post-deploy-check.test.mjs
 
   production-build:
     name: Production build and typecheck
