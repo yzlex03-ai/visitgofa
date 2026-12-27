@@ -24,7 +24,11 @@ const serifLatin = localFont({
 const serifEthiopic = localFont({
   src: [
     { path: '../fonts/noto-serif-ethiopic-amharic-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../fonts/noto-serif-ethiopic-amharic-600-normal.woff2', weight: '600', style: 'normal' },
+    // Bold serif is used for one Amharic text only, the site name (ጎፋን ይጎብኙ)
+    // in the header and footer, so its file holds just those letters: 1.6 KB
+    // instead of 38 KB. CI checks that no other bold serif Amharic text
+    // appears (scripts/ci/performance.cjs; src/fonts/serif-ethiopic-600-chars.txt).
+    { path: '../fonts/noto-serif-ethiopic-brand-600-normal.woff2', weight: '600', style: 'normal' },
   ],
   variable: '--font-serif-ethiopic',
   display: 'swap',
