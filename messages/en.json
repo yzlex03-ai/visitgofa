@@ -188,7 +188,9 @@
     "openGuide": "Read Full Destination Guide",
     "corridorsHeading": "Places to consider together",
     "corridorsSub": "GPX downloads are unavailable while routes and track files await verification. Check directions with a local guide.",
-    "flyTo": "Jump to Landmark"
+    "flyTo": "Jump to Landmark",
+    "previewNote": "A simple drawing of where the places are, with approximate positions. The full map adds terrain and roads, and uses more data.",
+    "openFullMap": "Open the full map"
   },
   "Directory": {
     "kicker": "Local services",

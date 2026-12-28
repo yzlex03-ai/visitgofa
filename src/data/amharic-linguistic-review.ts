@@ -335,4 +335,14 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic for the line that says the trip sheet opens without a signal. Check that “ያለ ኢንተርኔት” is the natural way to say no signal or no data, and that the sentence reads well.',
   },
+  {
+    id: 'LR-26-MAP-PREVIEW',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Drawn map note and "Open the full map" button on the map page',
+    currentAmharicRendering: 'ቦታዎቹ የት እንዳሉ የሚያሳይ ቀላል ሥዕል፤ ቦታዎቹ ግምታዊ ናቸው። ሙሉው ካርታ የመሬት አቀማመጥና መንገዶችን ያሳያል፤ ተጨማሪ ዳታ ይጠቀማል።  ቁልፍ፦ ሙሉውን ካርታ ይክፈቱ',
+    sourceFiles: ['messages/am.json', 'src/components/GofaMapExplorer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the note under the drawn map and its button. Check that “ሥዕል” reads as a simple drawn map, and that “ተጨማሪ ዳታ” is the everyday way to say it uses more mobile data.',
+  },
 ]

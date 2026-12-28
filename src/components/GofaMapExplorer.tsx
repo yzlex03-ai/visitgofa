@@ -23,6 +23,7 @@ import {
 import { GOFA_CURATED_ITINERARIES } from '@/data/gofa-itineraries'
 import { haversineDistanceKm } from '@/lib/geo'
 import { CLOTH } from '@/lib/cloth-colours'
+import { ZoneMapPreview } from '@/components/ZoneMapPreview'
 import type { AppLocale } from '@/i18n/routing'
 
 export interface MapExplorerLabels {
@@ -45,7 +46,13 @@ export interface MapExplorerLabels {
   corridorsHeading: string
   corridorsSub: string
   flyTo: string
+  previewNote: string
+  openFullMap: string
 }
+
+// Once a visitor opens the full map, later visits in the same tab open it
+// straight away.
+const FULL_MAP_KEY = 'visitgofa:full-map'
 
 // Pin colours come from each category's cloth-palette colour.
 const CATEGORY_COLORS = Object.fromEntries(
@@ -97,12 +104,16 @@ export function GofaMapExplorer({
   labels: MapExplorerLabels
   initialSlug?: string
 }) {
+  const viewportRef = useRef<HTMLDivElement | null>(null)
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapInstanceRef = useRef<MapLibre.Map | null>(null)
   const markersRef = useRef(new Map<string, MapLibre.Marker>())
   const businessMarkersRef = useRef<MapLibre.Marker[]>([])
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>('all')
+  // The drawn map comes first; the full map, its library and its tiles load
+  // only when the visitor asks for them.
+  const [fullMap, setFullMap] = useState(false)
   const [renderer, setRenderer] = useState<typeof MapLibre | null>(null)
   const [mapUnavailable, setMapUnavailable] = useState(false)
   const [showTrails, setShowTrails] = useState(false)
@@ -161,10 +172,27 @@ export function GofaMapExplorer({
     )
   }, [selectedDestination])
 
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(FULL_MAP_KEY) === '1') setFullMap(true)
+    } catch {
+      // Storage can be blocked; the drawn map then stays first.
+    }
+  }, [])
+
+  const openFullMap = () => {
+    try {
+      sessionStorage.setItem(FULL_MAP_KEY, '1')
+    } catch {
+      // Not remembered; it still opens now.
+    }
+    setFullMap(true)
+  }
+
   // Keep the text picker usable without downloading WebGL code below the fold.
   useEffect(() => {
-    const viewport = mapContainerRef.current
-    if (!viewport) return
+    const viewport = viewportRef.current
+    if (!fullMap || !viewport) return
     let active = true
     const load = async () => {
       try {
@@ -189,7 +217,7 @@ export function GofaMapExplorer({
       active = false
       observer?.disconnect()
     }
-  }, [])
+  }, [fullMap])
 
   // Initialize MapLibre GL JS with OpenFreeMap vector tiles
   useEffect(() => {
@@ -408,7 +436,7 @@ export function GofaMapExplorer({
           ))}
         </div>
 
-        <div hidden={mapUnavailable} className={mapUnavailable ? undefined : "flex flex-wrap items-center gap-5 text-xs"}>
+        <div hidden={!fullMap || mapUnavailable} className={!fullMap || mapUnavailable ? undefined : "flex flex-wrap items-center gap-5 text-xs"}>
           <label className="flex cursor-pointer items-center gap-2 font-medium text-gofa-ink">
             <input
               type="checkbox"
@@ -440,14 +468,41 @@ export function GofaMapExplorer({
         {/* MapLibre GL JS Viewport */}
         <div className="relative min-w-0 border border-gofa-hair bg-gofa-mist lg:col-span-8">
           <div
-            hidden={mapUnavailable}
-            ref={mapContainerRef}
+            ref={viewportRef}
             data-testid="map-viewport"
-            aria-busy={!trailsReady}
-            className="h-[520px] w-full"
+            aria-busy={fullMap && !mapUnavailable && !trailsReady}
             role="region"
             aria-label={labels.heading}
-          />
+          >
+            {!fullMap && (
+              <>
+                <ZoneMapPreview
+                  places={MAPPED_DESTINATIONS}
+                  shown={new Set(filteredDestinations.map((d) => d.slug))}
+                  selectedSlug={selectedDestination.slug}
+                  locale={locale}
+                  colors={CATEGORY_COLORS}
+                  onSelect={(d) => setSelectedSlug(d.slug)}
+                />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-gofa-hair bg-gofa-paper px-4 py-3">
+                  <p className="mr-auto text-xs text-gofa-slate">{labels.previewNote}</p>
+                  <button
+                    type="button"
+                    data-open-full-map
+                    onClick={openFullMap}
+                    className="min-h-11 bg-gofa-forest px-4 text-sm font-semibold text-white hover:bg-gofa-emerald"
+                  >
+                    {labels.openFullMap}
+                  </button>
+                </div>
+              </>
+            )}
+            <div
+              hidden={!fullMap || mapUnavailable}
+              ref={mapContainerRef}
+              className="h-[520px] w-full"
+            />
+          </div>
 
           <div role="status" aria-live="polite" aria-atomic="true">
             {mapUnavailable && (
