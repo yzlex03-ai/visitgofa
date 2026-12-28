@@ -84,6 +84,8 @@ export default async function InteractiveMapPage({
             corridorsHeading: tMap('corridorsHeading'),
             corridorsSub: tMap('corridorsSub'),
             flyTo: tMap('flyTo'),
+            previewNote: tMap('previewNote'),
+            openFullMap: tMap('openFullMap'),
           }}
         />
       </div>

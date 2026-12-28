@@ -24,7 +24,7 @@ const boldSerifLetters = fs
 const pages = (placeSlug) => [
   '', '/destinations/' + placeSlug, '/areas', '/things-to-do', '/plan', '/plan/when-to-go',
   '/plan/travel-with-care', '/plan/saved', '/news', '/gallery', '/culture', '/about', '/contact',
-  '/search?q=Sawla',
+  '/search?q=Sawla', '/map',
 ]
 
 // Each page gets a fresh phone context, so nothing comes from an earlier
