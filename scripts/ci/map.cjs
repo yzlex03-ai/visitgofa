@@ -2,6 +2,31 @@ const assert = require('node:assert/strict')
 const { setTimeout: delay } = require('node:timers/promises')
 const style = 'https://tiles.openfreemap.org/styles/liberty'
 
+// The page opens on a drawn map of the places. Check it, then open the full map.
+async function openFullMap(page, labels, { checkPreview = false, styleRequested } = {}) {
+  const preview = page.locator('[data-map-preview]')
+  await preview.waitFor()
+  if (checkPreview) {
+    const pins = preview.locator('[data-preview-pin]')
+    assert.equal(await pins.count(), 5)
+    assert.equal(await page.locator('.maplibregl-canvas').count(), 0, 'full map loaded before it was asked for')
+    assert.equal(styleRequested(), false, 'map style requested before the full map was asked for')
+    assert.equal(await page.getByRole('checkbox').count(), 0, 'map layer toggles shown with the drawn map')
+    // A pin on the drawing selects its place, like the list below.
+    const second = pins.nth(1)
+    const name = await second.getAttribute('aria-label')
+    await second.tap()
+    assert.equal(await second.getAttribute('aria-pressed'), 'true')
+    await page.locator('aside h2').filter({ hasText: name }).waitFor()
+    await pins.first().tap()
+    assert.equal(await pins.first().getAttribute('aria-pressed'), 'true')
+    assert.equal(await preview.evaluate(el => el.scrollWidth <= el.clientWidth), true, 'drawn map overflows')
+    console.log(page.url(), 'drawn map first: 5 pins select places, no map library or style until asked')
+  }
+  await page.getByRole('button', { name: labels.openFullMap, exact: true }).tap()
+  assert.equal(await preview.count(), 0)
+}
+
 // MapLibre normally jumps instead of animating when reduced motion is enabled.
 // Measure the destination immediately on activation, without waiting for a flight.
 async function checkReducedMotion(page, picker, maze) {
@@ -65,14 +90,15 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
   })
   const levels = new Set()
   let failedTiles = 0
-  await page.route(style, route => route.fulfill({
+  let styleRequested = false
+  await page.route(style, route => (styleRequested = true, route.fulfill({
     headers: { 'access-control-allow-origin': '*' },
     json: {
       version: 8,
       sources: { fixture: { type: 'raster', tileSize: 256, tiles: [url.origin + '/tiles/{z}/{x}/{y}.png'] } },
       layers: [{ id: 'base', type: 'raster', source: 'fixture' }],
     },
-  }))
+  })))
   await page.route('**/tiles/*/*/*.png', route => {
     levels.add(Number(new URL(route.request().url()).pathname.split('/')[2]))
     if (failOneTile && !failedTiles) {
@@ -87,6 +113,7 @@ async function checkRenderedMap(page, url, labels, failOneTile = false) {
   assert.equal(page.url(), url.href)
   assert.equal(await page.locator('main h1').textContent(), labels.heading)
   await page.getByTestId('map-viewport').scrollIntoViewIfNeeded()
+  await openFullMap(page, labels, { checkPreview: !failOneTile, styleRequested: () => styleRequested })
   const map = page.locator('.maplibregl-canvas')
   await map.waitFor()
   await map.scrollIntoViewIfNeeded()
@@ -217,6 +244,8 @@ async function checkFallback(page, url, labels, mode) {
       await route.abort('blockedbyclient')
     })
     await viewport.scrollIntoViewIfNeeded()
+    assert.equal(blocked, false, 'renderer requested before the full map was asked for')
+    await openFullMap(page, labels)
     await page.getByRole('status').filter({ hasText: labels.unavailable }).waitFor()
     assert.ok(blocked, 'Expected a deferred renderer request')
     await page.unroute('**/*.js')
@@ -233,6 +262,7 @@ async function checkFallback(page, url, labels, mode) {
       }
     })
     await page.goto(url.href)
+    await openFullMap(page, labels)
   } else {
     // Hold the style until focus is inside the text picker, then fail it.
     await page.route(style, async route => {
@@ -240,6 +270,7 @@ async function checkFallback(page, url, labels, mode) {
       await route.abort('blockedbyclient')
     })
     await page.goto(url.href, { waitUntil: 'domcontentloaded' })
+    await openFullMap(page, labels)
   }
 
   if (mode !== 'blocked-renderer') {

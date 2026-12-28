@@ -182,7 +182,9 @@ export function plannerSources(query: string, corpus: GofaKnowledgeChunk[], brow
   return corpus.filter(c =>
     (c.entityType === 'gateway_corridor' && origins.includes(c.slug)) ||
     (c.entityType === 'seasonal_guide' && seasonal &&
-      (!windows.length || windows.some(id => id === c.slug))),
+      (!windows.length || windows.some(id => id === c.slug))) ||
+    // The month-by-month page shows every season, so it answers any of them.
+    (c.entityType === 'page' && c.slug === 'when-to-go' && seasonal),
   )
 }
 

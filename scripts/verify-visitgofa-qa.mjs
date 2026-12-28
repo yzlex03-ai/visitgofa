@@ -179,6 +179,7 @@ const nsMap = {
   tMonths: 'Months',
   tAreas: 'Areas',
   tPromise: 'Promise',
+  tSaved: 'Saved',
 }
 let totalTranslationCalls = 0
 for (const file of tsFiles) {

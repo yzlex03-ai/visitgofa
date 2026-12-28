@@ -305,4 +305,44 @@ export const AMHARIC_LINGUISTIC_REVIEW_FLAGS: LinguisticReviewEntry[] = [
     rationaleForHumanReview:
       'Machine-drafted Amharic names for the four pages. Use each office’s own Amharic name as it appears on its page (for example, whether Communication Affairs is “ኮሙኒኬሽን ጉዳዮች መምሪያ”).',
   },
+  {
+    id: 'LR-23-TRIP-SHEET',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'My trip sheet (page, save button and messages)',
+    currentAmharicRendering: 'የጉዞ ዝርዝሬ፤ በጉዞ ዝርዝሬ አስቀምጥ፤ ተቀምጧል፤ አስወግድ፤ ዝርዝሩን አጽዳ፤ ያትሙ ወይም እንደ PDF ያስቀምጡ',
+    sourceFiles: ['messages/am.json', 'src/app/[locale]/plan/saved/page.tsx', 'src/components/SavePlaceButton.tsx', 'src/components/SavedPlacesSheet.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the saved-places trip sheet. Check that “የጉዞ ዝርዝሬ” works as the name of a personal saved list, that the button text reads as an action, and the privacy line.',
+  },
+  {
+    id: 'LR-24-SEARCH-GUIDE-PAGES',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Guide pages (search filter) and the Amharic search words for them',
+    currentAmharicRendering: 'የመመሪያ ገጾች፤ ፍለጋ ቃላት፦ ወር፣ ወቅት፣ ወረዳ፣ ፎቶ፣ ምስል፣ ጥንቃቄ፣ ቃል ኪዳን፣ ዜና፣ ኢሜይል፣ ስልክ',
+    sourceFiles: ['messages/am.json', 'src/data/gofa-site-pages.ts'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted filter name on the search page, and the hidden Amharic words that find each guide page. Check the filter name reads naturally, and add any word an Amharic speaker would type to find the photo, month, area or travel-care pages.',
+  },
+  {
+    id: 'LR-25-TRIP-SHEET-OFFLINE',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Once you’ve opened your trip sheet here, it also opens on this device without a signal.',
+    currentAmharicRendering: 'ይህን የጉዞ ዝርዝር አንድ ጊዜ እዚህ ከከፈቱት በኋላ በዚህ መሣሪያ ላይ ያለ ኢንተርኔት ይከፈታል።',
+    sourceFiles: ['messages/am.json', 'src/components/TripSheetOffline.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the line that says the trip sheet opens without a signal. Check that “ያለ ኢንተርኔት” is the natural way to say no signal or no data, and that the sentence reads well.',
+  },
+  {
+    id: 'LR-26-MAP-PREVIEW',
+    category: 'seasonal_and_itinerary_terminology',
+    englishTerm: 'Drawn map note and "Open the full map" button on the map page',
+    currentAmharicRendering: 'ቦታዎቹ የት እንዳሉ የሚያሳይ ቀላል ሥዕል፤ ቦታዎቹ ግምታዊ ናቸው። ሙሉው ካርታ የመሬት አቀማመጥና መንገዶችን ያሳያል፤ ተጨማሪ ዳታ ይጠቀማል።  ቁልፍ፦ ሙሉውን ካርታ ይክፈቱ',
+    sourceFiles: ['messages/am.json', 'src/components/GofaMapExplorer.tsx'],
+    reviewPriority: 'medium',
+    rationaleForHumanReview:
+      'Machine-drafted Amharic for the note under the drawn map and its button. Check that “ሥዕል” reads as a simple drawn map, and that “ተጨማሪ ዳታ” is the everyday way to say it uses more mobile data.',
+  },
 ]

@@ -13,6 +13,7 @@ const { verifiedOrigin } = require('../../src/lib/search-policy.ts')
 const schema = require('../../src/lib/schema-org.ts')
 const { GOFA_BUSINESSES } = require('../../src/data/gofa-businesses.ts')
 const { GOFA_EVENTS } = require('../../src/data/gofa-stories-events.ts')
+const { PHOTO_CREDIT } = require('../../src/data/gofa-photos.ts')
 const sitemap = require('../../src/app/sitemap.ts').default()
 const locales = ['en', 'am']
 
@@ -87,6 +88,44 @@ async function checkPage(path, sample) {
     assert.doesNotMatch(json, /"@type":"SearchAction"|search_term_string/, path)
   }
   if (path.includes('/destinations/')) assert.match(json, /TouristDestination.*subjectOf/)
+  // Structured data repeats only what the page shows: no ratings, reviews or
+  // contact details, and every photo, credit and fact is on the page itself.
+  if (!path.includes('/directory/')) {
+    assert.doesNotMatch(json, /aggregateRating|"review"|"telephone"|"email"|"priceRange"/, path)
+  }
+  if (path.includes('/destinations/')) {
+    const place = data.flat().find(d => Array.isArray(d['@type']) && d['@type'].includes('TouristAttraction'))
+    assert.equal(place.inLanguage, locale, path)
+    assert(visible.includes(place.name) && visible.includes(place.description), path)
+    assert(place.containedInPlace && visible.includes(place.address.addressLocality), path)
+    // This place's own photos on the page (other places' cards may show theirs).
+    const slug = path.split('/').pop()
+    const shown = new Set([...html.matchAll(/<img[^>]* src="(\/photos\/[^"\/]+\/[^"]+\.jpg)"/g)]
+      .map(m => m[1]).filter(src => src.startsWith('/photos/' + slug + '/')))
+    assert.deepEqual(new Set((place.image ?? []).map(image => new URL(image.contentUrl, fixture).pathname)), shown, path + ' photos')
+    for (const image of place.image ?? []) {
+      assert.equal(image.creditText, PHOTO_CREDIT[locale], path)
+      assert(html.includes('src="' + new URL(image.contentUrl, fixture).pathname + '"'), image.contentUrl)
+      assert(html.includes('href="' + image.isBasedOn.replaceAll('&', '&amp;') + '"'), image.isBasedOn)
+      assert(visible.includes(image.caption) || html.includes('alt="' + image.caption.replaceAll('"', '&quot;') + '"'), image.caption)
+    }
+    for (const fact of place.additionalProperty ?? []) {
+      assert(visible.includes(fact.name) && visible.includes(fact.value), path + ' ' + fact.name)
+    }
+  }
+  if (path.endsWith('/areas')) {
+    const list = data.flat().find(d => d['@type'] === 'ItemList')
+    assert.equal(list.inLanguage, locale)
+    assert.equal(list.numberOfItems, list.itemListElement.length)
+    const places = list.itemListElement.flatMap(({ item }) => item.containsPlace)
+    assert.equal(new Set(places.map(p => p.url)).size, places.length, 'a place listed twice')
+    for (const { item } of list.itemListElement) {
+      assert(visible.includes(item.name), item.name)
+      for (const placeRef of item.containsPlace) {
+        assert(visible.includes(placeRef.name) && html.includes('href="' + new URL(placeRef.url, fixture).pathname + '"'), placeRef.url)
+      }
+    }
+  }
   if (path.includes('/stories/')) assert.match(json, /"@type":"Article"/)
   if (path.endsWith('/plan')) assert.match(json, /"@type":"FAQPage"/)
   if (path.endsWith('/events')) {

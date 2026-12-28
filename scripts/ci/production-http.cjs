@@ -7,6 +7,7 @@ const checkAccessibility = require('./accessibility.cjs')
 const checkMap = require('./map.cjs')
 const checkNavigation = require('./navigation.cjs')
 const checkSearch = require('./search.cjs')
+const checkOfflineSheet = require('./offline-sheet.cjs')
 const checkPerformance = require('./performance.cjs')
 const { checkVisitorTools, checkPublicRoutes, checkVisitorSeed } = require('./visitor-tools.cjs')
 
@@ -61,6 +62,11 @@ async function exercise(browser) {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/ci/search-metadata.cjs'], {
     stdio: 'inherit',
   })
+  // The release checklist's post-deploy check, run here without the login
+  // part, so the script and the build it checks can't drift apart.
+  execFileSync(process.execPath, ['scripts/release/post-deploy-check.mjs', origin, '--no-login'], {
+    stdio: 'inherit',
+  })
   const unexpected = []
   for (const locale of ['en', 'am']) {
     const labels = require('../../messages/' + locale + '.json')
@@ -86,6 +92,14 @@ async function exercise(browser) {
     await checkSearch(context, origin, locale)
     await context.close()
     await checkPerformance(browser, origin, locale, 'maze-valley-wildlife-corridor-zala')
+    await checkOfflineSheet(browser, origin, locale, labels)
+    // The same audit at desktop width, where the menus and grids lay out differently.
+    const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+    desktop.setDefaultTimeout(15000)
+    await desktop.route('**/*', route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+    await checkAccessibility(desktop, origin, locale, 'maze-valley-wildlife-corridor-zala')
+    await desktop.close()
   }
 
   // Public pages never depend on the database: readiness reports the outage,

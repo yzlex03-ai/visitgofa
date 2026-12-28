@@ -70,6 +70,8 @@ Before any separately authorized live release, identify an owner, a compatible p
 
 ## 7. Review evidence and remaining checks
 
+For each production release, follow [the release checklist](RELEASE_CHECKLIST.md). It ends with `scripts/release/post-deploy-check.mjs`, which confirms the key pages, the Vercel login and the no-indexing block.
+
 See [the current handoff](PROGRESS.md) and [draft PR checks](https://github.com/yzlex03-ai/visitgofa/pull/1/checks) for the latest state. The static gates check wiring. Review runtime evidence in the PostgreSQL 18 job as well.
 
 - [ ] Validate the final packaged container independently of the Next.js production build.

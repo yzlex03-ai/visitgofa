@@ -142,7 +142,8 @@
     "areasLink": "Places by area",
     "promiseLink": "Travel promise",
     "followTitle": "Follow the zone",
-    "followPage": "{name} on {platform}"
+    "followPage": "{name} on {platform}",
+    "savedLink": "My trip sheet"
   },
   "Stories": {
     "kicker": "Stories",
@@ -187,7 +188,9 @@
     "openGuide": "Read Full Destination Guide",
     "corridorsHeading": "Places to consider together",
     "corridorsSub": "GPX downloads are unavailable while routes and track files await verification. Check directions with a local guide.",
-    "flyTo": "Jump to Landmark"
+    "flyTo": "Jump to Landmark",
+    "previewNote": "A simple drawing of where the places are, with approximate positions. The full map adds terrain and roads, and uses more data.",
+    "openFullMap": "Open the full map"
   },
   "Directory": {
     "kicker": "Local services",
@@ -369,6 +372,7 @@
     "typeStory": "Stories (3)",
     "typeEvent": "Events (3)",
     "typePractical": "Practical Guides (6)",
+    "typePage": "Guide pages",
     "searchResultsCount": "Results shown",
     "noSearchResults": "Nothing matched. Try another word, or search for Sawla, Bulki, Maze or Oyda.",
     "badgeVerified": "VisitGofa guide",
@@ -555,5 +559,22 @@
     "sourceLabel": "From the travel tip",
     "planLink": "Read the travel promise",
     "allTipsLink": "See all travel tips"
+  },
+  "Saved": {
+    "heading": "My trip sheet",
+    "intro": "The places you saved, with what each guide says about the woreda, season, access and time to allow. Print it or save it as a PDF to take with you.",
+    "privacy": "Your list is kept only in this browser. Nothing is sent, and there is no account.",
+    "offline": "Once you’ve opened your trip sheet here, it also opens on this device without a signal.",
+    "noScript": "The trip sheet needs JavaScript to read the places saved in this browser.",
+    "empty": "You haven’t saved any places yet. Use “Save to my trip sheet” on a place page.",
+    "browse": "Browse places",
+    "count": "{count} saved",
+    "remove": "Remove",
+    "clear": "Clear the list",
+    "print": "Print or save as PDF",
+    "onMap": "See it on the map",
+    "save": "Save to my trip sheet",
+    "saved": "Saved",
+    "openSheet": "Open my trip sheet"
   }
 }
