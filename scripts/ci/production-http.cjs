@@ -62,6 +62,11 @@ async function exercise(browser) {
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/ci/search-metadata.cjs'], {
     stdio: 'inherit',
   })
+  // The release checklist's post-deploy check, run here without the login
+  // part, so the script and the build it checks can't drift apart.
+  execFileSync(process.execPath, ['scripts/release/post-deploy-check.mjs', origin, '--no-login'], {
+    stdio: 'inherit',
+  })
   const unexpected = []
   for (const locale of ['en', 'am']) {
     const labels = require('../../messages/' + locale + '.json')
