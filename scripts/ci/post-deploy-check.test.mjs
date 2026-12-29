@@ -11,7 +11,7 @@ function page(locale, { noindex = true } = {}) {
   return `<!DOCTYPE html><html lang="${locale}"><head>${noindex ? '<meta name="robots" content="noindex, nofollow"/>' : ''}</head><body><main><h1>Gofa</h1></main></body></html>`
 }
 
-function site({ login = true, noindex = true, robots = 'User-Agent: *\nDisallow: /\n', sitemap = '<urlset></urlset>', redirect } = {}) {
+function site({ login = true, noindex = true, robots = 'User-Agent: *\nDisallow: /\n', sitemap = '<urlset></urlset>', llms = false, redirect } = {}) {
   return http.createServer((req, res) => {
     const allowed = !login || req.headers['x-vercel-protection-bypass'] === BYPASS
     if (!allowed) {
@@ -25,6 +25,7 @@ function site({ login = true, noindex = true, robots = 'User-Agent: *\nDisallow:
     const url = new URL(req.url, 'http://x')
     if (url.pathname === '/robots.txt') return res.end(robots)
     if (url.pathname === '/sitemap.xml') return res.end(sitemap)
+    if (url.pathname === '/llms.txt' && llms) return res.end('# Visit Gofa\n')
     if (url.pathname === '/trip-sheet-sw.js') return res.end("const CACHE = 'visitgofa-trip-sheet-v1'")
     const locale = url.pathname.slice(1, 3)
     if (!['en', 'am'].includes(locale)) {
@@ -89,6 +90,9 @@ assert.match(r.out, /robots\.txt/)
 r = await check({ sitemap: '<urlset><url><loc>x</loc></url></urlset>' }, [], { VERCEL_AUTOMATION_BYPASS_SECRET: BYPASS })
 assert.equal(r.ok, false)
 assert.match(r.out, /sitemap/)
+r = await check({ llms: true }, [], { VERCEL_AUTOMATION_BYPASS_SECRET: BYPASS })
+assert.equal(r.ok, false)
+assert.match(r.out, /llms\.txt/)
 
 // --no-login: a local build with no login passes the page checks.
 assert.equal((await check({ login: false }, ['--no-login'])).ok, true)
@@ -99,4 +103,4 @@ for (const bad of [['http://example.test'], ['https://example.test/en'], ['https
 }
 await assert.rejects(run(['https://example.test', '--allow'], {}, () => {}), /Unknown option/)
 
-console.log('Post-deploy check passed its tests: login on and off, redirects, secret never printed, noindex, robots.txt and sitemap slips, and URL checks')
+console.log('Post-deploy check passed its tests: login on and off, redirects, secret never printed, noindex, robots.txt, sitemap and llms.txt slips, and URL checks')
