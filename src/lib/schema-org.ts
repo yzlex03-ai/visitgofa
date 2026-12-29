@@ -131,6 +131,7 @@ export function buildDestinationJsonLd(
     inLanguage: locale,
     touristType: [dest.category],
     subjectOf: dest.sources.map(source => source.url),
+    ...(dest.sameAs?.length ? { sameAs: dest.sameAs.map(link => link.url) } : {}),
     address: {
       '@type': 'PostalAddress',
       addressLocality: tField(dest.woreda, locale),

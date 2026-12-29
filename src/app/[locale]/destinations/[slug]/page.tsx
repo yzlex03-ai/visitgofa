@@ -213,6 +213,17 @@ export default async function DestinationDetailPage({
               </li>
             ))}
           </ul>
+          {destination.sameAs?.length ? (
+            <p className="mt-3">
+              {tDest('sameAs')}{' '}
+              {destination.sameAs.map((link, i) => (
+                <span key={link.url}>
+                  {i > 0 && ' · '}
+                  <a href={link.url} lang="en" className="underline underline-offset-4">{link.label}</a>
+                </span>
+              ))}
+            </p>
+          ) : null}
         </div>
       </section>
 
