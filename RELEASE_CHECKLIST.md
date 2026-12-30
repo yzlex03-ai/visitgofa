@@ -28,7 +28,7 @@ Run the post-deploy check from a clone of the repository. It only reads pages, a
 node scripts/release/post-deploy-check.mjs https://visitgofa-tau.vercel.app
 ```
 
-Without credentials, it checks that every key page in English and Amharic is behind the Vercel login. That covers the homepage, a place page, Things to do, Gofa by area, Plan, Month by month, Travel with care, My trip sheet, Gofa in pictures, Culture and heritage, News, About, Contact and search, plus `robots.txt`, `sitemap.xml` and the trip sheet's offline file. It fails if any of them opens without signing in.
+Without credentials, it checks that every key page in English and Amharic is behind the Vercel login. That covers the homepage, a place page, Things to do, Gofa by area, Plan, Month by month, Travel with care, My trip sheet, Gofa in pictures, Culture and heritage, News, About, Contact and search, plus `robots.txt`, `sitemap.xml`, `llms.txt` and the trip sheet's offline file. It fails if any of them opens without signing in.
 
 To check the pages themselves, set Vercel's **Protection Bypass for Automation** secret in your own shell first. It's under Settings, Deployment Protection, and only nati can see or make it. The script reads it from the environment and sends it only to the URL you give. It never prints it. Never paste it into the repository, a PR, an issue or a chat.
 
@@ -38,7 +38,7 @@ node scripts/release/post-deploy-check.mjs https://visitgofa-tau.vercel.app
 unset VERCEL_AUTOMATION_BYPASS_SECRET
 ```
 
-With the secret, it also checks that each page answers 200 in its own language with a main heading, and that each still says `noindex`. It checks that `robots.txt` still says `Disallow: /`, that the sitemap lists no pages, and that the offline trip sheet file is there.
+With the secret, it also checks that each page answers 200 in its own language with a main heading, and that each still says `noindex`. It checks that `robots.txt` still says `Disallow: /`, that the sitemap lists no pages, that `llms.txt` is not served yet, and that the offline trip sheet file is there.
 
 Without the secret, open these in a browser signed in to Vercel instead, in English (`/en`) and Amharic (`/am`):
 

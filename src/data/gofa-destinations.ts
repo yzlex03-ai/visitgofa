@@ -28,6 +28,10 @@ export interface GofaDestination {
   story: BilingualText[]
   // These are broad area centres for orientation, never trailheads or entrances.
   sources: Array<{ label: string; url: string; indexed?: boolean }>
+  // The same place in Wikipedia, so search engines and AI assistants can tell
+  // which place this is. Not a source of this guide's facts, and listed only
+  // where the article is plainly about this place (checked Dec 29, 2026).
+  sameAs?: Array<{ label: string; url: string }>
   reviewedOn: string
   satellite?: {
     src: keyof typeof import('./satellite-sources.json')
@@ -200,6 +204,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
       },
       { label: 'Gofa Zone Tourism Department · Sawla, 20 Jun 2026', url: 'https://www.facebook.com/story.php?story_fbid=122120898297250962&id=61587528870161' },
     ],
+    sameAs: [{ label: 'Wikipedia · Sawla', url: 'https://en.wikipedia.org/wiki/Sawla' }],
     coordinates: { lat: 6.3, lng: 36.883 },
     satellite: {
       src: '/destinations/sawla.webp',
@@ -341,6 +346,7 @@ export const GOFA_DESTINATIONS: GofaDestination[] = [
       },
       { label: 'Gofa Zone Tourism Department · Bilbo Fil Wuha, 17 Dec 2026', url: 'https://www.facebook.com/story.php?story_fbid=122139065673250962&id=61587528870161' },
     ],
+    sameAs: [{ label: 'Wikipedia · Maze National Park', url: 'https://en.wikipedia.org/wiki/Maze_National_Park' }],
     coordinates: { lat: 6.41667, lng: 37.23333 },
     satellite: {
       src: '/destinations/maze.webp',
