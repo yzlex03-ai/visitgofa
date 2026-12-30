@@ -11,9 +11,9 @@
 //      asked for without credentials (401, or a redirect to vercel.com).
 //   2. Only if the person running it has set VERCEL_AUTOMATION_BYPASS_SECRET in
 //      their own shell, the same pages open (200, right language) and still say
-//      noindex, robots.txt still disallows everything and the sitemap lists no
-//      pages. The value is read from the environment, sent only to the URL
-//      given, and never printed or stored.
+//      noindex, robots.txt still disallows everything, the sitemap lists no
+//      pages and llms.txt answers 404. The value is read from the environment,
+//      sent only to the URL given, and never printed or stored.
 // --no-login skips step 1 and runs step 2 without credentials, for a local
 // production build (CI uses this).
 //
@@ -36,7 +36,7 @@ export const KEY_PATHS = [
   '/contact',
   '/search?q=Sawla',
 ]
-const SITE_FILES = ['/robots.txt', '/sitemap.xml', '/trip-sheet-sw.js']
+const SITE_FILES = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/trip-sheet-sw.js']
 
 function parseArgs(argv) {
   const args = argv.filter((a) => !a.startsWith('--'))
@@ -120,10 +120,12 @@ export async function run(argv, env = process.env, log = console.log) {
     }
     const sitemap = await get(origin, '/sitemap.xml', headers)
     if (sitemap.status !== 200 || /<url>/.test(sitemap.body)) failures.push('/sitemap.xml: should list no pages while the site is private')
+    const llms = await get(origin, '/llms.txt', headers)
+    if (llms.status !== 404) failures.push('/llms.txt: should answer 404 while the site is private')
     const worker = await get(origin, '/trip-sheet-sw.js', headers)
     if (worker.status !== 200 || !worker.body.includes('visitgofa-trip-sheet-')) failures.push('/trip-sheet-sw.js: the offline trip sheet worker is missing')
     if (failures.length === before) {
-      passed.push(`${pagePaths.length} key pages open in English and Amharic, each says noindex; robots.txt blocks everything; the sitemap is empty`)
+      passed.push(`${pagePaths.length} key pages open in English and Amharic, each says noindex; robots.txt blocks everything; the sitemap is empty and llms.txt is not served`)
     }
   }
 

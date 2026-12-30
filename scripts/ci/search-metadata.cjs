@@ -15,6 +15,9 @@ const { GOFA_BUSINESSES } = require('../../src/data/gofa-businesses.ts')
 const { GOFA_EVENTS } = require('../../src/data/gofa-stories-events.ts')
 const { PHOTO_CREDIT } = require('../../src/data/gofa-photos.ts')
 const sitemap = require('../../src/app/sitemap.ts').default()
+const { buildLlmsTxt } = require('../../src/lib/llms-txt.ts')
+const { GOFA_DESTINATIONS } = require('../../src/data/gofa-destinations.ts')
+const { GOFA_STORIES } = require('../../src/data/gofa-stories-events.ts')
 const locales = ['en', 'am']
 
 function checkPolicy() {
@@ -140,6 +143,27 @@ async function checkPage(path, sample) {
   }
 }
 
+// llms.txt points AI assistants to the same English pages as the sitemap,
+// by their own titles, and only once the site has a verified public address.
+async function checkLlmsTxt(urls) {
+  const text = buildLlmsTxt(fixture)
+  const links = [...text.matchAll(/^- \[([^\]\n]+)\]\((\S+)\): \S.*$/gm)]
+  assert.equal(links.length, text.split('\n').filter(l => l.startsWith('- ')).length, 'llms.txt has a malformed list line')
+  assert.match(text, /^# \S.*\n\n> \S/)
+  assert.doesNotMatch(text, /visitgofa\.com|\/directory\/|sample-/i)
+  const linked = links.map(m => m[2])
+  assert.equal(new Set(linked).size, linked.length, 'llms.txt lists a page twice')
+  for (const url of linked) assert(urls.includes(url) && url.startsWith(fixture + '/en/'), url)
+  for (const slug of GOFA_DESTINATIONS.map(d => '/destinations/' + d.slug).concat(GOFA_STORIES.map(s => '/stories/' + s.slug))) {
+    assert(linked.includes(fixture + '/en' + slug), slug)
+  }
+  const response = await fetch('http://127.0.0.1:3100/llms.txt', { redirect: 'error', signal: AbortSignal.timeout(15000) })
+  assert.equal(response.status, release ? 200 : 404)
+  assert.match(response.headers.get('content-type') || '', /^text\/plain/)
+  if (release) assert.equal(await response.text(), text)
+  return linked.length
+}
+
 async function run() {
   checkPolicy()
   const robots = await get('/robots.txt')
@@ -169,6 +193,7 @@ async function run() {
     }
     await checkPage(path, false)
   }
+  const llmsPages = await checkLlmsTxt(urls)
   for (const locale of locales) {
     for (const biz of GOFA_BUSINESSES) await checkPage('/' + locale + '/directory/' + biz.slug, true)
     const { results } = JSON.parse(await get('/api/search?type=event&locale=' + locale))
@@ -179,7 +204,8 @@ async function run() {
     }
   }
   console.log('Search metadata passed', release ? 'synthetic release' : 'private',
-    urls.length, 'guide routes,', GOFA_BUSINESSES.length * 2, 'noindex demos, zero sample sitemap entries, business entities or scheduled events')
+    urls.length, 'guide routes,', GOFA_BUSINESSES.length * 2, 'noindex demos, zero sample sitemap entries, business entities or scheduled events;',
+    'llms.txt lists', llmsPages, 'pages', release ? 'and is served' : 'and stays unserved')
 }
 
 run().catch(error => {
