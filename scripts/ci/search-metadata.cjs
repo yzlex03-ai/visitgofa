@@ -14,6 +14,7 @@ const schema = require('../../src/lib/schema-org.ts')
 const { GOFA_BUSINESSES } = require('../../src/data/gofa-businesses.ts')
 const { GOFA_EVENTS } = require('../../src/data/gofa-stories-events.ts')
 const { PHOTO_CREDIT } = require('../../src/data/gofa-photos.ts')
+const { getDestinationBySlug } = require('../../src/data/gofa-destinations.ts')
 const sitemap = require('../../src/app/sitemap.ts').default()
 const { buildLlmsTxt } = require('../../src/lib/llms-txt.ts')
 const { GOFA_DESTINATIONS } = require('../../src/data/gofa-destinations.ts')
@@ -111,6 +112,13 @@ async function checkPage(path, sample) {
       assert(html.includes('src="' + new URL(image.contentUrl, fixture).pathname + '"'), image.contentUrl)
       assert(html.includes('href="' + image.isBasedOn.replaceAll('&', '&amp;') + '"'), image.isBasedOn)
       assert(visible.includes(image.caption) || html.includes('alt="' + image.caption.replaceAll('"', '&quot;') + '"'), image.caption)
+    }
+    // A Wikipedia link is shown on the page, marked as not a source.
+    const dest = getDestinationBySlug(slug)
+    assert.deepEqual(place.sameAs ?? [], (dest.sameAs ?? []).map(link => link.url), path + ' sameAs')
+    for (const url of place.sameAs ?? []) {
+      assert.match(url, /^https:\/\/en\.wikipedia\.org\/wiki\/[^/?#]+$/, url)
+      assert(html.includes('href="' + url + '"') && visible.includes(labels.Destination.sameAs), url)
     }
     for (const fact of place.additionalProperty ?? []) {
       assert(visible.includes(fact.name) && visible.includes(fact.value), path + ' ' + fact.name)
